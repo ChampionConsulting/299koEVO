@@ -323,7 +323,16 @@ class Core
         require_once COMMON . 'Core/Telemetry/hooks.php';
         $this->addHook('beforeRunPlugin', '\Core\Telemetry\telemetryCheckSync');
         $this->addHook('endFooter', function () {
-            return \Utils\Show::performanceBadge();
+            $parts = [];
+            $badge = \Utils\Show::performanceBadge();
+            if ($badge !== '') {
+                $parts[] = $badge;
+            }
+            $auth = \Utils\Show::footerAuthLink();
+            if ($auth !== '') {
+                $parts[] = $auth;
+            }
+            return implode(' <span class="footer-sep">&bull;</span> ', $parts);
         });
         $this->media();
         $this->media()->registerRoutes(Router::getInstance());

@@ -159,7 +159,7 @@
                                         <i class="fa-solid fa-circle-check"></i> {{Lang.marketplace.installed}}
                                     </div>
                                 {% endif %}
-                            {% elseif ressource.getMissingRequiredPlugins() %}
+                            {% elseif ressource.getMissingRequiredPlugins() and ressource.getMissingRequiredPluginsString() != '' %}
                                 <button type="button" disabled class="button market-btn-disabled market-btn-block" style="background:#f59e0b;color:#1e293b;border-color:#d97706;cursor:not-allowed;font-weight:600;" title="Nécessite l'installation préalable de : {{ressource.getMissingRequiredPluginsString()}}">
                                     <i class="fa-solid fa-lock"></i> Requis : {{ressource.getMissingRequiredPluginsString()}}
                                 </button>

@@ -167,6 +167,11 @@
 					<label for="show_performance_badge">Afficher le badge de performance et d'éco-conception en direct</label>
                     <br><small>Affiche en pied de page le temps de génération (ms), la RAM consommée et les requêtes SQL (0 en Flat-File) calculés en temps réel.</small>
 				</p>
+                <p>
+					<input {% if CORE.getConfigVal("show_footer_login") !== false and CORE.getConfigVal("show_footer_login") !== 0 and CORE.getConfigVal("show_footer_login") !== "0" %} checked {% endif %} type="checkbox" name="show_footer_login" id="show_footer_login"/>
+					<label for="show_footer_login">Afficher le lien de connexion / déconnexion dans le pied de page</label>
+                    <br><small>Injecte universellement le lien Connexion ou Administration / Déconnexion dans le footer quel que soit le thème actif.</small>
+				</p>
 			<p>
 					<label id='delCacheDesc'>{{Lang.configmanager-delete-cache-desc}}</label><br>
 					<a aria-describedby="delCacheDesc" class="button" href="{{cacheClearLink}}">{{Lang.configmanager-delete-cache}}</a>

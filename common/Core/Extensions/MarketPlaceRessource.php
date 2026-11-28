@@ -61,7 +61,10 @@ class MarketPlaceRessource
         $this->description = $origRessource->description ?? '';
         $this->lastVersion = $origRessource->version ?? '';
         $this->icon = $origRessource->icon ?? '';
-        $this->requiredPlugins = (array)($origRessource->requiredPlugins ?? $origRessource->requires ?? []);
+        $rawRequires = (array)($origRessource->requiredPlugins ?? $origRessource->requires ?? []);
+        $this->requiredPlugins = array_values(array_filter($rawRequires, function($p) {
+            return is_string($p) && trim($p) !== '';
+        }));
         if (empty($this->requiredPlugins) && strtolower($this->slug) === 'socialx') {
             $this->requiredPlugins = ['SocialFeed'];
         }

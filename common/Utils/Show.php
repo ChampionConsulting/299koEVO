@@ -1231,4 +1231,41 @@ class Show
             . '</span>';
     }
 
+    private static bool $footerAuthLinkRendered = false;
+
+    /**
+     * Lien d'authentification universel pour le pied de page
+     * Contrôlé par l'option 'show_footer_login' (activée par défaut)
+     */
+    public static function footerAuthLink(): string
+    {
+        if (self::$footerAuthLinkRendered) {
+            return '';
+        }
+
+        $core = \Core\Core::getInstance();
+        $show = $core->getConfigVal('show_footer_login');
+        if ($show === false || $show === 0 || $show === '0') {
+            return '';
+        }
+
+        self::$footerAuthLinkRendered = true;
+
+        $user = class_exists('\Core\Auth\Auth') ? \Core\Auth\Auth::user() : null;
+        if ($user) {
+            $html = '<span class="footer-auth-wrap">';
+            if (\Core\Auth\Auth::hasAccess('system:admin-access')) {
+                $adminUrl = \Core\Router\Router::getInstance()->generate('admin-dashboard');
+                $html .= '<a href="' . htmlspecialchars($adminUrl) . '" class="footer-admin-link"><i class="fa-solid fa-cogs" aria-hidden="true">&nbsp;</i>Administration</a> <span class="footer-sep">&bull;</span> ';
+            }
+            $logoutUrl = \Core\Router\Router::getInstance()->generate('auth-logout');
+            $html .= '<a href="' . htmlspecialchars($logoutUrl) . '" class="footer-logout-link"><i class="fa-solid fa-right-from-bracket" aria-hidden="true">&nbsp;</i>Déconnexion</a>';
+            $html .= '</span>';
+            return $html;
+        }
+
+        $loginUrl = \Core\Router\Router::getInstance()->generate('auth-login');
+        return '<span class="footer-auth-wrap"><a href="' . htmlspecialchars($loginUrl) . '" class="footer-login-link" title="Connexion administration"><i class="fa-solid fa-lock" aria-hidden="true">&nbsp;</i>Connexion</a></span>';
+    }
+
 }
