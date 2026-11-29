@@ -228,23 +228,41 @@ class Show
         echo \Core\Security\Csrf::hiddenField();
     }
 
+    ## Affiche le code langue BCP 47 (ex: fr-FR)
+
+    public static function htmlLang()
+    {
+        echo htmlspecialchars(\Core\Lang::getBcp47Locale(), ENT_QUOTES, 'UTF-8');
+    }
+
     ## Affiche le contenu de la meta title (theme)
 
     public static function titleTag()
     {
-        if (function_exists('titleTag'))
+        if (function_exists('titleTag')) {
             call_user_func('titleTag');
-        else {
+        } else {
             $core = Core::getInstance();
-            global $runPlugin;
+            global $runPlugin, $pageItem;
+            $siteName = (string)$core->getConfigVal('siteName');
             $title = $core->getTitleTag();
             if ($title === null && $runPlugin) {
                 $title = $runPlugin->getTitleTag();
             }
+            if (($title === null || $title === '') && isset($pageItem) && $pageItem instanceof \Core\Page\PageItem) {
+                $title = $pageItem->getMetaTitle() ?: $pageItem->getName();
+            }
             if ($title === null || $title === '') {
                 $title = \Core\Lang::get('core-404-title');
             }
-            echo $title . ' - ' . $core->getConfigVal('siteName');
+            // Si la page d'accueil possède un metaTitle spécifique travaillé, ou si le nom du site est déjà dans le titre
+            if (isset($pageItem) && $pageItem instanceof \Core\Page\PageItem && ($pageItem->getIsHomepage() || $pageItem->getPosition() == 1) && !empty($pageItem->getMetaTitle())) {
+                echo htmlspecialchars($pageItem->getMetaTitle(), ENT_QUOTES, 'UTF-8');
+            } elseif (stripos((string)$title, $siteName) !== false) {
+                echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+            } else {
+                echo htmlspecialchars($title . ' - ' . $siteName, ENT_QUOTES, 'UTF-8');
+            }
         }
     }
 
@@ -256,10 +274,13 @@ class Show
             call_user_func('metaDescriptionTag');
         } else {
             $core = Core::getInstance();
-            global $runPlugin;
+            global $runPlugin, $pageItem;
             $description = $core->getMetaDescription();
             if (($description === null || trim((string)$description) === '') && $runPlugin) {
                 $description = $runPlugin->getMetaDescriptionTag();
+            }
+            if (($description === null || trim((string)$description) === '') && isset($pageItem) && $pageItem instanceof \Core\Page\PageItem) {
+                $description = $pageItem->getMetaDescription();
             }
             if ($description === null || trim((string)$description) === '') {
                 $description = (string)$core->getConfigVal('siteDesc');
@@ -471,36 +492,55 @@ class Show
             'annonces'      => 'contenu',
             'filemanager'   => 'contenu',
             'searchmaps'    => 'contenu',
+            'searchui'      => 'contenu',
+            'poimanager'    => 'contenu',
+            'poiedit'       => 'contenu',
+            'poidata'       => 'contenu',
             'docs'          => 'contenu',
             'faq'           => 'contenu',
             'homebuilder'   => 'contenu',
             'localfeed'     => 'contenu',
+            'weatherheader' => 'contenu',
             'rss'           => 'contenu',
 
             // Boutique & Commerce
-            'ecommerce'     => 'commerce',
-            'dons'          => 'commerce',
-            'prordv'        => 'commerce',
+            'ecommerce'            => 'commerce',
+            'paiement'             => 'commerce',
+            'dons'                 => 'commerce',
+            'prordv'               => 'commerce',
+            'businessdashboard'    => 'commerce',
+            'claim'                => 'commerce',
+            'offers'               => 'commerce',
+            'gooddeals'            => 'commerce',
+            'parrainage'           => 'commerce',
+            'subscription'         => 'commerce',
+            'conversionorchestrator'=> 'commerce',
 
             // Communauté & Membres
-            'users'         => 'communaute',
-            'auth'          => 'communaute',
-            'oauth'         => 'communaute',
-            'forum'         => 'communaute',
-            'livechat'      => 'communaute',
-            'contact'       => 'communaute',
-            'newsletter'    => 'communaute',
-            'sondage'       => 'communaute',
-            'guestbook'     => 'communaute',
-            'messaging'     => 'communaute',
-            'notifications' => 'communaute',
-            'gamification'  => 'communaute',
+            'users'             => 'communaute',
+            'auth'              => 'communaute',
+            'oauth'             => 'communaute',
+            'forum'             => 'communaute',
+            'livechat'          => 'communaute',
+            'contact'           => 'communaute',
+            'newsletter'        => 'communaute',
+            'sondage'           => 'communaute',
+            'guestbook'         => 'communaute',
+            'messaging'         => 'communaute',
+            'notifications'     => 'communaute',
+            'gamification'      => 'communaute',
+            'socialfeed'        => 'communaute',
+            'communitypipeline' => 'communaute',
+            'poireviews'        => 'communaute',
+            'poifavorites'      => 'communaute',
 
             // Stats & Référencement
-            'lightstats'    => 'stats',
-            'publicstats'   => 'stats',
-            'seo'           => 'stats',
-            'telemetryadmin'=> 'stats',
+            'lightstats'     => 'stats',
+            'lightstatspro'  => 'stats',
+            'publicstats'    => 'stats',
+            'seo'            => 'stats',
+            'telemetryadmin' => 'stats',
+            'sessionreporter'=> 'stats',
 
             // Outils & Développement
             'tinymce'       => 'outils',
@@ -511,6 +551,9 @@ class Show
             'libmanager'    => 'outils',
             'bugtracker'    => 'outils',
             'demo'          => 'outils',
+            'agglobus'      => 'outils',
+            'qrpoi'         => 'outils',
+            'searchengine'  => 'outils',
 
             // Système & Administration
             'configmanager' => 'systeme',
@@ -1154,6 +1197,36 @@ class Show
         }
         */
         return '';
+    }
+
+    private static bool $performanceBadgeRendered = false;
+
+    /**
+     * Badge de performance et d'éco-conception calculé en direct
+     * Affiche le temps de génération (ms), la RAM consommée et les requêtes SQL (0 en Flat-File)
+     */
+    public static function performanceBadge(): string
+    {
+        if (self::$performanceBadgeRendered) {
+            return '';
+        }
+
+        $core = \Core\Core::getInstance();
+        if (!$core->getConfigVal('show_performance_badge')) {
+            return '';
+        }
+
+        self::$performanceBadgeRendered = true;
+
+        $startTime = $_SERVER['REQUEST_TIME_FLOAT'] ?? ($core->startTime ?? microtime(true));
+        $durationMs = round((microtime(true) - $startTime) * 1000, 1);
+        $memoryMb = number_format(memory_get_peak_usage(false) / (1024 * 1024), 1, '.', '');
+        $sqlCount = method_exists($core, 'getQueryCount') ? $core->getQueryCount() : ($core->queryCount ?? 0);
+        $sqlText = $sqlCount . ' requete' . ($sqlCount > 1 ? 's' : ($sqlCount === 0 ? 's' : '')) . ' sql';
+
+        return '<span class="evo-perf-badge" title="Mesure en direct 299koEVO">'
+            . '[page générée en : ' . $durationMs . ' ms | ' . $memoryMb . 'Mo Ram | ' . $sqlText . ']'
+            . '</span>';
     }
 
 }

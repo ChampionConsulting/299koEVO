@@ -17,10 +17,6 @@ $router = \Core\Router\Router::getInstance();
 $router->map('GET|POST', '/page[/?]', 'Core\Page\Controllers\PageController#home', 'page-home');
 $router->map('GET', '/mentions-legales[/?]', 'Core\Page\Controllers\PageController#mentionsLegales', 'mentions-legales');
 $router->map('GET', '/page/mentions-legales[/?]', 'Core\Page\Controllers\PageController#mentionsLegales', 'page-mentions-legales');
-$router->map('GET', '/pro[/?]', 'Core\Page\Controllers\PageController#espacePro', 'espace-pro');
-$router->map('GET', '/comment-revendiquer[/?]', 'Core\Page\Controllers\PageController#espacePro', 'comment-revendiquer');
-$router->map('GET', '/page/comment-revendiquer[/?]', 'Core\Page\Controllers\PageController#espacePro', 'page-comment-revendiquer');
-$router->map('POST', '/api/pro/chat[/?]', 'Core\Page\Controllers\PageController#sendProChatAjax', 'pro-chat-ajax');
 $router->map('GET|POST', '/page/[*:name]-[a:id][/?]', 'Core\Page\Controllers\PageController#read', 'page-read');
 
 $router->map('GET', '/admin/page[/?]', 'Core\Page\Controllers\PageAdminController#list', 'page-admin-home');

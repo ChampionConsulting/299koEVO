@@ -352,8 +352,11 @@ class SettingsService
     /**
      * Create an automated pre-update safety snapshot.
      */
-    public static function createAutoSnapshot(string $scope = 'all', string $context = 'pre-update'): ?string
+    public static function createAutoSnapshot(string $scope = 'core', string $context = 'pre-update'): ?string
     {
+        @ini_set('max_execution_time', '180');
+        @set_time_limit(180);
+
         $backupDir = DATA_CORE_SETTINGS;
         if (!is_dir($backupDir)) {
             @mkdir($backupDir, 0755, true);
@@ -364,7 +367,19 @@ class SettingsService
             '/.*backup-.*\.zip/i',
             '/.*\.git.*/i',
             '/.*\.cache.*/i',
+            '/data\/cache(\/.*)?$/i',
+            '/.*\.sql(\.gz)?$/i',
+            '/^backups(\/.*)?$/i',
         ];
+
+        if ($scope === 'core') {
+            $corePaths = ['admin', 'common', 'index.php'];
+            if (is_file(ROOT . 'cli.php')) {
+                $corePaths[] = 'cli.php';
+            }
+            $result = \Core\Storage\Zip::createZipFromPaths($corePaths, $filename, ROOT, $ignore);
+            return $result ? $filename : null;
+        }
 
         $targetFolder = ROOT;
         if ($scope === 'data') {
@@ -390,11 +405,12 @@ class SettingsService
         $router->map('GET', '/admin/configmanager/update/[a:token]', 'Core\Settings\Controllers\ConfigManagerUpdateController#process', 'configmanager-update');
         $router->map('GET', '/admin/configmanager/update-manual/[a:token]', 'Core\Settings\Controllers\ConfigManagerUpdateController#processManual', 'configmanager-manual-update');
         $router->map('GET', '/admin/configmanager/check-update/[a:token]', 'Core\Settings\Controllers\ConfigManagerUpdateController#checkNow', 'configmanager-check-update');
-        $router->map('GET', '/admin/api/check-updates', 'Core\Settings\Controllers\ConfigManagerUpdateController#checkUpdatesAsync', 'configmanager-api-check-updates');
+        $router->map('GET|HEAD', '/admin/api/check-updates', 'Core\Settings\Controllers\ConfigManagerUpdateController#checkUpdatesAsync', 'configmanager-api-check-updates');
         $router->map('GET', '/admin/configmanager/delete-install/[a:token]', 'Core\Settings\Controllers\ConfigManagerAdminController#deleteInstall', 'configmanager-delete-install');
         $router->map('GET', '/admin/configmanager/backup[/?]', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#home', 'configmanager-backup');
         $router->map('GET', '/admin/backups[/?]', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#home', 'configmanager-backups-alias');
-        $router->map('GET', '/admin/configmanager/create-backup/[a:token]', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#create', 'configmanager-create-backup');
+        $router->map('GET', '/admin/configmanager/create-backup/[a:token]?', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#create', 'configmanager-create-backup');
+        $router->map('GET', '/admin/configmanager/create-backup', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#create', 'configmanager-create-backup-direct');
         $router->map('GET|POST', '/admin/configmanager/restore-backup/[a:token]', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#restore', 'configmanager-restore-backup');
         $router->map('GET', '/admin/configmanager/dl-backup/[a:token]/[i:timestamp]', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#download', 'configmanager-dl-backup');
         $router->map('POST', '/admin/configmanager/delete-backup', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#delete', 'configmanager-delete-backup');

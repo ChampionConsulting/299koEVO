@@ -1,6 +1,6 @@
 /**
  * 299koEVO - Core CSS Framework & Base Theme
- * Architecture moderne basée sur CSS @layer (zéro !important).
+ * Architecture moderne basée sur CSS @layer (zéro).
  * 
  * Hiérarchie des couches (du moins spécifique au plus spécifique) :
  * 1. evo-reset      : Normalisation typographique, box-sizing, honeypots
@@ -72,7 +72,7 @@
         overflow-wrap: break-word;
     }
 
-    /* Champs antispam honeypot et utilitaires d'accessibilité (masquage propre sans !important) */
+    /* Champs antispam honeypot et utilitaires d'accessibilité (masquage propre sans) */
     .hp-field,
     [class*="hp-field"],
     input[name="_hp_website"],
@@ -1482,5 +1482,59 @@
     box-shadow: none;
     min-width: 24px;
 }
+
+/* ==========================================================================
+   Badge de performance et d'éco-conception en direct (299koEVO Core)
+   Style minimaliste, neutre et passe-partout
+   ========================================================================== */
+.evo-perf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-family: inherit;
+    color: var(--evo-text-muted, #888888);
+    opacity: 0.6;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 4px 0;
+    line-height: 1.4;
+    transition: opacity 0.2s ease;
+}
+
+.evo-perf-badge:hover {
+    opacity: 0.95;
+}
+
+:root[data-theme="dark"] .evo-perf-badge,
+html[data-theme="dark"] .evo-perf-badge,
+body.theme-dark .evo-perf-badge {
+    color: rgba(255, 255, 255, 0.45);
+    background: transparent;
+    border: none;
+}
+
+.evo-perf-badge .evo-perf-icon {
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.evo-perf-badge .evo-perf-time {
+    font-weight: 500;
+    color: inherit;
+}
+
+.evo-perf-badge .evo-perf-sep {
+    opacity: 0.4;
+    font-size: 0.65rem;
+}
+
+.evo-perf-badge .evo-perf-eco {
+    font-weight: 400;
+    color: inherit;
+}
+
 
 

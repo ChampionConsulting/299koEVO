@@ -19,6 +19,24 @@ defined('ROOT') or exit('Access denied!');
 
 class Util
 {
+    /**
+     * Request-scoped in-memory cache for decoded JSON files to avoid redundant disk I/O.
+     * Keyed by "<filePath>:<assoc>" => ['mtime' => int, 'data' => mixed].
+     */
+    private static array $jsonCache = [];
+
+    /**
+     * Clears the in-memory JSON read cache for a specific file or globally.
+     */
+    public static function clearJsonCache(?string $file = null): void
+    {
+        if ($file === null) {
+            self::$jsonCache = [];
+            return;
+        }
+        unset(self::$jsonCache[$file . ':1'], self::$jsonCache[$file . ':0']);
+    }
+
     ## Tri un tableau à 2 dimenssions
     ## $data => tableau
     ## $key => index du tableau sur lequel doit se faire le tri
@@ -75,13 +93,34 @@ class Util
      */
     public static function strToUrl($str)
     {
-        $str = str_replace('&', 'et', $str);
-        if ($str !== mb_convert_encoding(mb_convert_encoding($str, 'UTF-32', 'UTF-8'), 'UTF-8', 'UTF-32'))
+        if (empty($str)) {
+            return '';
+        }
+        $str = html_entity_decode((string)$str, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $str = str_replace(
+            ['&', '…', '’', '‘', '“', '”', '«', '»', '—', '–', '\''],
+            [' et ', '', '', '', '', '', '', '', '-', '-', ''],
+            $str
+        );
+        if (class_exists('Transliterator')) {
+            $transliterator = \Transliterator::create('Any-Latin; Latin-ASCII; Lower()');
+            if ($transliterator) {
+                $str = $transliterator->transliterate($str);
+            }
+        }
+        if ($str !== mb_convert_encoding(mb_convert_encoding($str, 'UTF-32', 'UTF-8'), 'UTF-8', 'UTF-32')) {
             $str = mb_convert_encoding($str, 'UTF-8');
+        }
         $str = htmlentities($str, ENT_NOQUOTES, 'UTF-8');
         $str = preg_replace('`&([a-z]{1,2})(acute|uml|circ|grave|ring|cedil|slash|tilde|caron|lig);`i', '$1', $str);
+        $str = preg_replace('`&[a-z0-9#]+;`i', '', $str);
         $str = preg_replace(array('`[^a-z0-9]`i', '`[-]+`'), '-', $str);
         return strtolower(trim($str, '-'));
+    }
+
+    public static function slugify($str): string
+    {
+        return self::strToUrl($str);
     }
 
     ## Vérifie si la chaîne est un email valide
@@ -216,14 +255,19 @@ class Util
             \Core\Monitor\SystemMonitor::incrementIo('json_write');
         }
 
+        self::clearJsonCache((string) $file);
+
         $testMode = \Core\Auth\AdminTestMode::getInstance();
         if ($testMode->isActive()) {
             $testMode->setVolatileJson($file, $data);
             return true;
         }
 
-        if (@file_put_contents($file, json_encode($data), LOCK_EX))
+        if (@file_put_contents($file, json_encode($data), LOCK_EX) !== false) {
+            clearstatcache(true, (string) $file);
+            self::clearJsonCache((string) $file);
             return true;
+        }
         return false;
     }
 
@@ -236,10 +280,6 @@ class Util
      */
     public static function readJsonFile($file, $assoc = true)
     {
-        if (class_exists('\Core\Monitor\SystemMonitor', false)) {
-            \Core\Monitor\SystemMonitor::incrementIo('json_read');
-        }
-
         $testMode = \Core\Auth\AdminTestMode::getInstance();
         if ($testMode->isActive()) {
             $volatile = $testMode->getVolatileJson($file);
@@ -248,10 +288,27 @@ class Util
             }
         }
 
-        if (!file_exists($file)) {
+        $filePath = (string) $file;
+        $cacheKey = $filePath . ($assoc ? ':1' : ':0');
+        $exists = is_file($filePath);
+        $mtime = $exists ? (int) @filemtime($filePath) : -1;
+
+        if (isset(self::$jsonCache[$cacheKey]) && self::$jsonCache[$cacheKey]['mtime'] === $mtime) {
+            return self::$jsonCache[$cacheKey]['data'];
+        }
+
+        if (class_exists('\Core\Monitor\SystemMonitor', false)) {
+            \Core\Monitor\SystemMonitor::incrementIo('json_read');
+        }
+
+        if (!$exists) {
+            self::$jsonCache[$cacheKey] = ['mtime' => -1, 'data' => false];
             return false;
         }
-        return json_decode(@file_get_contents($file), $assoc);
+
+        $decoded = json_decode((string) @file_get_contents($filePath), $assoc);
+        self::$jsonCache[$cacheKey] = ['mtime' => $mtime, 'data' => $decoded];
+        return $decoded;
     }
 
     ## Upload
@@ -281,6 +338,10 @@ class Util
                 'gif' => 'image/gif',
                 'pdf' => 'application/pdf',
                 'webp' => 'image/webp',
+                'mp4' => 'video/mp4',
+                'webm' => 'video/webm',
+                'mp3' => 'audio/mpeg',
+                'zip' => 'application/zip',
             ];
 
             // Si l'extension est connue dans notre mapping, on force la vérification

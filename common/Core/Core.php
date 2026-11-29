@@ -159,12 +159,6 @@ class Core
         if (is_dir(ROOT . 'plugin_back')) {
             Util::delTree(ROOT . 'plugin_back');
         }
-        if (is_dir(ROOT . 'scripts')) {
-            Util::delTree(ROOT . 'scripts');
-        }
-        if (is_dir(ROOT . 'docs')) {
-            Util::delTree(ROOT . 'docs');
-        }
         // Purge du dossier tests sur les installations déployées (hors dev Git et hors suite de tests)
         if (!defined('EVO_TEST_BOOTSTRAPPED') && !is_dir(ROOT . '.git') && is_dir(ROOT . 'tests')) {
             Util::delTree(ROOT . 'tests');
@@ -307,6 +301,10 @@ class Core
         $this->addHook('endFrontHead', '\Core\Page\pageEndFrontHead');
         $this->addHook('search:get-results', '\Core\Page\pageSearchResultsHook');
 
+        // Moteur SEO natif zero-config (Canonical, Robots, OpenGraph, Twitter, Schema.org)
+        require_once COMMON . 'Core/SEO/SeoManager.php';
+        $this->addHook('endFrontHead', '\Core\SEO\SeoManager::renderHeadMetas');
+
         // Hooks d'URL d'authentification gérés par le core (login, register, logout, profil, admin)
         require_once COMMON . 'Core/Auth/hooks.php';
         $this->addHook('user:login-url', '\Core\Auth\authCoreLoginUrl');
@@ -318,6 +316,9 @@ class Core
         // Télémétrie : vérifier la synchronisation avant chaque exécution
         require_once COMMON . 'Core/Telemetry/hooks.php';
         $this->addHook('beforeRunPlugin', '\Core\Telemetry\telemetryCheckSync');
+        $this->addHook('endFooter', function () {
+            return \Utils\Show::performanceBadge();
+        });
         $this->media();
         $this->media()->registerRoutes(Router::getInstance());
         $this->settings();
@@ -495,8 +496,12 @@ class Core
      */
     public function isCoreModule(string $moduleName): bool
     {
-        $coreModules = ['dashboard', 'page', 'content', 'menus', 'users', 'configmanager', 'filemanager', 'marketplace', 'pluginsmanager'];
-    return in_array(strtolower($moduleName), $coreModules, true);
+        $coreModules = [
+            'dashboard', 'page', 'content', 'menus', 'users',
+            'configmanager', 'filemanager', 'marketplace', 'pluginsmanager',
+            'api', 'monitor', 'storage', 'backups', 'logs', 'tasks', 'datainspector',
+        ];
+        return in_array(strtolower($moduleName), $coreModules, true);
     }
 
     protected function determineLocale(): string
@@ -1314,6 +1319,27 @@ class Core
             }
         }
 
+        // Dynamic Page slug fallback (URLs propres à la racine: /mon-slug)
+        $uri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+        $basePath = $router->getBasePath();
+        if ($basePath && $basePath !== '/' && str_starts_with($uri, $basePath)) {
+            $uri = substr($uri, strlen($basePath));
+        }
+        $slug = trim($uri, '/');
+        if ($slug !== '' && !str_contains($slug, '/') && !str_contains($slug, '.')) {
+            $pageController = new \Core\Page\Controllers\PageController();
+            $pageResponse = $pageController->resolveSlug($slug);
+            if ($pageResponse instanceof \Core\Responses\Response) {
+                $optimizedContent = $this->processResponseContent($pageResponse);
+                echo $optimizedContent;
+                if (ob_get_level() > 0) {
+                    @ob_end_flush();
+                }
+                $this->logGenerationTime();
+                die();
+            }
+        }
+
         $this->error404();
     }
 
@@ -1541,6 +1567,11 @@ class Core
     {
         $this->queryCount++;
         \Core\Monitor\SystemMonitor::incrementIo('sql_query');
+    }
+
+    public function getQueryCount(): int
+    {
+        return $this->queryCount;
     }
 
     public function systemMonitor(): \Core\Monitor\SystemMonitor

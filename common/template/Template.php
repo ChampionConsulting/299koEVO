@@ -186,7 +186,7 @@ class Template
                 $strName = (string)$name;
                 $isRaw = preg_match('/\|\s*raw\b/i', $strName) === 1;
                 $trimmed = trim($strName);
-                $isTrustedContainer = in_array($trimmed, ['CONTENT', 'show.scriptTags', 'SHOW.scriptTags', 'show.linkTags', 'SHOW.linkTags', 'antispamField', 'antispam_field'], true)
+                $isTrustedContainer = in_array($trimmed, ['CONTENT', 'show.scriptTags', 'SHOW.scriptTags', 'show.linkTags', 'SHOW.linkTags', 'show.performanceBadge', 'SHOW.performanceBadge', 'antispamField', 'antispam_field'], true)
                     || str_ends_with($trimmed, '_TPL')
                     || (stripos($trimmed, 'antispam') !== false)
                     || (stripos($trimmed, 'callhook(') !== false);
@@ -531,6 +531,12 @@ class Template
                     case 'clean_html':
                         if (is_string($val)) {
                             $val = \Utils\Sanitizer::cleanHtml($val);
+                        }
+                        break;
+                    case 'url_encode':
+                    case 'urlencode':
+                        if (is_string($val) || is_numeric($val)) {
+                            $val = urlencode((string)$val);
                         }
                         break;
                     case 'slice':
