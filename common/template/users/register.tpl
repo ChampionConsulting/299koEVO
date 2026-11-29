@@ -27,7 +27,11 @@
             <div class="password-requirements" id="password-requirements">
                 <small>The password must contain:</small>
                 <ul>
+<<<<<<< Updated upstream
                     <li id="req-length" class="requirement">At least 8 characters</li>
+=======
+                    <li id="req-length" class="requirement">{{Lang.profile-password-requirements}} </li>
+>>>>>>> Stashed changes
                 </ul>
             </div>
             <span class="field-validation" id="password-validation"></span>
@@ -46,7 +50,7 @@
 
         {% if antispam %}
             <div class="field antispam-wrapper">
-                {{antispamField|raw}}
+                {{antispamField}}
             </div>
         {% endif %}
 

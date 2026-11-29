@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maintenance - {{CORE.getConfigVal("siteName")}}</title>
+    <title> {{Lang.maintenance.title}} - {{CORE.getConfigVal("siteName")}}</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" href="{{CORE.getConfigVal("siteUrl")}}/theme/{{CORE.getConfigVal("theme")}}/icon.png" />
     <style>
@@ -37,7 +37,7 @@
             padding: 40px;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            max-width: 600px;
+            max-width: 750px;
             width: 100%;
             text-align: center;
         }
@@ -67,19 +67,24 @@
             <img src="{{CORE.getConfigVal("siteLogo")}}" alt="{{CORE.getConfigVal("siteName")}}" class="logo">
         {% ENDIF %}
         
-        <h1>Maintenance en cours</h1>
+        <h1>Maintenance in progress</h1>
         
         <div class="message">
             {% IF maintenanceMessage %}
                 {{maintenanceMessage}}
             {% ELSE %} 
+<<<<<<< Updated upstream
 			<p>Our site is currently undergoing maintenance to improve your experience.</p>  
 			<p>We will be back very soon.</p>
+=======
+			<p>{{Lang.maintenance.text}}  </p> <br /> 
+			<p> {{Lang.maintenance.text2}}  </p>
+>>>>>>> Stashed changes
             {% ENDIF %}
         </div>
         
         <div class="footer">
-            &copy; {{ "now"|date("Y") }} {{CORE.getConfigVal("siteName")}}.
+            &copy; {{ "2026"|date("Y") }} {{CORE.getConfigVal("siteName")}}.
         </div>
     </div>
 </body>
