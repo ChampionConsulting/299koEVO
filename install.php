@@ -21,7 +21,8 @@ use Core\Lang;
 use Core\Plugin\PluginsManager;
 use Utils\Show;
 
-if (file_exists(DATA . 'config.json')) die('A config file is already exist');
+if (file_exists(DATA . 'config.json'))
+    die('A config file is already exist');
 $core = Core::getInstance();
 $pluginsManager = PluginsManager::getInstance();
 $url = $core->makeSiteUrl() . '/install.php';
@@ -208,7 +209,7 @@ if (count($_POST) > 0) {
     $defaultPagesSeed = [
         [
             'id' => 1,
-            'name' => 'Accueil',
+            'name' => 'Welcome',
             'position' => 1,
             'isHomepage' => '1',
             'content' => "<p>Congratulations, the installation of 299koEVO was successful!<br>For security reasons, you must now delete the install.php file from the installation directory.</p>",
@@ -231,7 +232,7 @@ if (count($_POST) > 0) {
         ],
         [
             'id' => 2,
-            'name' => 'À propos',
+            'name' => 'About',
             'position' => 2,
             'isHomepage' => '0',
             'content' => "<p>This is an example page created during installation.</p><p>You can edit it, rename it, or create others via <strong>Administration &rarr; Pages</strong>.</p>",
@@ -530,7 +531,7 @@ if (count($_POST) > 0) {
                 </header>
 
                 <div class="install-body-inner">
-                    <h2 class="install-section-title"><i class="fa-solid fa-stethoscope"></i> Environment check</h2>
+                    <h2 class="install-section-title"><i class="fa-solid fa-stethoscope"></i> <?php echo Lang::get('install-section-title1'); ?> </h2>
                     <div class="msg-container">
                         <?php
                         $renderCheck = static function (string $type, string $text): void {
@@ -590,7 +591,7 @@ if (count($_POST) > 0) {
                     <?php if (!($errorDataWrite || $errorPHP || $errorRewrite === true)) { ?>
                     <form method="post" action="" class="install-form">
                         <div class="install-panel">
-                            <h2 class="install-section-title"><i class="fa-solid fa-user-shield"></i> Administrator account & language</h2>
+                            <h2 class="install-section-title"><i class="fa-solid fa-user-shield"></i> <?php echo Lang::get('install-section-title2'); ?> </h2>
                             <div class="install-grid-2">
                                 <p class="install-field">
                                     <label for="lang-select"><?php echo Lang::get('install-lang-choice'); ?></label>
@@ -624,12 +625,12 @@ if (count($_POST) > 0) {
                                 </p>
                                 <p class="install-field">
                                     <label for="adminEmail"><?php echo Lang::get('email'); ?></label>
-                                    <input type="email" name="adminEmail" id="adminEmail" required="required" placeholder="admin@exemple.fr">
+                                    <input type="email" name="adminEmail" id="adminEmail" required="required" placeholder="admin@exemple.com">
                                 </p>
                                 <p class="install-field">
                                     <label for="adminPwd"><?php echo Lang::get('password'); ?></label>
                                     <span class="install-password-wrap">
-                                        <input type="password" name="adminPwd" id="adminPwd" required="required" minlength="8" placeholder="8 caractères minimum">
+                                        <input type="password" name="adminPwd" id="adminPwd" required="required" minlength="8" placeholder="Minimum of 8 characters">
                                         <button type="button" id="showPassword" class="install-toggle-pwd" onclick="toggleInstallPwd()" title="<?php echo Lang::get('install-show-password'); ?>" aria-label="<?php echo Lang::get('install-show-password'); ?>">
                                             <i id="pwdEyeIcon" class="fa-solid fa-eye"></i>
                                         </button>
@@ -667,7 +668,7 @@ if (count($_POST) > 0) {
                                     </p>
                                     <p class="install-field">
                                         <label for="mysql_dbname"><?php echo Lang::get('install-mysql-dbname'); ?></label>
-                                        <input type="text" name="mysql_dbname" id="mysql_dbname" value="" placeholder="ex: declic_cms">
+                                        <input type="text" name="mysql_dbname" id="mysql_dbname" value="" placeholder="ex: database_name">
                                     </p>
                                     <p class="install-field">
                                         <label for="mysql_user"><?php echo Lang::get('install-mysql-user'); ?></label>
