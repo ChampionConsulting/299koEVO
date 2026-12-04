@@ -74,11 +74,26 @@ jobs:
             git push origin HEAD:main || true
           fi
 
+      - name: Extract Release Notes from CHANGELOG.md
+        run: |
+          VERSION="${{ steps.get_version.outputs.VERSION }}"
+          if [ -f CHANGELOG.md ]; then
+            awk -v ver="v${VERSION}" '
+              $0 ~ "^## \\[" ver "\\]" { found=1; print; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md > RELEASE_NOTES.md
+          fi
+          if [ ! -s RELEASE_NOTES.md ]; then
+            echo "Release v${VERSION}" > RELEASE_NOTES.md
+          fi
+
       - name: Upload Zip Asset to Release
         if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: 299koevo-v${{ steps.get_version.outputs.VERSION }}.zip
+          body_path: RELEASE_NOTES.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
