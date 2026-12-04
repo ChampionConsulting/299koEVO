@@ -20,8 +20,14 @@ class RoleProvider implements ConditionProviderInterface
     public function evaluate(array $config, ConditionContext $ctx): bool
     {
         $requiredRole = $config['value'] ?? null;
-        if (!$requiredRole) {
-            return true;
+        if ($requiredRole === null || $requiredRole === '' || $requiredRole === []) {
+            return false;
+        }
+        if (is_array($requiredRole)) {
+            $requiredRole = array_values(array_filter(array_map('strval', $requiredRole), static fn (string $v): bool => $v !== ''));
+            if (empty($requiredRole)) {
+                return false;
+            }
         }
 
         $userRoles = $ctx->getRoles();

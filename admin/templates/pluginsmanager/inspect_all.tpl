@@ -1,7 +1,7 @@
 <section class="module-card">
     <header style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <div style="display:flex;align-items:center;gap:10px;">
-            <i class="fa-solid fa-shield-halved" style="color:var(--ag-accent, #38bdf8);"></i>
+            <i class="fa-solid fa-shield-halved" style="color:var(--mu-primary, #38bdf8);"></i>
             <span>PluginInspector : Audit Global de Sécurité</span>
         </div>
         <div>
@@ -54,10 +54,10 @@
                             <td>
                                 <strong>{{slug}}</strong>
                                 {% if rep.metadata.version %}
-                                    <span style="font-size:0.78rem;color:var(--ag-text-muted, #64748b);margin-left:4px;">v{{rep.metadata.version}}</span>
+                                    <span style="font-size:0.78rem;color:var(--mu-muted-color, #64748b);margin-left:4px;">v{{rep.metadata.version}}</span>
                                 {% endif %}
                                 {% if rep.metadata.description %}
-                                    <div class="small" style="color:var(--ag-text-muted, #64748b);max-width:350px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    <div class="small" style="color:var(--mu-muted-color, #64748b);max-width:350px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                                         {{rep.metadata.description}}
                                     </div>
                                 {% endif %}
@@ -65,7 +65,7 @@
                             <td><span style="font-size:0.8rem;text-transform:uppercase;">{{rep.type}}</span></td>
                             <td>
                                 <div style="display:flex;align-items:center;gap:8px;">
-                                    <div style="width:50px;background:var(--ag-border, #e2e8f0);height:6px;border-radius:3px;overflow:hidden;">
+                                    <div style="width:50px;background:var(--mu-border-color, #e2e8f0);height:6px;border-radius:3px;overflow:hidden;">
                                         <div style="width:{{rep.score}}%;height:100%;{% if rep.status == 'passed' %}background:#10b981;{% elseif rep.status == 'warning' %}background:#f59e0b;{% else %}background:#ef4444;{% endif %}"></div>
                                     </div>
                                     <strong style="font-size:0.88rem;{% if rep.status == 'passed' %}color:#10b981;{% elseif rep.status == 'warning' %}color:#f59e0b;{% else %}color:#ef4444;{% endif %}">

@@ -483,7 +483,7 @@ class BlockManager
                 $label = htmlspecialchars((string) ($data['label'] ?? 'Action'), ENT_QUOTES, 'UTF-8');
                 $variant = preg_replace('/[^a-z]/', '', (string) ($data['variant'] ?? 'primary'));
                 $target = ($data['target'] ?? '_self') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
-                return '<a class="evo-btn evo-btn-' . $variant . '" href="' . $url . '"' . $target . '>' . $label . '</a>';
+                return '<a class="button ' . $variant . '" href="' . $url . '"' . $target . '>' . $label . '</a>';
             },
         ]);
 

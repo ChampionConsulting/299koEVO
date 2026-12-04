@@ -302,7 +302,8 @@ class PluginInspector
                 }
             }
         } elseif ($type === 'theme') {
-            if (!file_exists($dir . DIRECTORY_SEPARATOR . 'layout.tpl')) {
+            $themeObj = new \Core\Theme($slug);
+            if (!$themeObj->usesCoreLayout() && !file_exists($dir . DIRECTORY_SEPARATOR . 'layout.tpl')) {
                 $this->addIssue($report, self::SEVERITY_CRITICAL, "Fichier de gabarit principal 'layout.tpl' introuvable pour ce thème.");
             }
             if (!file_exists($dir . DIRECTORY_SEPARATOR . 'styles.css')) {

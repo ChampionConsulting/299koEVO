@@ -158,6 +158,17 @@ class Cache
     }
 
     /**
+     * Purge all cache files unconditionally (PSR-16 alias).
+     *
+     * @return void
+     */
+    public function clear(): void {
+        foreach (glob($this->cache_dir . '*' . $this->ext) as $file) {
+            @unlink($file);
+        }
+    }
+
+    /**
      * Starts output buffering and returns the cached content if it exists.
      * If the cache doesn't exist, it will be generated and saved when
      * Cache::end() is called.

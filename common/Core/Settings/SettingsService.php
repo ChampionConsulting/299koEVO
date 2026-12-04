@@ -437,8 +437,8 @@ class SettingsService
 
         // Theme Customizer (No-Code Design Tokens)
         $router->map('GET', '/admin/customizer[/?]', 'Core\Appearance\Controllers\ThemeCustomizerAdminController#index', 'customizer-admin');
-        $router->map('POST', '/admin/customizer/save', 'Core\Appearance\Controllers\ThemeCustomizerAdminController#save', 'customizer-admin-save');
-        $router->map('POST', '/admin/customizer/reset', 'Core\Appearance\Controllers\ThemeCustomizerAdminController#reset', 'customizer-admin-reset');
+        $router->map('GET|POST', '/admin/customizer/save', 'Core\Appearance\Controllers\ThemeCustomizerAdminController#save', 'customizer-admin-save');
+        $router->map('GET|POST', '/admin/customizer/reset', 'Core\Appearance\Controllers\ThemeCustomizerAdminController#reset', 'customizer-admin-reset');
 
         // Sovereign Workflow Automation Engine (No-Code)
         $router->map('GET', '/admin/workflows[/?]', 'Core\Workflow\Controllers\WorkflowAdminController#home', 'workflow-admin');
@@ -465,13 +465,6 @@ class SettingsService
         });
         $core->addHook('adminHead', function () {
             $this->displayPostInstallWarningOnce();
-        });
-        $core->addHook('adminToolsTemplates', function () {
-            if ($this->isCurrentModule()) {
-                echo '<a title="' . Lang::get('configmanager-backup') . '" id="configmanager-backup" href="' . Router::getInstance()->generate('configmanager-backup') . '"><i class="fa-solid fa-box-archive"></i></a>';
-                echo '<a title="Monitoring Système" id="configmanager-monitor" href="' . Router::getInstance()->generate('monitor-admin') . '"><i class="fa-solid fa-chart-line"></i></a>';
-                echo '<a title="Workflows & Automatisation" id="configmanager-workflows" href="' . Router::getInstance()->generate('workflow-admin') . '"><i class="fa-solid fa-network-wired"></i></a>';
-            }
         });
     }
 

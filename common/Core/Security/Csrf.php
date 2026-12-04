@@ -14,6 +14,7 @@ class Csrf
 {
     private const SESSION_KEY = '_csrf_token';
     private const SESSION_TIME = '_csrf_time';
+    public const DEFAULT_TTL = 7200; // 2 heures
 
     /**
      * Ensure session started, without coupling to any framework.
@@ -29,11 +30,29 @@ class Csrf
     }
 
     /**
-     * Get current token, generate one if missing.
+     * Check if current CSRF token has exceeded its TTL.
      */
-    public static function token(): string
+    public static function isExpired(int $ttl = self::DEFAULT_TTL): bool
+    {
+        if ($ttl <= 0) {
+            return false;
+        }
+        $issuedAt = $_SESSION[self::SESSION_TIME] ?? null;
+        if (!is_int($issuedAt) && !is_numeric($issuedAt)) {
+            return true;
+        }
+        return (time() - (int)$issuedAt) > $ttl;
+    }
+
+    /**
+     * Get current token, generate one if missing or expired.
+     */
+    public static function token(int $ttl = self::DEFAULT_TTL): string
     {
         self::start();
+        if (self::isExpired($ttl)) {
+            self::regenerate();
+        }
         return (string)($_SESSION[self::SESSION_KEY] ?? '');
     }
 
@@ -47,11 +66,15 @@ class Csrf
     }
 
     /**
-     * Validate a provided token.
+     * Validate a provided token and enforce expiration.
      */
-    public static function validate(?string $providedToken, bool $rotateOnSuccess = true): bool
+    public static function validate(?string $providedToken, bool $rotateOnSuccess = true, int $ttl = self::DEFAULT_TTL): bool
     {
         self::start();
+        if (self::isExpired($ttl)) {
+            self::regenerate();
+            return false;
+        }
         $valid = is_string($providedToken)
             && hash_equals($_SESSION[self::SESSION_KEY] ?? '', $providedToken);
         if ($valid && $rotateOnSuccess) {
@@ -63,9 +86,9 @@ class Csrf
     /**
      * Alias for validate(), allowing check() calls without rotating token by default.
      */
-    public static function check(?string $providedToken, bool $rotateOnSuccess = false): bool
+    public static function check(?string $providedToken, bool $rotateOnSuccess = false, int $ttl = self::DEFAULT_TTL): bool
     {
-        return self::validate($providedToken, $rotateOnSuccess);
+        return self::validate($providedToken, $rotateOnSuccess, $ttl);
     }
 
     public static function hiddenField(): string

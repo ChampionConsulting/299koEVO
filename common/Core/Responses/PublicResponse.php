@@ -112,10 +112,66 @@ class PublicResponse extends Response {
             $cleanTitle = strip_tags($this->title);
             $core->setTitleTag($cleanTitle);
         }
-        // Hide page title for auth pages (login, register, profile)
-        $hidePageTitle = ($this->hidePageTitle ?? false);
-        $this->layout->set('HIDE_PAGE_TITLE', $hidePageTitle);
+        // Hide page title for auth pages (login, register, profile), HomeBuilder, or unified Core Plugin Hero
+        if (!empty($this->hidePageTitle) || str_contains($content, 'evo-plugin-hero') || str_contains($content, 'homebuilder-sections-stack')) {
+            $this->layout->set('HIDE_PAGE_TITLE', true);
+        }
         $this->layout->set('CSRF_TOKEN', \Core\Security\Csrf::token());
+
+        // Si le thème adhère au contrat du Core Layout universel, injecter le header et le footer contractuels
+        if ($this->theme->usesCoreLayout()) {
+            $this->layout->set('THEME_BODY_CLASS', $this->theme->getBodyClass());
+            $this->layout->set('THEME.bodyClass', $this->theme->getBodyClass());
+            $this->layout->set('THEME_CONTAINER_CLASS', $this->theme->getContainerClass());
+            $this->layout->set('THEME.containerClass', $this->theme->getContainerClass());
+            $this->layout->set('THEME_HEADER_CLASS', $this->theme->getHeaderClass());
+            $this->layout->set('THEME.headerClass', $this->theme->getHeaderClass());
+            $this->layout->set('THEME_MAIN_CLASS', $this->theme->getMainClass());
+            $this->layout->set('THEME.mainClass', $this->theme->getMainClass());
+            $this->layout->set('THEME_GRID_CLASS', $this->theme->getGridClass());
+            $this->layout->set('THEME.gridClass', $this->theme->getGridClass());
+            $this->layout->set('THEME_CONTENT_CLASS', $this->theme->getContentClass());
+            $this->layout->set('THEME.contentClass', $this->theme->getContentClass());
+            $this->layout->set('THEME_FOOTER_CLASS', $this->theme->getFooterClass());
+            $this->layout->set('THEME.footerClass', $this->theme->getFooterClass());
+            $this->layout->set('THEME_WINDOW_WRAPPER', $this->theme->hasWindowWrapper());
+            $this->layout->set('THEME.windowWrapper', $this->theme->hasWindowWrapper());
+            $this->layout->set('THEME_DECORATION', $this->theme->getThemeDecoration());
+            $this->layout->set('THEME.decoration', $this->theme->getThemeDecoration());
+            $this->layout->set('THEME_TITLEBAR', $this->theme->getThemeTitlebar());
+            $this->layout->set('THEME.titlebar', $this->theme->getThemeTitlebar());
+
+            $headerFile = $this->theme->getHeaderTemplate() ?? (COMMON . 'templates/public/header.tpl');
+            if (file_exists($headerFile)) {
+                $headerTpl = new Template($headerFile);
+                $headerHtml = $headerTpl->output();
+            } else {
+                $headerHtml = '';
+            }
+            $this->layout->set('THEME_HEADER', $headerHtml);
+            $this->layout->set('THEME.header', $headerHtml);
+
+            $bannerFile = $this->theme->getBannerTemplate() ?? (COMMON . 'templates/public/banner.tpl');
+            if (file_exists($bannerFile)) {
+                $bannerTpl = new Template($bannerFile);
+                $bannerHtml = $bannerTpl->output();
+            } else {
+                $bannerHtml = '';
+            }
+            $this->layout->set('THEME_BANNER', $bannerHtml);
+            $this->layout->set('THEME.banner', $bannerHtml);
+
+            $footerFile = $this->theme->getFooterTemplate() ?? (COMMON . 'templates/public/footer.tpl');
+            if (file_exists($footerFile)) {
+                $footerTpl = new Template($footerFile);
+                $footerHtml = $footerTpl->output();
+            } else {
+                $footerHtml = '';
+            }
+            $this->layout->set('THEME_FOOTER', $footerHtml);
+            $this->layout->set('THEME.footer', $footerHtml);
+        }
+
         return $this->layout->output();
     }
 

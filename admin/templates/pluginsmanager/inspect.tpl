@@ -1,7 +1,7 @@
 <section class="module-card">
     <header style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <div style="display:flex;align-items:center;gap:10px;">
-            <i class="fa-solid fa-shield-halved" style="color:var(--ag-accent, #38bdf8);"></i>
+            <i class="fa-solid fa-shield-halved" style="color:var(--mu-primary, #38bdf8);"></i>
             <span>PluginInspector : {{report.slug}}</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -12,12 +12,12 @@
 
     <div style="padding:16px;">
         <!-- Score & Statut Header -->
-        <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--ag-surface-card, #f8fafc);border:1px solid var(--ag-border, #e2e8f0);padding:16px 20px;border-radius:12px;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--mu-card-background-color, #f8fafc);border:1px solid var(--mu-border-color, #e2e8f0);padding:16px 20px;border-radius:12px;margin-bottom:20px;">
             <div style="text-align:center;min-width:110px;">
                 <div style="font-size:2.2rem;font-weight:800;line-height:1;{% if report.status == 'passed' %}color:#10b981;{% elseif report.status == 'warning' %}color:#f59e0b;{% else %}color:#ef4444;{% endif %}">
                     {{report.score}}%
                 </div>
-                <div style="font-size:0.75rem;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;margin-top:4px;color:var(--ag-text-muted, #64748b);">
+                <div style="font-size:0.75rem;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;margin-top:4px;color:var(--mu-muted-color, #64748b);">
                     Score de santé
                 </div>
             </div>
@@ -33,7 +33,7 @@
                         <span class="badge alert" style="font-size:0.85rem;padding:4px 10px;border-radius:20px;background:#ef4444;color:#fff;"><i class="fa-solid fa-skull-crossbones"></i> Non Conforme / À risque</span>
                     {% endif %}
                 </div>
-                <div style="font-size:0.88rem;color:var(--ag-text-muted, #64748b);">
+                <div style="font-size:0.88rem;color:var(--mu-muted-color, #64748b);">
                     {% if report.status == 'passed' %}
                         Aucune vulnérabilité ni anomalie critique détectée. L'extension respecte les standards du Core 299ko.
                     {% elseif report.status == 'warning' %}
@@ -62,7 +62,7 @@
 
         <!-- Grille Statistiques & Métadonnées -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;margin-bottom:20px;">
-            <div style="background:var(--ag-surface-card, #f8fafc);border:1px solid var(--ag-border, #e2e8f0);padding:14px;border-radius:10px;">
+            <div style="background:var(--mu-card-background-color, #f8fafc);border:1px solid var(--mu-border-color, #e2e8f0);padding:14px;border-radius:10px;">
                 <h4 style="margin:0 0 10px 0;font-size:0.95rem;display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-code"></i> Volumétrie du Code</h4>
                 <ul style="list-style:none;margin:0;padding:0;font-size:0.88rem;line-height:1.7;">
                     <li><strong>Total fichiers :</strong> {{report.files_stats.total_files}} ({{report.files_stats.size_formatted}})</li>
@@ -73,7 +73,7 @@
                 </ul>
             </div>
 
-            <div style="background:var(--ag-surface-card, #f8fafc);border:1px solid var(--ag-border, #e2e8f0);padding:14px;border-radius:10px;">
+            <div style="background:var(--mu-card-background-color, #f8fafc);border:1px solid var(--mu-border-color, #e2e8f0);padding:14px;border-radius:10px;">
                 <h4 style="margin:0 0 10px 0;font-size:0.95rem;display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-circle-info"></i> Métadonnées (infos.json)</h4>
                 <ul style="list-style:none;margin:0;padding:0;font-size:0.88rem;line-height:1.7;">
                     <li><strong>Nom :</strong> {{report.metadata.name}} (v{{report.metadata.version}})</li>
@@ -85,11 +85,11 @@
                 </ul>
             </div>
 
-            <div style="background:var(--ag-surface-card, #f8fafc);border:1px solid var(--ag-border, #e2e8f0);padding:14px;border-radius:10px;">
+            <div style="background:var(--mu-card-background-color, #f8fafc);border:1px solid var(--mu-border-color, #e2e8f0);padding:14px;border-radius:10px;">
                 <h4 style="margin:0 0 10px 0;font-size:0.95rem;display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-plug"></i> Événements & Hooks</h4>
                 <div style="font-size:0.88rem;line-height:1.7;">
                     <div><strong>Hooks enregistrés ({{report.hooks.registered|length}}) :</strong></div>
-                    <div style="font-size:0.82rem;color:var(--ag-text-muted, #64748b);margin-bottom:6px;">
+                    <div style="font-size:0.82rem;color:var(--mu-muted-color, #64748b);margin-bottom:6px;">
                         {% if report.hooks.registered|length > 0 %}
                             {% for h in report.hooks.registered %}
                                 <code style="margin-right:4px;">{{h}}</code>
@@ -99,7 +99,7 @@
                         {% endif %}
                     </div>
                     <div><strong>Hooks appelés ({{report.hooks.called|length}}) :</strong></div>
-                    <div style="font-size:0.82rem;color:var(--ag-text-muted, #64748b);">
+                    <div style="font-size:0.82rem;color:var(--mu-muted-color, #64748b);">
                         {% if report.hooks.called|length > 0 %}
                             {% for h in report.hooks.called %}
                                 <code style="margin-right:4px;">{{h}}</code>

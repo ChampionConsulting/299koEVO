@@ -191,7 +191,8 @@ $router->map('GET|POST', '/[*:slug][/?]', 'Core\Page\Controllers\PageController#
 // Aperçu temporaire de thème réservé aux administrateurs connectés (sans écriture disque)
 if (!empty($_GET['_theme_preview'])) {
     $previewSlug = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $_GET['_theme_preview']);
-    if ($previewSlug !== '' && is_file(THEMES . $previewSlug . DS . 'layout.tpl')) {
+    $previewTheme = new \Core\Theme($previewSlug);
+    if ($previewSlug !== '' && ($previewTheme->usesCoreLayout() || is_file(THEMES . $previewSlug . DS . 'layout.tpl'))) {
         $previewUser = \Core\Auth\UsersManager::getCurrentUser();
         if ($previewUser !== null && \Core\Navigation\AccessPolicyEvaluator::getInstance()->isAdmin(new \Core\Navigation\ConditionContext($previewUser))) {
             $core->setConfigVal('theme', $previewSlug);

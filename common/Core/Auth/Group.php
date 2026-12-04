@@ -54,5 +54,23 @@ class Group extends JsonActiveRecord
         }
         return in_array($permission, $permissions, true);
     }
+
+    public function save(): bool
+    {
+        $result = parent::save();
+        if ($result && class_exists('\Core\Navigation\PolicyCache')) {
+            \Core\Navigation\PolicyCache::getInstance()->flush();
+        }
+        return $result;
+    }
+
+    public function delete(): bool
+    {
+        $result = parent::delete();
+        if ($result && class_exists('\Core\Navigation\PolicyCache')) {
+            \Core\Navigation\PolicyCache::getInstance()->flush();
+        }
+        return $result;
+    }
 }
 

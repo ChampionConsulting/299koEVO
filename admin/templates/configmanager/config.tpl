@@ -119,6 +119,30 @@
 					<label for="siteDesc">{{Lang.configmanager-sitedesc}}</label>
 					<textarea class="editor" name="siteDesc" id="siteDesc">{{CORE.getConfigVal("siteDesc")}}</textarea>
 				</p>
+				<fieldset class="cfg-territory-fieldset">
+					<legend><i class="fa-solid fa-location-dot"></i> Territoire &amp; Géolocalisation par défaut</legend>
+					<div class="grid">
+						<p>
+							<label for="siteCity">Ville principale</label>
+							<input type="text" name="siteCity" id="siteCity" value="{{CORE.getConfigVal("siteCity")}}" placeholder="Ex : Paris, Lyon, Bourges…"/>
+						</p>
+						<p>
+							<label for="siteRegion">Région / Territoire</label>
+							<input type="text" name="siteRegion" id="siteRegion" value="{{CORE.getConfigVal("siteRegion")}}" placeholder="Ex : Berry, Cher, Bretagne…"/>
+						</p>
+					</div>
+					<div class="grid">
+						<p>
+							<label for="siteLat">Latitude par défaut</label>
+							<input type="text" name="siteLat" id="siteLat" value="{{CORE.getConfigVal("siteLat")}}" placeholder="Ex : 48.8566"/>
+						</p>
+						<p>
+							<label for="siteLon">Longitude par défaut</label>
+							<input type="text" name="siteLon" id="siteLon" value="{{CORE.getConfigVal("siteLon")}}" placeholder="Ex : 2.3522"/>
+						</p>
+					</div>
+					<small>Utilisé automatiquement par les plugins Météo, Cartes, Recherche, Agenda, Vie locale et les thèmes compatibles.</small>
+				</fieldset>
 				<p>
 					<label for="siteLogo">{{Lang.configmanager-theme-logo}}</label>
 					<input type="text" name="siteLogo" id="siteLogo" value="{{CORE.getConfigVal("siteLogo")}}"/>
@@ -195,7 +219,7 @@
 						<option value="stable" {% if CORE.getConfigVal("update_channel") != "nightly" %}selected{% endif %}>Canal Stable (Releases officielles uniquement)</option>
 						<option value="nightly" {% if CORE.getConfigVal("update_channel") == "nightly" %}selected{% endif %}>Canal Nightly (Patchs et correctifs GitHub au fil de l'eau)</option>
 					</select>
-					<br><small style="color:var(--ag-text-muted, #64748b);">Le canal <strong>Stable</strong> ne vous notifie que lors de la parution d'une release officielle (ex: v0.3.4). Le canal <strong>Nightly</strong> vous propose chaque patch de commit dès sa validation sur la branche <code>main</code> de GitHub.</small>
+					<br><small style="color:var(--mu-muted-color, #64748b);">Le canal <strong>Stable</strong> ne vous notifie que lors de la parution d'une release officielle (ex: v0.3.4). Le canal <strong>Nightly</strong> vous propose chaque patch de commit dès sa validation sur la branche <code>main</code> de GitHub.</small>
 				</p>
 				<p>
 					<input {% if CORE.getConfigVal("debug") %} checked {% endif %} type="checkbox" name="debug"/>

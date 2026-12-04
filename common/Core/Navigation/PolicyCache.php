@@ -35,20 +35,27 @@ class PolicyCache
     public function get(string $key): ?bool
     {
         // 1. Cache en mémoire (Request lifetime)
-        if (isset($this->inMemoryCache[$key])) {
+        if (array_key_exists($key, $this->inMemoryCache)) {
             return $this->inMemoryCache[$key];
         }
 
         // 2. Cache sur disque (Persistent)
         $file = $this->cacheDir . md5($key) . '.cache';
-        if (file_exists($file)) {
-            $data = json_decode(file_get_contents($file), true);
-            if (isset($data['expiry']) && $data['expiry'] >= time()) {
-                $value = (bool)$data['value'];
-                $this->inMemoryCache[$key] = $value;
-                return $value;
+        if (is_file($file)) {
+            $raw = @file_get_contents($file);
+            $data = is_string($raw) ? json_decode($raw, true) : null;
+            if (
+                is_array($data)
+                && array_key_exists('value', $data)
+                && is_bool($data['value'])
+                && isset($data['expiry'])
+                && is_int($data['expiry'])
+                && $data['expiry'] >= time()
+            ) {
+                $this->inMemoryCache[$key] = $data['value'];
+                return $data['value'];
             }
-            @unlink($file); // Expiré
+            @unlink($file); // Expiré ou corrompu
         }
 
         return null;
@@ -68,7 +75,12 @@ class PolicyCache
             'expiry' => time() + $ttl,
             'created_at' => time()
         ];
-        @file_put_contents($file, json_encode($data), LOCK_EX);
+        $tmpFile = $file . '.' . uniqid('', true) . '.tmp';
+        if (@file_put_contents($tmpFile, json_encode($data), LOCK_EX) !== false) {
+            @rename($tmpFile, $file);
+        } else {
+            @unlink($tmpFile);
+        }
     }
 
     /**

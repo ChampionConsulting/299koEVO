@@ -7,13 +7,14 @@
 
 (function () {
     const THEME_KEY = 'theme_preference'; // clé localStorage compatible avec l'existant
+    const DEFAULT_THEME = (document.documentElement && document.documentElement.getAttribute('data-default-theme')) || 'auto';
     // IDs utilisés dans le layout (à adapter si besoin)
     let toggleBtn = null;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
 
     // Application immédiate avant le rendu complet du DOM pour éliminer tout flash
     try {
-        const earlySaved = (document.cookie.match(/(?:^|; )theme=([^;]*)/) || [])[1] || localStorage.getItem(THEME_KEY) || 'auto';
+        const earlySaved = (document.cookie.match(/(?:^|; )theme=([^;]*)/) || [])[1] || localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
         const isDark = (earlySaved === 'dark') || (earlySaved === 'auto' && mq.matches);
         const html = document.documentElement;
         if (isDark) {
@@ -65,6 +66,25 @@
 
     // Met à jour l'UI du bouton pour indiquer l'état
     function updateToggleUI(theme) {
+        // Mise à jour des boutons segmentés [data-theme-value] (ex: Ebene, DesktopOS)
+        const segmentedBtns = document.querySelectorAll('[data-theme-value]');
+        segmentedBtns.forEach(btn => {
+            const isActive = btn.dataset.themeValue === theme;
+            btn.setAttribute('aria-checked', String(isActive));
+            btn.classList.toggle('is-active', isActive);
+            btn.classList.toggle('active', isActive);
+        });
+
+        // Mise à jour de l'indicateur glissant dans les conteneurs .theme-toggle
+        document.querySelectorAll('.theme-toggle').forEach(container => {
+            const indicator = container.querySelector('.theme-toggle-indicator');
+            const activeBtn = container.querySelector('[data-theme-value="' + theme + '"]');
+            if (indicator && activeBtn) {
+                indicator.style.left = activeBtn.offsetLeft + 'px';
+                indicator.style.width = activeBtn.offsetWidth + 'px';
+            }
+        });
+
         if (!toggleBtn) return;
 
         // Gestion checkbox (si c'est un input type checkbox comme dans profile.tpl)
@@ -84,12 +104,19 @@
         const themeIcon = document.getElementById('theme-icon');
         const themeLabel = document.getElementById('theme-label');
         if (themeIcon) {
-            themeIcon.textContent = (theme === 'dark') ? '🌙' : (theme === 'light') ? '☀️' : (effectiveDark ? '🌙' : '☀️');
+            const iconEl = themeIcon.querySelector('i');
+            if (iconEl) {
+                iconEl.className = (theme === 'dark') ? 'fa-solid fa-moon' : (theme === 'light') ? 'fa-solid fa-sun' : 'fa-solid fa-circle-half-stroke';
+            } else {
+                themeIcon.textContent = (theme === 'dark') ? '🌙' : (theme === 'light') ? '☀️' : '🌓';
+            }
         }
         if (themeLabel) {
-            themeLabel.textContent = (theme === 'dark') ? 'Sombre' : (theme === 'light') ? 'Clair' : 'Auto';
+            themeLabel.textContent = '';
         }
-        toggleBtn.setAttribute('title', 'Mode : ' + (theme === 'dark' ? 'Sombre' : (theme === 'light' ? 'Clair' : 'Auto')) + ' (Cliquer pour changer)');
+        const modeLabel = (theme === 'dark') ? 'Sombre' : (theme === 'light') ? 'Clair' : 'Auto';
+        toggleBtn.setAttribute('title', 'Mode : ' + modeLabel + ' (Cliquer pour changer)');
+        toggleBtn.setAttribute('aria-label', 'Mode : ' + modeLabel);
     }
 
     // Sauvegarde la préférence et l'applique
@@ -108,32 +135,43 @@
     function init() {
         toggleBtn = document.getElementById('theme-toggle-btn') || document.getElementById('theme-toggle');
 
-        const saved = localStorage.getItem(THEME_KEY) || 'auto';
+        const saved = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
         applyTheme(saved);
 
         // Si l'utilisateur est en 'auto', on veut écouter les changements système
         mq.addEventListener('change', () => {
-            const current = localStorage.getItem(THEME_KEY) || 'auto';
+            const current = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
             if (current === 'auto') {
                 applyTheme('auto'); // déclenche relecture via CSS :prefers-color-scheme
             }
         });
 
-        // Gestion du clic
+        // Gestion des boutons segmentés [data-theme-value] (ex: Ebene, DesktopOS)
+        document.querySelectorAll('[data-theme-value]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const val = btn.dataset.themeValue;
+                if (val) {
+                    setTheme(val);
+                }
+            });
+        });
+
+        // Gestion du clic bouton unique : bascule immédiate entre le mode visuel courant (clair <-> sombre)
         if (toggleBtn) {
             if (toggleBtn.tagName === 'INPUT' && toggleBtn.type === 'checkbox') {
-                // Checkbox logic: toggle between dark and light (skip auto for simplicity in checkbox UI)
                 toggleBtn.addEventListener('change', () => {
                     const next = toggleBtn.checked ? 'dark' : 'light';
                     setTheme(next);
                 });
             } else {
-                // Button logic: cycle auto -> dark -> light -> auto
                 toggleBtn.addEventListener('click', (e) => {
                     e.preventDefault();
-                    const cur = localStorage.getItem(THEME_KEY) || 'auto';
-                    const next = (cur === 'auto') ? 'dark' : (cur === 'dark') ? 'light' : 'auto';
+                    const activeAttr = document.documentElement.getAttribute('data-theme');
+                    const isCurrentlyDark = activeAttr === 'dark' || document.documentElement.classList.contains('theme-dark');
+                    const next = isCurrentlyDark ? 'light' : 'dark';
                     setTheme(next);
+                    document.dispatchEvent(new CustomEvent('evo:theme-changed', { detail: { theme: next } }));
                 });
             }
         }

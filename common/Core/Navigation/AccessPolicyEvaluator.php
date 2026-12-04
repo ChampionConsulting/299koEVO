@@ -269,7 +269,7 @@ class AccessPolicyEvaluator
         $conditions = $group['conditions'] ?? [];
 
         if (empty($conditions)) {
-            return true;
+            return false;
         }
 
         // Si $conditions est un nœud de condition unique non indexé
@@ -281,7 +281,7 @@ class AccessPolicyEvaluator
         }
 
         if (empty($conditions)) {
-            return true;
+            return false;
         }
 
         // Trier les conditions par coût

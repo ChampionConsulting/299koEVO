@@ -11,7 +11,7 @@
  * @package 299Ko https://github.com/299Ko/299ko
  */
 
-defined('VERSION') or define('VERSION', '0.4.3');
+defined('VERSION') or define('VERSION', '0.5.0');
 defined('COMMON') or define('COMMON', ROOT . 'common' . DS);
 defined('DATA') or define('DATA', ROOT . 'data' . DS);
 defined('DATA_CORE') or define('DATA_CORE', DATA . 'core' . DS);
@@ -27,7 +27,7 @@ defined('CACHE') or define('CACHE', DATA . 'cache' . DS);
 defined('THEMES') or define('THEMES', ROOT . 'theme' . DS);
 defined('PLUGINS') or define('PLUGINS', ROOT . 'plugin' . DS);
 defined('ADMIN_PATH') or define('ADMIN_PATH', ROOT . 'admin' . DS);
-defined('FONTICON') or define('FONTICON', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css');
+defined('FONTICON') or define('FONTICON', 'common/css/fontawesome/all.min.css');
 defined('FANCYCSS') or define('FANCYCSS', 'https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/4.0.31/fancybox.min.css');
 defined('FANCYJS') or define('FANCYJS', 'https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/4.0.31/fancybox.umd.min.js');
 

@@ -1,5 +1,5 @@
 /* ============================================================
-   Gestionnaire de fichiers — Tokens --evo-* unifiés
+   Gestionnaire de fichiers — Tokens --mu-* µCSS unifiés
    ============================================================ */
 #fm-listview-container {
     width: 100%;
@@ -42,19 +42,19 @@
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 600;
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
-    color: var(--evo-text-muted);
+    background: var(--section-bg, var(--mu-background-color));
+    border: 1px solid var(--mu-border-color);
+    color: var(--mu-muted-color);
 }
 
 .fm-stat-pill strong {
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .fm-dropzone {
-    border: 2px dashed var(--evo-border-strong);
-    border-radius: var(--evo-radius-md);
-    background: var(--evo-surface);
+    border: 2px dashed var(--mu-muted-border-color);
+    border-radius: var(--mu-border-radius);
+    background: var(--section-bg, var(--mu-background-color));
     padding: 0.9rem 1.15rem;
     margin-bottom: 1rem;
     display: flex;
@@ -66,8 +66,8 @@
 }
 
 .fm-dropzone.is-dragover {
-    border-color: var(--evo-accent);
-    background: var(--evo-accent-soft);
+    border-color: var(--mu-primary);
+    background: color-mix(in srgb, var(--mu-primary) 10%, transparent);
 }
 
 .fm-dropzone-info {
@@ -82,8 +82,8 @@
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: var(--evo-accent-soft);
-    color: var(--evo-accent);
+    background: color-mix(in srgb, var(--mu-primary) 10%, transparent);
+    color: var(--mu-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -99,12 +99,12 @@
 
 .fm-dropzone-text strong {
     font-size: 0.92rem;
-    color: var(--evo-text);
+    color: var(--mu-color);
 }
 
 .fm-dropzone-text span {
     font-size: 0.78rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .fm-dropzone-actions {
@@ -123,7 +123,7 @@
     height: 6px;
     border-radius: 3px;
     overflow: hidden;
-    background-color: var(--evo-surface-alt);
+    background-color: var(--mu-muted-border-color);
     margin: 0 0 0.9rem 0;
     display: none;
 }
@@ -133,15 +133,15 @@
 }
 
 .fm-progress::-webkit-progress-bar {
-    background-color: var(--evo-surface-alt);
+    background-color: var(--mu-muted-border-color);
 }
 
 .fm-progress::-webkit-progress-value {
-    background-color: var(--evo-accent);
+    background-color: var(--mu-primary);
 }
 
 .fm-progress::-moz-progress-bar {
-    background-color: var(--evo-accent);
+    background-color: var(--mu-primary);
 }
 
 .fm-new-folder-bar {
@@ -151,9 +151,9 @@
     gap: 0.6rem;
     padding: 0.75rem 1rem;
     margin-bottom: 1rem;
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-accent);
-    border-radius: var(--evo-radius-sm);
+    background: var(--section-bg, var(--mu-background-color));
+    border: 1px solid var(--mu-primary);
+    border-radius: var(--mu-border-radius);
 }
 
 .fm-new-folder-bar.is-open {
@@ -169,9 +169,9 @@
 #fm-breadcrumb-container {
     margin: 0 0 1rem 0;
     padding: 0.65rem 1rem;
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-sm);
+    background: var(--section-bg, var(--mu-background-color));
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -188,7 +188,7 @@
 }
 
 #fm-breadcrumb a {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     text-decoration: none;
     font-weight: 600;
     display: inline-flex;
@@ -198,13 +198,13 @@
 }
 
 #fm-breadcrumb a:hover {
-    color: var(--evo-accent-hover);
+    color: var(--mu-primary-hover);
 }
 
 #fm-breadcrumb a:not(:last-child)::after {
-    content: '/';
+    content: "/";
     margin-left: 0.4rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     font-weight: 400;
 }
 
@@ -218,7 +218,7 @@
     left: 10px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     font-size: 0.85rem;
     pointer-events: none;
 }
@@ -234,9 +234,9 @@
     max-height: 62vh;
     overflow-y: auto;
     padding: 1rem;
-    background: var(--evo-surface);
-    border: 1px solid var(--evo-border);
-    border-radius: var(--evo-radius-md);
+    background: var(--section-bg, var(--mu-background-color));
+    border: 1px solid var(--mu-border-color);
+    border-radius: var(--mu-border-radius);
 }
 
 #fm-view-files {
@@ -247,14 +247,14 @@
 }
 
 .fm-thumb {
-    background: var(--evo-card-bg);
-    border-radius: var(--evo-radius-md);
-    box-shadow: var(--evo-shadow-sm);
+    background: var(--mu-card-background-color);
+    border-radius: var(--mu-border-radius);
+    box-shadow: var(--mu-card-box-shadow);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.25s ease, border-color 0.16s ease;
-    border: 1px solid var(--evo-border);
+    border: 1px solid var(--mu-border-color);
     min-height: 186px;
 }
 
@@ -265,8 +265,8 @@
 
 .fm-thumb:hover {
     transform: translateY(-2px);
-    box-shadow: var(--evo-shadow-md);
-    border-color: var(--evo-accent);
+    box-shadow: var(--mu-card-box-shadow);
+    border-color: var(--mu-primary);
 }
 
 .fm-folder,
@@ -276,23 +276,23 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--evo-surface-alt);
+    background: var(--mu-muted-border-color);
     cursor: pointer;
     position: relative;
     overflow: hidden;
 }
 
 .fm-folder i {
-    color: var(--evo-warning);
+    color: var(--mu-warning);
     font-size: 2.6rem;
 }
 
 .fm-folder.parent-dir i {
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .fm-file i {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     font-size: 2.5rem;
 }
 
@@ -315,7 +315,7 @@
 
 .fm-title-wrap {
     padding: 0.45rem 0.55rem 0.25rem;
-    background: var(--evo-card-bg);
+    background: var(--mu-card-background-color);
 }
 
 .fm-title {
@@ -324,14 +324,14 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--evo-text);
+    color: var(--mu-color);
     text-align: center;
     margin: 0;
 }
 
 .fm-meta {
     font-size: 0.7rem;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     text-align: center;
     margin-top: 2px;
 }
@@ -339,16 +339,16 @@
 .fm-actions {
     margin-top: auto;
     padding: 0.4rem 0.5rem;
-    background: var(--evo-surface);
+    background: var(--section-bg, var(--mu-background-color));
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 0.65rem;
-    border-top: 1px solid var(--evo-border);
+    border-top: 1px solid var(--mu-border-color);
 }
 
 .fm-link {
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
     transition: color 0.16s ease;
     cursor: pointer;
     font-size: 0.95rem;
@@ -359,11 +359,11 @@
 }
 
 .fm-link:hover {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
 }
 
 .fm-link.fm-insert-btn {
-    color: var(--evo-accent);
+    color: var(--mu-primary);
     font-weight: 700;
     font-size: 0.78rem;
     display: inline-flex;
@@ -371,34 +371,30 @@
     gap: 4px;
     padding: 2px 8px;
     border-radius: 999px;
-    background: var(--evo-accent-soft);
+    background: color-mix(in srgb, var(--mu-primary) 10%, transparent);
 }
 
 .fm-link.fm-insert-btn:hover {
-    background: var(--evo-accent);
-    color: var(--evo-accent-text);
+    background: var(--mu-primary);
+    color: var(--mu-primary-inverse);
 }
 
 .fm-link.alert {
-    color: var(--evo-danger);
+    color: var(--mu-error);
 }
 
 .fm-empty {
     grid-column: 1 / -1;
     padding: 2.25rem 1rem;
     text-align: center;
-    color: var(--evo-text-muted);
+    color: var(--mu-muted-color);
 }
 
 .fm-empty i {
     font-size: 2rem;
     margin-bottom: 0.5rem;
     display: block;
-    color: var(--evo-border-strong);
-}
-
-.fm-redirect-form {
-    display: none;
+    color: var(--mu-muted-border-color);
 }
 
 @media (max-width: 640px) {

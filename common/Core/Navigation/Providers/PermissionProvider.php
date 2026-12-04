@@ -23,7 +23,13 @@ class PermissionProvider implements ConditionProviderInterface
     {
         $required = $config['value'] ?? null;
         if ($required === null || $required === '' || $required === []) {
-            return true;
+            return false;
+        }
+        if (is_array($required)) {
+            $required = array_values(array_filter(array_map('strval', $required), static fn (string $v): bool => $v !== ''));
+            if (empty($required)) {
+                return false;
+            }
         }
 
         $user = $ctx->getUser();
