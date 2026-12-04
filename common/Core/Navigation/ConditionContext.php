@@ -41,12 +41,19 @@ class ConditionContext
     {
         $roles = $this->getRoles();
         sort($roles);
+
+        $permissions = $this->user ? $this->user->getPermissions() : [];
+        sort($permissions);
+
         $data = [
             'uid' => $this->getUserId(),
+            'status' => $this->user ? $this->user->status() : 'guest',
             'roles' => $roles,
+            'permissions' => $permissions,
+            'is_pilot' => ($this->user && method_exists($this->user, 'isProPilote')) ? $this->user->isProPilote() : false,
             'resource' => $this->resourceMetadata
         ];
-        $this->userContextHash = md5(json_encode($data));
+        $this->userContextHash = hash('sha256', json_encode($data));
     }
 
     /**

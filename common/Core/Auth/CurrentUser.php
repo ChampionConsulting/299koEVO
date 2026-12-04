@@ -27,30 +27,43 @@ class CurrentUser
     ];
 
     // Cache structuré pour les données et le contexte
-    private array $data = [
-        'flags' => [
-            'is_logged' => false,
-            'is_owner' => false,
-            'is_subscriber' => false,
-            'has_contributions' => false,
-        ],
-        'capabilities' => [
-            'messaging' => false,
-            'favorites' => false,
-            'notifications' => false,
-        ],
-        'addons' => [],
-        'claims' => [],
-        'subscription' => null,
-        'points' => 0
-    ];
+    private array $data = [];
 
     private bool $initialized = false;
 
     private function __construct()
     {
         $this->user = UsersManager::getCurrentUser();
-        $this->data['flags']['is_logged'] = ($this->user !== null);
+        $this->data = self::defaultData($this->user !== null);
+    }
+
+    /**
+     * Structure de données par défaut du contexte utilisateur.
+     */
+    private static function defaultData(bool $isLogged = false): array
+    {
+        return [
+            'flags' => [
+                'is_logged' => $isLogged,
+                'is_owner' => false,
+                'is_manager' => false,
+                'is_subscriber' => false,
+                'is_pilot' => false,
+                'has_contributions' => false,
+            ],
+            'capabilities' => [
+                'messaging' => false,
+                'favorites' => false,
+                'notifications' => false,
+            ],
+            'addons' => [],
+            'claims' => [],
+            'owned_pois' => [],
+            'managed_pois' => [],
+            'approved_claims' => [],
+            'subscription' => null,
+            'points' => 0,
+        ];
     }
 
     /**
@@ -78,10 +91,11 @@ class CurrentUser
             return;
         }
 
-        // Re-fetch user if forced (simulation mode)
+        // Re-fetch user and reset context cleanly if forced (simulation mode / user switch)
         if ($force) {
             $this->user = UsersManager::getCurrentUser();
-            $this->data['flags']['is_logged'] = ($this->user !== null);
+            $this->data = self::defaultData($this->user !== null);
+            $this->initialized = false;
         }
 
         if (!$this->isLogged()) {
@@ -92,7 +106,10 @@ class CurrentUser
         $core = Core::getInstance();
         
         // Collecte des données via le hook de filtre
-        $this->data = $core->callHook('user:collect-context-data', $this->data);
+        $collected = $core->callHook('user:collect-context-data', $this->data);
+        if (is_array($collected)) {
+            $this->data = $collected;
+        }
         
         // Calcul automatique des drapeaux et capacités
         $this->calculateContext();
@@ -102,15 +119,19 @@ class CurrentUser
 
     private function calculateContext(): void
     {
-        // Flags métier de base
-        $this->data['flags']['is_owner'] = !empty($this->data['claims']);
+        // Flags métier de base (distinction propriétaire principal / gestionnaire)
+        $hasOwned = !empty($this->data['owned_pois'])
+            || !empty($this->data['approved_claims'])
+            || !empty($this->data['claims']);
+        $this->data['flags']['is_owner'] = $hasOwned;
+        $this->data['flags']['is_manager'] = !empty($this->data['managed_pois']);
         $this->data['flags']['is_subscriber'] = ($this->data['subscription'] !== null);
         
         // Les capacités peuvent être déduites des flags ou surchargées par les plugins
         if ($this->isLogged()) {
             $this->data['capabilities']['favorites'] = true;
             // Un contributeur a des points ou des avis (placeholder)
-            if ($this->data['points'] > 0) {
+            if (($this->data['points'] ?? 0) > 0) {
                 $this->data['flags']['has_contributions'] = true;
             }
         }
@@ -140,22 +161,65 @@ class CurrentUser
 
     public function isAdmin(): bool
     {
-        if (!$this->isLogged()) {
+        if (!$this->isLogged() || $this->user === null) {
             return false;
         }
-        return $this->canAccess('system:admin-access') || $this->role() === 'admin';
+        if ($this->user->isSuperAdmin() || $this->role() === 'admin' || $this->role() === 'ADM') {
+            return true;
+        }
+        $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
+        $ctx = new \Core\Navigation\ConditionContext($this->user);
+        return $evaluator->isAdmin($ctx);
     }
 
     /**
-     * L'utilisateur est-il propriétaire (au moins une fiche approved) ?
+     * L'utilisateur est-il propriétaire (au moins une fiche approuvée ou gérée) ?
      */
     public function isOwner(): bool
     {
-        return $this->data['flags']['is_owner'];
+        return !empty($this->data['flags']['is_owner']);
     }
 
     /**
-     * L'utilisateur a-t-il le statut Pro Pilote (ambassadeur / accès illimité) ?
+     * L'utilisateur est-il propriétaire principal (au moins une fiche ou la fiche ciblée) ?
+     */
+    public function isPrimaryOwner(?int $poiId = null): bool
+    {
+        $owned = $this->ownedPois();
+        if ($poiId !== null) {
+            return in_array($poiId, $owned, true);
+        }
+        return !empty($owned);
+    }
+
+    /**
+     * L'utilisateur est-il gestionnaire secondaire (au moins une fiche ou la fiche ciblée) ?
+     */
+    public function isManager(?int $poiId = null): bool
+    {
+        $managed = $this->managedPois();
+        if ($poiId !== null) {
+            return in_array($poiId, $managed, true);
+        }
+        return !empty($managed);
+    }
+
+    /**
+     * L'utilisateur peut-il gérer le POI ciblé (propriétaire principal, claim approuvé ou gestionnaire actif) ?
+     */
+    public function canManagePoi(int $poiId): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+        return in_array($poiId, $this->ownedPois(), true)
+            || in_array($poiId, $this->managedPois(), true)
+            || in_array($poiId, $this->approvedClaims(), true)
+            || in_array($poiId, $this->claims(), true);
+    }
+
+    /**
+     * L'utilisateur a-t-il le statut Pro Pilote (programme pilote, distinct de l'abonnement payant) ?
      */
     public function isPilot(): bool
     {
@@ -166,14 +230,19 @@ class CurrentUser
     }
 
     /**
-     * L'utilisateur a-t-il un abonnement actif ?
+     * L'utilisateur possède-t-il un abonnement commercial actif (hors statut pilote) ?
      */
     public function isSubscriber(): bool
     {
-        if ($this->isPilot()) {
-            return true;
-        }
-        return $this->data['flags']['is_subscriber'];
+        return !empty($this->data['flags']['is_subscriber']);
+    }
+
+    /**
+     * L'utilisateur dispose-t-il de droits premium effectifs (abonnement actif ou statut pilote) ?
+     */
+    public function hasPremiumAccess(): bool
+    {
+        return $this->isSubscriber() || $this->isPilot();
     }
 
     /**
@@ -181,17 +250,34 @@ class CurrentUser
      */
     public function isPremium(): bool
     {
-        return $this->isSubscriber();
+        return $this->hasPremiumAccess();
     }
 
     public function hasClaims(): bool
     {
-        return !empty($this->data['claims']);
+        return !empty($this->data['claims'])
+            || !empty($this->data['owned_pois'])
+            || !empty($this->data['approved_claims']);
     }
 
     public function claims(): array
     {
         return $this->data['claims'] ?? [];
+    }
+
+    public function ownedPois(): array
+    {
+        return array_map('intval', $this->data['owned_pois'] ?? []);
+    }
+
+    public function managedPois(): array
+    {
+        return array_map('intval', $this->data['managed_pois'] ?? []);
+    }
+
+    public function approvedClaims(): array
+    {
+        return array_map('intval', $this->data['approved_claims'] ?? []);
     }
 
     public function capability(string $name): bool
@@ -219,9 +305,6 @@ class CurrentUser
 
     public function hasAddon(string $name): bool
     {
-        if ($this->isPilot()) {
-            return true;
-        }
         return isset($this->data['addons'][$name]) && $this->data['addons'][$name] === true;
     }
 

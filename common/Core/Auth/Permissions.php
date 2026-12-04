@@ -41,6 +41,7 @@ class Permissions
                     'content.delete' => 'permissions.content.delete',
                     'content.publish' => 'permissions.content.publish',
                     'content.revisions' => 'permissions.content.revisions',
+                    'content.manage' => 'permissions.content.manage',
                 ],
             ],
             'api' => [
