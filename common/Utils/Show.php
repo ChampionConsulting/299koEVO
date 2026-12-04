@@ -108,16 +108,11 @@ class Show
             // Script Anti-FOUC immédiat : applique le mode sombre/clair sur <html> et <body> dès le parsing de l'en-tête, avant le 1er rendu CSS
             echo '<script>!function(){try{var m=document.cookie.match(/(?:^|; )theme=([^;]*)/);var t=(m?m[1]:null)||localStorage.getItem("theme_preference")||localStorage.getItem("user-theme");var d="dark"===t||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.setAttribute("data-theme","dark");document.documentElement.classList.add("theme-dark");document.documentElement.classList.remove("theme-light");}else if("light"===t){document.documentElement.setAttribute("data-theme","light");document.documentElement.classList.add("theme-light");document.documentElement.classList.remove("theme-dark");}if(window.MutationObserver){new MutationObserver(function(b,o){if(document.body){if(d){document.body.classList.add("theme-dark");document.body.classList.remove("theme-light");}else if("light"===t){document.body.classList.add("theme-light");document.body.classList.remove("theme-dark");}o.disconnect();}}).observe(document.documentElement,{childList:true});}}catch(e){}}();</script>';
             if (!$isAdminAssets) {
-                $coreCss = 'common/css/evo-core.css';
-                if (file_exists(ROOT . $coreCss)) {
-                    $ver = '?v=' . filemtime(ROOT . $coreCss);
-                    echo '<link href="' . Util::urlBuild($coreCss) . $ver . '" rel="stylesheet" type="text/css" />';
+                $mucss = 'common/css/mucss.min.css';
+                if (file_exists(ROOT . $mucss)) {
+                    $ver = '?v=' . filemtime(ROOT . $mucss);
+                    echo '<link href="' . Util::urlBuild($mucss) . $ver . '" rel="stylesheet" type="text/css" />';
                 }
-            }
-            $tokensCss = 'common/css/ui-tokens.css';
-            if (file_exists(ROOT . $tokensCss)) {
-                $ver = '?v=' . filemtime(ROOT . $tokensCss);
-                echo '<link href="' . Util::urlBuild($tokensCss) . $ver . '" rel="stylesheet" type="text/css" />';
             }
             foreach ($core->getCss() as $k => $v) {
                 $ver = file_exists($v) ? ('?v=' . filemtime($v)) : '';
@@ -850,6 +845,20 @@ class Show
 
 
     /**
+     * Composant universel officiel : Bouton de bascule de mode Clair / Sombre
+     */
+    public static function themeToggle(): string
+    {
+        $core = Core::getInstance();
+        if (!$core->getConfigVal('enable_theme_toggle')) {
+            return '';
+        }
+        return '<button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Changer de mode (Auto / Sombre / Clair)" aria-label="Changer de thème">'
+            . '<span id="theme-icon" aria-hidden="true"><i class="fa-solid fa-circle-half-stroke"></i></span>'
+            . '</button>';
+    }
+
+    /**
      * Affiche le menu avatar utilisateur avec dropdown intelligent
      */
     public static function userAvatarMenu()
@@ -1149,6 +1158,108 @@ class Show
     }
 
     /**
+     * Charge la configuration du Footer Riche Multi-Colonnes (data/core/settings/footer.json)
+     */
+    public static function getRichFooterConfig(): array
+    {
+        $file = (defined('DATA_CORE_SETTINGS') ? DATA_CORE_SETTINGS : (DATA . 'core/settings/')) . 'footer.json';
+        if (!file_exists($file)) {
+            return ['enabled' => false, 'brand' => [], 'columns' => []];
+        }
+        $cfg = json_decode((string) @file_get_contents($file), true);
+        if (!is_array($cfg)) {
+            return ['enabled' => false, 'brand' => [], 'columns' => []];
+        }
+        return $cfg;
+    }
+
+    /**
+     * Affiche un footer riche multi-colonnes natif du Core si data/core/settings/footer.json est configuré.
+     * Supporte les couleurs d'icône par lien et par colonne. Zéro fichier footer.tpl requis dans le thème.
+     */
+    public static function richFooter(): string
+    {
+        $cfg = self::getRichFooterConfig();
+        if (empty($cfg) || (isset($cfg['enabled']) && !$cfg['enabled'])) {
+            return '';
+        }
+
+        $brand = is_array($cfg['brand'] ?? null) ? $cfg['brand'] : [];
+        $columns = is_array($cfg['columns'] ?? null) ? $cfg['columns'] : [];
+        if (empty($brand) && empty($columns)) {
+            return '';
+        }
+
+        $esc = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $safeColor = static function ($c): string {
+            $c = trim((string) $c);
+            return preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $c) ? $c : '';
+        };
+
+        $colCount = (!empty($brand) ? 1 : 0) + count($columns);
+        $colCount = max(1, min(4, $colCount));
+
+        $html = '<div class="evo-rich-footer-grid evo-rich-footer-cols-' . $colCount . '">';
+
+        if (!empty($brand)) {
+            $html .= '<div class="evo-footer-col evo-footer-col-brand">';
+            $html .= '<div class="evo-footer-brand-head">';
+            if (!empty($brand['logo'])) {
+                $html .= '<img src="' . $esc($brand['logo']) . '" alt="' . $esc($brand['title'] ?? '') . '" class="evo-footer-logo" width="32" height="32" loading="lazy" />';
+            }
+            if (!empty($brand['title'])) {
+                $html .= '<span class="evo-footer-brand-title">' . $esc($brand['title']);
+                if (!empty($brand['accent'])) {
+                    $html .= '<span class="evo-footer-brand-accent">' . $esc($brand['accent']) . '</span>';
+                }
+                $html .= '</span>';
+            }
+            $html .= '</div>';
+            if (!empty($brand['description'])) {
+                $html .= '<p class="evo-footer-brand-desc">' . $esc($brand['description']) . '</p>';
+            }
+            if (!empty($brand['links']) && is_array($brand['links'])) {
+                $html .= '<div class="evo-footer-pills">';
+                foreach ($brand['links'] as $lnk) {
+                    $c = $safeColor($lnk['color'] ?? '');
+                    $styleAttr = $c !== '' ? ' style="color:' . $c . ';"' : '';
+                    $icon = !empty($lnk['icon']) ? '<i class="' . $esc($lnk['icon']) . '"' . $styleAttr . ' aria-hidden="true"></i> ' : '';
+                    $html .= '<a href="' . $esc($lnk['url'] ?? '#') . '" class="evo-footer-pill">' . $icon . $esc($lnk['label'] ?? '') . '</a>';
+                }
+                $html .= '</div>';
+            }
+            $html .= '</div>';
+        }
+
+        foreach ($columns as $col) {
+            if (!is_array($col)) {
+                continue;
+            }
+            $html .= '<div class="evo-footer-col">';
+            if (!empty($col['title'])) {
+                $cc = $safeColor($col['color'] ?? '');
+                $cStyle = $cc !== '' ? ' style="color:' . $cc . ';"' : '';
+                $cIcon = !empty($col['icon']) ? '<i class="' . $esc($col['icon']) . '"' . $cStyle . ' aria-hidden="true"></i> ' : '';
+                $html .= '<h3 class="evo-footer-col-title">' . $cIcon . $esc($col['title']) . '</h3>';
+            }
+            if (!empty($col['links']) && is_array($col['links'])) {
+                $html .= '<ul class="evo-footer-links">';
+                foreach ($col['links'] as $lnk) {
+                    $lc = $safeColor($lnk['color'] ?? '');
+                    $lStyle = $lc !== '' ? ' style="color:' . $lc . ';"' : '';
+                    $lIcon = !empty($lnk['icon']) ? '<i class="' . $esc($lnk['icon']) . '"' . $lStyle . ' aria-hidden="true"></i> ' : '';
+                    $html .= '<li><a href="' . $esc($lnk['url'] ?? '#') . '">' . $lIcon . '<span>' . $esc($lnk['label'] ?? '') . '</span></a></li>';
+                }
+                $html .= '</ul>';
+            }
+            $html .= '</div>';
+        }
+
+        $html .= '</div>';
+        return $html;
+    }
+
+    /**
      * Affiche les liens de navigation du footer (pages avec position="footer")
      */
     public static function footerNavigation()
@@ -1233,6 +1344,16 @@ class Show
 
     private static bool $footerAuthLinkRendered = false;
 
+    public static function markFooterAuthLinkRendered(): void
+    {
+        self::$footerAuthLinkRendered = true;
+    }
+
+    public static function resetFooterAuthLink(): void
+    {
+        self::$footerAuthLinkRendered = false;
+    }
+
     /**
      * Lien d'authentification universel pour le pied de page
      * Contrôlé par l'option 'show_footer_login' (activée par défaut)
@@ -1246,26 +1367,68 @@ class Show
         $core = \Core\Core::getInstance();
         $show = $core->getConfigVal('show_footer_login');
         if ($show === false || $show === 0 || $show === '0') {
+            self::$footerAuthLinkRendered = true;
             return '';
         }
 
         self::$footerAuthLinkRendered = true;
 
-        $user = class_exists('\Core\Auth\Auth') ? \Core\Auth\Auth::user() : null;
-        if ($user) {
-            $html = '<span class="footer-auth-wrap">';
-            if (\Core\Auth\Auth::hasAccess('system:admin-access')) {
-                $adminUrl = \Core\Router\Router::getInstance()->generate('admin-dashboard');
-                $html .= '<a href="' . htmlspecialchars($adminUrl) . '" class="footer-admin-link"><i class="fa-solid fa-cogs" aria-hidden="true">&nbsp;</i>Administration</a> <span class="footer-sep">&bull;</span> ';
+        $user = class_exists('\Core\Auth\UsersManager') ? \Core\Auth\UsersManager::getCurrentUser() : null;
+        $isLogged = (defined('IS_LOGGED') && IS_LOGGED)
+            || (class_exists('\Core\Auth\UsersManager') && \Core\Auth\UsersManager::isLogged())
+            || ($user !== null);
+
+        if ($isLogged) {
+            $parts = [];
+            $profileUrl = \Core\Router\Router::getInstance()->generate('profile');
+            $myAccountLabel = \Core\Lang::get('core-my-account');
+            if ($myAccountLabel === 'core-my-account' || empty($myAccountLabel)) {
+                $myAccountLabel = 'Mon compte';
             }
-            $logoutUrl = \Core\Router\Router::getInstance()->generate('auth-logout');
-            $html .= '<a href="' . htmlspecialchars($logoutUrl) . '" class="footer-logout-link"><i class="fa-solid fa-right-from-bracket" aria-hidden="true">&nbsp;</i>Déconnexion</a>';
-            $html .= '</span>';
-            return $html;
+            $parts[] = '<a href="' . htmlspecialchars($profileUrl) . '" class="footer-profile-link">' . htmlspecialchars($myAccountLabel) . '</a>';
+
+            $logoutUrl = \Core\Router\Router::getInstance()->generate('logout');
+            $logoutLabel = \Core\Lang::get('core-disconnection');
+            if ($logoutLabel === 'core-disconnection' || empty($logoutLabel)) {
+                $logoutLabel = 'Déconnexion';
+            }
+            $parts[] = '<a rel="nofollow" href="' . htmlspecialchars($logoutUrl) . '" class="footer-logout-link">' . htmlspecialchars($logoutLabel) . '</a>';
+
+            $isAdmin = false;
+            if (class_exists('\Core\Auth\CurrentUser')) {
+                $cu = \Core\Auth\CurrentUser::get();
+                if ($cu && ($cu->can_access('system:admin-access') || $cu->isPilot())) {
+                    $isAdmin = true;
+                }
+            }
+            if (!$isAdmin && $user) {
+                if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
+                    $isAdmin = true;
+                } elseif (method_exists($user, 'hasPermission') && $user->hasPermission('system:admin-access')) {
+                    $isAdmin = true;
+                } elseif (method_exists($user, 'can_access') && $user->can_access('system:admin-access')) {
+                    $isAdmin = true;
+                } elseif (!empty($user->attributes['is_admin']) || !empty($user->attributes['is_super_admin'])) {
+                    $isAdmin = true;
+                }
+            }
+            if ($isAdmin) {
+                $adminUrl = \Core\Router\Router::getInstance()->generate('admin');
+                $adminLabel = \Core\Lang::get('site-admin');
+                if ($adminLabel === 'site-admin' || empty($adminLabel)) {
+                    $adminLabel = 'Administration';
+                }
+                $parts[] = '<a rel="nofollow" href="' . htmlspecialchars($adminUrl) . '" class="footer-admin-link">' . htmlspecialchars($adminLabel) . '</a>';
+            }
+            return '<span class="footer-auth-wrap">' . implode(' <span class="evo-sep" aria-hidden="true">·</span> ', $parts) . '</span>';
         }
 
-        $loginUrl = \Core\Router\Router::getInstance()->generate('auth-login');
-        return '<span class="footer-auth-wrap"><a href="' . htmlspecialchars($loginUrl) . '" class="footer-login-link" title="Connexion administration"><i class="fa-solid fa-lock" aria-hidden="true">&nbsp;</i>Connexion</a></span>';
+        $loginUrl = \Core\Router\Router::getInstance()->generate('login');
+        $label = \Core\Lang::get('core-connection');
+        if ($label === 'core-connection' || empty($label)) {
+            $label = 'Connexion';
+        }
+        return '<span class="footer-auth-wrap"><a rel="nofollow" href="' . htmlspecialchars($loginUrl) . '" class="footer-login-link">' . htmlspecialchars($label) . '</a></span>';
     }
 
 }

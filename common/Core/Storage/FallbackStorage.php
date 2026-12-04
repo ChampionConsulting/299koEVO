@@ -45,25 +45,22 @@ class FallbackStorage implements StorageInterface
             $primaryFailed = true;
         }
 
-        // On ne lit le JSON que si SQL a vraiment planté (exception).
-        // Si SQL répond "vide" c'est une réponse valide — on n'injecte PAS les données JSON.
-        if ($primaryFailed) {
-            return $this->fallback->findAll($criteria);
+        // On lit le fallback JSON pour compléter les données non migrées en SQL ou si le résultat SQL est vide
+        $fallbackResults = $this->fallback->findAll($criteria);
+        if (empty($results)) {
+            return $fallbackResults;
         }
 
-        // SQL OK et données présentes : on complète avec JSON uniquement pour les IDs manquants
+        // SQL OK et données présentes : on complète avec JSON pour les IDs manquants
         // (utile pendant une migration partielle SQL où certains anciens enregistrements sont en JSON).
-        if (!empty($results)) {
-            $fallbackResults = $this->fallback->findAll($criteria);
-            $ids = [];
-            foreach ($results as $r) {
-                $ids[] = (string) ($r['id'] ?? uniqid());
-            }
-            foreach ($fallbackResults as $r) {
-                $id = (string) ($r['id'] ?? '');
-                if ($id !== '' && !in_array($id, $ids)) {
-                    $results[] = $r;
-                }
+        $ids = [];
+        foreach ($results as $r) {
+            $ids[] = (string) ($r['id'] ?? uniqid());
+        }
+        foreach ($fallbackResults as $r) {
+            $id = (string) ($r['id'] ?? '');
+            if ($id !== '' && !in_array($id, $ids)) {
+                $results[] = $r;
             }
         }
 

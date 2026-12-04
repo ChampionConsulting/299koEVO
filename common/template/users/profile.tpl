@@ -174,51 +174,6 @@
 
 <script>
 (function() {
-    function initProfilePage() {
-        const tabButtons = document.querySelectorAll('.profile-tab-button[data-tab]');
-        const tabContents = document.querySelectorAll('.profile-tab-content');
-
-        function activateTab(targetTab, updateHistory) {
-            const targetContent = document.getElementById('tab-' + targetTab);
-            if (!targetContent) return;
-
-            tabButtons.forEach(btn => {
-                const match = btn.getAttribute('data-tab') === targetTab;
-                btn.classList.toggle('active', match);
-                btn.setAttribute('aria-selected', match ? 'true' : 'false');
-            });
-            tabContents.forEach(content => {
-                content.classList.toggle('active', content.id === 'tab-' + targetTab);
-            });
-
-            if (updateHistory && history.pushState) {
-                const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?tab=' + encodeURIComponent(targetTab);
-                window.history.pushState({path: newUrl}, '', newUrl);
-            }
-        }
-
-        tabButtons.forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.preventDefault();
-                activateTab(this.getAttribute('data-tab'), true);
-            });
-        });
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const queryTab = urlParams.get('tab');
-        const hashTab = window.location.hash ? window.location.hash.substring(1) : '';
-        const initialTab = queryTab || hashTab;
-        if (initialTab) {
-            activateTab(initialTab, false);
-        }
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initProfilePage);
-    } else {
-        initProfilePage();
-    }
-
     // Gestion des réglages AJAX
     const toggles = document.querySelectorAll('.toggle-switch input[data-setting]');
     toggles.forEach(toggle => {

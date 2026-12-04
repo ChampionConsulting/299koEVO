@@ -53,11 +53,64 @@
 			<div id="body">
 				<div id="content_mask">
 					<div id="content" class="{% if runPlugin %}{{runPlugin.getName}}-admin{% else %}core-module-admin{% endif %}">
+						{% if runPlugin %}
+							<header class="adm-page-header">
+								<div class="adm-page-header-main">
+									<div class="adm-page-header-icon" aria-hidden="true">
+										<i class="{% if runPlugin.getInfoVal('icon') %}{{runPlugin.getInfoVal('icon')}}{% else %}fa-solid fa-puzzle-piece{% endif %}"></i>
+									</div>
+									<div class="adm-page-header-text">
+										<nav class="adm-breadcrumbs" aria-label="Fil d'Ariane">
+											<a href="{{SITE_URL}}/admin">Administration</a>
+											<span class="adm-breadcrumb-sep">/</span>
+											<span>Extensions</span>
+											<span class="adm-breadcrumb-sep">/</span>
+											<span class="adm-breadcrumb-current">{% if runPlugin.getTranslatedName %}{{runPlugin.getTranslatedName}}{% else %}{{runPlugin.getName}}{% endif %}</span>
+										</nav>
+										<h1 class="adm-page-title">
+											{% if runPlugin.getTranslatedName %}{{runPlugin.getTranslatedName}}{% else %}{{runPlugin.getName}}{% endif %}
+											{% if runPlugin.getInfoVal('version') %}
+												<span class="adm-page-version">v{{runPlugin.getInfoVal('version')}}</span>
+											{% endif %}
+										</h1>
+										{% if runPlugin.getInfoVal('description') %}
+											<p class="adm-page-desc">{{runPlugin.getInfoVal('description')}}</p>
+										{% endif %}
+									</div>
+								</div>
+								<div class="adm-page-header-actions">
+									{% if runPlugin.getPublicUrl %}
+										<a class="button outline small" href="{{runPlugin.getPublicUrl}}" target="_blank" rel="noopener" title="Voir la page publique">
+											<i class="fa-solid fa-arrow-up-right-from-square"></i> Voir en ligne
+										</a>
+									{% endif %}
+									{% IF runPlugin.getHelpTemplate %}
+										<a class="button outline small" data-fancybox href="#" data-src="#help_panel" title="{{Lang.core-help}}">
+											<i class="fa-solid fa-circle-question"></i> {{Lang.core-help}}
+										</a>
+									{% ENDIF %}
+								</div>
+							</header>
+						{% elseif PAGE_TITLE %}
+							<header class="adm-page-header">
+								<div class="adm-page-header-main">
+									<div class="adm-page-header-icon" aria-hidden="true">
+										<i class="fa-solid fa-layer-group"></i>
+									</div>
+									<div class="adm-page-header-text">
+										<nav class="adm-breadcrumbs" aria-label="Fil d'Ariane">
+											<a href="{{SITE_URL}}/admin">Administration</a>
+											<span class="adm-breadcrumb-sep">/</span>
+											<span class="adm-breadcrumb-current">{{PAGE_TITLE}}</span>
+										</nav>
+										<h1 class="adm-page-title">{{PAGE_TITLE}}</h1>
+									</div>
+								</div>
+							</header>
+						{% endif %}
+
 						{% IF runPlugin && runPlugin.getHelpTemplate %}
-							<a title="{{Lang.core-help}}" data-fancybox id="help_link" href="#" data-src="#help_panel">
-								<i class="fa-solid fa-circle-question"></i>
-							</a>
-							<div id="help_panel">
+							<div id="help_panel" style="display:none;">
 								<section class="content">
 									<header>
 										<h2>{{Lang.core-help}}</h2>

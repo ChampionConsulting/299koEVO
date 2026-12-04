@@ -171,9 +171,9 @@
 }
 
 .profile-tab-btn.active {
-    color: var(--evo-accent, #1d9bf0);
-    border-bottom-color: var(--evo-accent, #1d9bf0);
-    background: rgba(29, 155, 240, 0.08);
+    color: var(--mu-primary, #1d9bf0);
+    border-bottom-color: var(--mu-primary, #1d9bf0);
+    background: color-mix(in srgb, var(--mu-primary) 8%, transparent);
 }
 </style>
 

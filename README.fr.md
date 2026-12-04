@@ -124,7 +124,7 @@ Plus de 40 modules prêts à l'emploi installables en 1 clic :
 - **💬 LiveChat, Agenda, FAQ, Forum, Sondages, Galerie photos, Arcade Rétro (`game`)...**
 
 ### 3. [Le Catalogue des Thèmes (`NemStudio18/Skins_299koEVO`)](https://github.com/NemStudio18/Skins_299koEVO)
-Des thèmes modernes, responsives et compatibles avec les Design Tokens universels `--evo-*` (`Declic`, `default`, `Noel`, `CyberDark`, etc.).
+Des thèmes modernes, responsives et compatibles avec les Design Tokens universels µCSS `--mu-*` (`Declic`, `default`, `Noel`, `CyberDark`, etc.).
 
 ---
 

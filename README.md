@@ -124,7 +124,7 @@ Over 40 modular, ready-to-use extensions installable in 1 click:
 - **💬 LiveChat, Agenda, FAQ, Forum, Polls, Photo Gallery, Retro Arcade (`game`)...**
 
 ### 3. [Themes & Skins (`NemStudio18/Skins_299koEVO`)](https://github.com/NemStudio18/Skins_299koEVO)
-Modern, responsive skins powered by universal `--evo-*` CSS design tokens (`Declic`, `default`, `Noel`, `CyberDark`, etc.) to transform your visual identity in seconds.
+Modern, responsive skins powered by universal `--mu-*` µCSS design tokens (`Declic`, `default`, `Noel`, `CyberDark`, etc.) to transform your visual identity in seconds.
 
 ---
 

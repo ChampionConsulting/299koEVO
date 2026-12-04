@@ -25,8 +25,17 @@ function authCoreUrl(string $routeName): string
     return Router::getInstance()->generate($routeName);
 }
 
-function authCoreLoginUrl($params = ''): string { return authCoreUrl('login'); }
+function authCoreLoginUrl($params = ''): string { 
+    \Utils\Show::markFooterAuthLinkRendered();
+    return authCoreUrl('login'); 
+}
 function authCoreRegisterUrl($params = ''): string { return authCoreUrl('register'); }
-function authCoreLogoutUrl($params = ''): string { return authCoreUrl('logout'); }
-function authCoreProfileUrl($params = ''): string { return authCoreUrl('profile'); }
+function authCoreLogoutUrl($params = ''): string { 
+    \Utils\Show::markFooterAuthLinkRendered();
+    return authCoreUrl('logout'); 
+}
+function authCoreProfileUrl($params = ''): string { 
+    \Utils\Show::markFooterAuthLinkRendered();
+    return authCoreUrl('profile'); 
+}
 function authCoreAdminUrl($params = ''): string { return authCoreUrl('admin'); }

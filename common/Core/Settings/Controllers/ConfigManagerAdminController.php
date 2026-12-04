@@ -89,7 +89,8 @@ class ConfigManagerAdminController extends AdminController {
 
         $themesList = [];
         foreach ((array) $this->core->getThemes() as $slug => $info) {
-            if (!is_file(THEMES . $slug . DS . 'layout.tpl')) {
+            $themeObj = new \Core\Theme($slug);
+            if (!$themeObj->usesCoreLayout() && !is_file(THEMES . $slug . DS . 'layout.tpl')) {
                 continue;
             }
             $themesList[] = [
@@ -204,6 +205,10 @@ class ConfigManagerAdminController extends AdminController {
         $config = [
             'siteName' => (trim($_POST['siteName']) != '') ? trim($_POST['siteName']) : 'Demo',
             'siteDesc' => (trim($_POST['siteDesc']) != '') ? trim($_POST['siteDesc']) : '',
+            'siteCity' => trim((string) ($_POST['siteCity'] ?? '')),
+            'siteRegion' => trim((string) ($_POST['siteRegion'] ?? '')),
+            'siteLat' => is_numeric($_POST['siteLat'] ?? null) ? (float) $_POST['siteLat'] : (float) ($this->core->getConfigVal('siteLat') ?: 0),
+            'siteLon' => is_numeric($_POST['siteLon'] ?? null) ? (float) $_POST['siteLon'] : (float) ($this->core->getConfigVal('siteLon') ?: 0),
             'siteLang' => $lang,
             'siteUrl' => (trim($_POST['siteUrl']) != '') ? rtrim(trim($_POST['siteUrl']), '/') : $this->core->getConfigVal('siteUrl'),
             'theme' => $_POST['theme'],

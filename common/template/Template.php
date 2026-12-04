@@ -186,7 +186,7 @@ class Template
                 $strName = (string)$name;
                 $isRaw = preg_match('/\|\s*raw\b/i', $strName) === 1;
                 $trimmed = trim($strName);
-                $isTrustedContainer = in_array($trimmed, ['CONTENT', 'show.scriptTags', 'SHOW.scriptTags', 'show.linkTags', 'SHOW.linkTags', 'show.performanceBadge', 'SHOW.performanceBadge', 'antispamField', 'antispam_field'], true)
+                $isTrustedContainer = in_array($trimmed, ['CONTENT', 'THEME_HEADER', 'THEME_FOOTER', 'THEME_BANNER', 'THEME.header', 'THEME.footer', 'THEME.banner', 'theme.header', 'theme.footer', 'theme.banner', 'show.scriptTags', 'SHOW.scriptTags', 'show.linkTags', 'SHOW.linkTags', 'show.performanceBadge', 'SHOW.performanceBadge', 'antispamField', 'antispam_field'], true)
                     || str_ends_with($trimmed, '_TPL')
                     || (stripos($trimmed, 'antispam') !== false)
                     || (stripos($trimmed, 'callhook(') !== false);
@@ -896,7 +896,9 @@ class Template
      */
     public function tpl_can_access($resource): bool
     {
-        if (!$resource instanceof \Core\Navigation\Interfaces\ResourceInterface) {
+        if (is_string($resource)) {
+            $resource = new \Core\Navigation\GenericResource($resource);
+        } elseif (!$resource instanceof \Core\Navigation\Interfaces\ResourceInterface) {
             return false;
         }
         

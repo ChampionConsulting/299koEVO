@@ -44,10 +44,6 @@ section:last-of-type {
 }
 
 /* Button styling for cache actions */
-.cache-actions .button {
-    margin-right: 10px;
-    margin-bottom: 5px;
-}
 
 /* Responsive design */
 @media (max-width: 768px) {

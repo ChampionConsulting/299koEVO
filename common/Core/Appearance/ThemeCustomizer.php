@@ -9,7 +9,7 @@ defined('ROOT') or exit('Access denied!');
 
 /**
  * Gestionnaire universel de personnalisation sans code des thèmes (Theme Customizer).
- * Pilote l'ensemble des Design Tokens (--evo-*, --dc-*, --ag-*) en mode Clair et Sombre
+ * Pilote l'ensemble des Design Tokens officiels µCSS (--mu-*) en mode Clair et Sombre
  * sans modifier aucun fichier source du thème.
  */
 class ThemeCustomizer
@@ -53,6 +53,166 @@ class ThemeCustomizer
         return (string) (Core::getInstance()->getConfigVal('theme') ?: 'default');
     }
 
+    /**
+     * Retourne la table des valeurs par défaut réelles du thème actif.
+     * Permet aux pipettes de couleurs de refléter fidèlement le thème sans attendre JS.
+     */
+    public function getThemeDefaults(?string $themeSlug = null): array
+    {
+        $slug = $themeSlug ?: $this->getActiveThemeSlug();
+        $slugLower = strtolower($slug);
+
+        // Palette neutre universelle par défaut
+        $defaults = [
+            'accent_color' => '#1d4ed8',
+            'accent_hover_color' => '#1e40af',
+            'border_radius' => -1,
+            'content_max_width' => 'default',
+            'page_shell_mode' => 'boxed',
+            'page_hero_style' => 'contained',
+            'font_family' => 'default',
+            'heading_font_family' => 'default',
+            'btn_radius' => -1,
+            'btn_primary_text_color' => '#ffffff',
+
+            // Mode Clair
+            'light_bg_color' => '#faf9f6',
+            'light_section_bg_color' => '#f1f5f9',
+            'light_header_bg_color' => '#ffffff',
+            'header_dropdown_bg' => '#ffffff',
+            'light_card_bg_color' => '#ffffff',
+            'light_heading_color' => '#0f172a',
+            'light_text_color' => '#1e293b',
+            'light_muted_color' => '#64748b',
+            'light_border_color' => '#e2e8f0',
+            'btn_secondary_bg' => '#f1f5f9',
+            'btn_secondary_text' => '#334155',
+            'btn_secondary_border' => '#cbd5e1',
+            'btn_secondary_hover_bg' => '#e2e8f0',
+            'btn_secondary_hover_text' => '#0f172a',
+            'header_link_color' => '#1e293b',
+            'header_link_hover' => '#1d4ed8',
+            'header_link_hover_bg' => '#f1f5f9',
+            'link_color' => '#1d4ed8',
+            'link_hover_color' => '#1e40af',
+            'light_footer_bg_color' => '#faf9f6',
+            'footer_text_color' => '#64748b',
+            'footer_link_color' => '#1d4ed8',
+            'footer_link_hover_color' => '#1e40af',
+
+            // Mode Sombre
+            'dark_bg_color' => '#0b1118',
+            'dark_section_bg_color' => '#111827',
+            'dark_header_bg_color' => '#131c26',
+            'dark_header_dropdown_bg' => '#131c26',
+            'dark_card_bg_color' => '#141e2a',
+            'dark_heading_color' => '#f1f5f9',
+            'dark_text_color' => '#e2e8f0',
+            'dark_muted_color' => '#94a3b8',
+            'dark_border_color' => '#233142',
+            'dark_btn_secondary_bg' => '#1e293b',
+            'dark_btn_secondary_text' => '#e2e8f0',
+            'dark_btn_secondary_border' => '#334458',
+            'dark_btn_secondary_hover_bg' => '#283244',
+            'dark_btn_secondary_hover_text' => '#ffffff',
+            'dark_link_color' => '#60a5fa',
+            'dark_link_hover_color' => '#93c5fd',
+            'dark_footer_bg_color' => '#0b1118',
+
+            // Ombres, En-tête ciblé, Formulaires, Badges, Tableaux, Hero
+            'card_shadow' => 'sm',
+            'container_layout_mode' => 'fluid',
+            'header_width' => 'full',
+            'footer_width' => 'full',
+            'header_brand_color' => '#1d4ed8',
+            'dark_header_brand_color' => '#60a5fa',
+            'header_border_color' => '#e2e8f0',
+            'dark_header_border_color' => '#233142',
+            'header_height' => 'default',
+            'form_input_bg' => '#ffffff',
+            'dark_form_input_bg' => '#141e2a',
+            'form_input_border' => '#cbd5e1',
+            'dark_form_input_border' => '#334458',
+            'form_input_focus' => '#1d4ed8',
+            'form_label_color' => '#334155',
+            'dark_form_label_color' => '#e2e8f0',
+            'badge_bg_color' => '#1d4ed8',
+            'badge_text_color' => '#ffffff',
+            'chip_bg_color' => '#f1f5f9',
+            'chip_text_color' => '#475569',
+            'chip_active_bg_color' => '#1d4ed8',
+            'chip_active_text_color' => '#ffffff',
+            'table_header_bg' => '#f8fafc',
+            'dark_table_header_bg' => '#141e2a',
+            'table_stripe_bg' => '#f8fafc',
+            'hero_bg_color' => '#f1f5f9',
+            'dark_hero_bg_color' => '#111827',
+            'hero_title_color' => '#0f172a',
+            'dark_hero_title_color' => '#f1f5f9',
+        ];
+
+        if ($slugLower === 'minimalcore') {
+            $defaults['accent_color'] = '#0284c7';
+            $defaults['accent_hover_color'] = '#0369a1';
+            $defaults['light_bg_color'] = '#f8fafc';
+            $defaults['light_section_bg_color'] = '#f1f5f9';
+            $defaults['light_header_bg_color'] = '#ffffff';
+            $defaults['header_dropdown_bg'] = '#ffffff';
+            $defaults['link_color'] = '#0284c7';
+            $defaults['link_hover_color'] = '#0369a1';
+            $defaults['header_link_hover'] = '#0284c7';
+            $defaults['footer_link_color'] = '#0284c7';
+            $defaults['footer_link_hover_color'] = '#0369a1';
+            $defaults['dark_link_color'] = '#38bdf8';
+            $defaults['dark_link_hover_color'] = '#7dd3fc';
+        } elseif ($slugLower === 'declic') {
+            $defaults['accent_color'] = '#1d4ed8';
+            $defaults['accent_hover_color'] = '#1e40af';
+            $defaults['light_bg_color'] = '#faf9f6';
+            $defaults['light_section_bg_color'] = '#f3f1ec';
+            $defaults['light_header_bg_color'] = '#faf9f6';
+            $defaults['header_dropdown_bg'] = '#ffffff';
+            $defaults['light_heading_color'] = '#16181d';
+            $defaults['light_text_color'] = '#16181d';
+            $defaults['light_muted_color'] = '#5a6070';
+            $defaults['light_border_color'] = '#e5e2da';
+            $defaults['btn_secondary_bg'] = '#f3f1ec';
+            $defaults['btn_secondary_text'] = '#16181d';
+            $defaults['btn_secondary_border'] = '#d0ccc0';
+            $defaults['btn_secondary_hover_bg'] = '#e5e2da';
+            $defaults['btn_secondary_hover_text'] = '#16181d';
+            $defaults['header_link_color'] = '#16181d';
+            $defaults['header_link_hover'] = '#1d4ed8';
+            $defaults['header_link_hover_bg'] = '#f3f1ec';
+            $defaults['light_footer_bg_color'] = '#faf9f6';
+            $defaults['footer_text_color'] = '#5a6070';
+            $defaults['dark_bg_color'] = '#0c0f14';
+            $defaults['dark_section_bg_color'] = '#131720';
+            $defaults['dark_header_bg_color'] = '#0c0f14';
+            $defaults['dark_header_dropdown_bg'] = '#131720';
+            $defaults['dark_card_bg_color'] = '#131720';
+            $defaults['dark_heading_color'] = '#f0ede6';
+            $defaults['dark_text_color'] = '#d8d4cb';
+            $defaults['dark_muted_color'] = '#8a867c';
+            $defaults['dark_border_color'] = '#242a36';
+            $defaults['dark_btn_secondary_bg'] = '#1a202c';
+            $defaults['dark_btn_secondary_text'] = '#d8d4cb';
+            $defaults['dark_btn_secondary_border'] = '#2d3545';
+            $defaults['dark_footer_bg_color'] = '#0c0f14';
+        }
+
+        // Fusion déclarative des valeurs par défaut fournies par infos.json ("customizer_defaults") du thème
+        if ($slug !== '') {
+            $themeObj = new \Core\Theme($slug);
+            $themeDeclaredDefaults = $themeObj->getCustomizerDefaults();
+            if (!empty($themeDeclaredDefaults)) {
+                $defaults = array_merge($defaults, $themeDeclaredDefaults);
+            }
+        }
+
+        return $defaults;
+    }
+
     public function getSchema(?string $themeSlug = null): array
     {
         $slug = $themeSlug ?: $this->getActiveThemeSlug();
@@ -62,125 +222,511 @@ class ThemeCustomizer
         }
 
         $universalSchema = [
-            // --- Groupe 1 : Identité & Boutons ---
+            // =========================================================
+            // ZONE 1 : Général & Typographie
+            // =========================================================
+            'font_family' => [
+                'group' => 'general',
+                'type' => 'select',
+                'label' => 'Typographie générale (texte)',
+                'description' => 'Police appliquée au corps de texte de l\'ensemble du site.',
+                'options' => $fontOptions,
+                'default' => 'default',
+            ],
+            'heading_font_family' => [
+                'group' => 'general',
+                'type' => 'select',
+                'label' => 'Typographie des titres (H1–H6)',
+                'description' => 'Police appliquée aux grands titres des pages, blocs et articles.',
+                'options' => $fontOptions,
+                'default' => 'default',
+            ],
             'accent_color' => [
-                'group' => 'identity',
+                'group' => 'general',
                 'type' => 'color',
                 'label' => 'Couleur principale d\'accentuation',
-                'description' => 'Pilote les boutons principaux, liens actifs et badges.',
+                'description' => 'Pilote les boutons principaux, liens actifs et badges sur tout le site.',
                 'default' => '',
             ],
             'accent_hover_color' => [
-                'group' => 'identity',
+                'group' => 'general',
                 'type' => 'color',
-                'label' => 'Couleur principale au survol',
-                'description' => 'Teinte appliquée lors du survol des boutons d\'action.',
+                'label' => 'Couleur d\'accentuation au survol',
+                'description' => 'Teinte appliquée lors du survol des éléments d\'action.',
                 'default' => '',
             ],
+            'border_radius' => [
+                'group' => 'general',
+                'type' => 'range',
+                'label' => 'Arrondi des cartes et encarts (px)',
+                'description' => 'Ajuste la douceur des angles. Laisser à -1 (Auto) pour garder le réglage du thème.',
+                'min' => -1,
+                'max' => 28,
+                'step' => 1,
+                'default' => -1,
+            ],
+            'content_max_width' => [
+                'group' => 'general',
+                'type' => 'select',
+                'label' => 'Largeur maximale du contenu',
+                'description' => 'Contrôle l\'amplitude horizontale du conteneur principal du site.',
+                'options' => self::ALLOWED_WIDTHS,
+                'default' => 'default',
+            ],
+            'wide_content_max_width' => [
+                'group' => 'general',
+                'type' => 'select',
+                'label' => 'Largeur étendue (cartes & applications)',
+                'description' => 'Largeur appliquée sur desktop aux pages et plugins larges (classe .evo-wide-layout).',
+                'options' => [
+                    '1280px' => 'Large (1280px)',
+                    '1380px' => 'Très large (1380px — recommandé)',
+                    '1520px' => 'Extra large (1520px)',
+                    '100%'   => 'Pleine largeur (100%)',
+                ],
+                'default' => $defaults['wide_content_max_width'] ?? '1380px',
+            ],
+            'page_shell_mode' => [
+                'group' => 'general',
+                'type' => 'select',
+                'label' => 'Gabarit global des pages & plugins',
+                'description' => 'Unifie l\'enveloppe visuelle de toutes les pages (accueil, pages CMS, recherche, agenda, blog…).',
+                'options' => [
+                    'seamless' => 'Moderne ouvert (sans boîte autour des plugins — unité Landing)',
+                    'boxed'    => 'Éditorial encadré (carte centrée autour du contenu)',
+                ],
+                'default' => $defaults['page_shell_mode'] ?? 'boxed',
+            ],
+            'page_hero_style' => [
+                'group' => 'general',
+                'type' => 'select',
+                'label' => 'Style d\'en-tête des pages & plugins',
+                'description' => 'Harmonise les bandeaux d\'en-tête de tous les plugins compatibles (.evo-plugin-hero).',
+                'options' => [
+                    'immersive' => 'Bandeau immersif pleine largeur (unité Landing)',
+                    'contained' => 'Bandeau cadré (aligné au contenu)',
+                    'minimal'   => 'Éditorial épuré (sans fond sombre)',
+                ],
+                'default' => $defaults['page_hero_style'] ?? 'contained',
+            ],
+            'container_layout_mode' => [
+                'group' => 'general',
+                'type' => 'select',
+                'label' => 'Agencement global du conteneur',
+                'description' => 'Choisissez si les bandeaux s\'étirent d\'un bord à l\'autre ou si tout le site est contenu dans un cadre.',
+                'options' => [
+                    'fluid' => 'Bandeaux pleine largeur (Contenu central cadré)',
+                    'boxed' => 'Tout encadré (Boîte centrée avec marges latérales)',
+                    'full' => 'Tout étiré à 100%'
+                ],
+                'default' => 'fluid',
+            ],
+            'card_shadow' => [
+                'group' => 'general',
+                'type' => 'select',
+                'label' => 'Ombre portée des cartes',
+                'description' => 'Ajuste la profondeur et l\'élévation des blocs.',
+                'options' => [
+                    'none' => 'Aucune ombre (Flat)',
+                    'sm' => 'Ombre douce (Éditorial)',
+                    'md' => 'Ombre moyenne',
+                    'lg' => 'Ombre marquée (Élévation forte)'
+                ],
+                'default' => 'sm',
+            ],
 
-            // --- Groupe 2 : Fonds & Textes (Mode Clair) ---
-            'light_bg_color' => [
-                'group' => 'light',
-                'type' => 'color',
-                'label' => 'Fond général de la page (Clair)',
-                'description' => 'Arrière-plan global du site en mode clair.',
-                'default' => '',
+            // =========================================================
+            // ZONE 2 : En-tête & Menu (Header)
+            // =========================================================
+            'announcement_enabled' => [
+                'group' => 'header',
+                'type' => 'boolean',
+                'label' => 'Afficher le bandeau d\'annonce supérieur',
+                'description' => 'Affiche une barre d\'annonce discrète au-dessus de l\'en-tête (compatible avec les thèmes supportant le bandeau).',
+                'default' => (bool) ($defaults['announcement_enabled'] ?? false),
+            ],
+            'announcement_badge' => [
+                'group' => 'header',
+                'type' => 'text',
+                'label' => 'Bandeau d\'annonce : pastille / badge',
+                'description' => 'Court libellé mis en avant à gauche du bandeau (ex : Info, Événement, Noël 2026).',
+                'default' => (string) ($defaults['announcement_badge'] ?? ''),
+            ],
+            'announcement_text' => [
+                'group' => 'header',
+                'type' => 'text',
+                'label' => 'Bandeau d\'annonce : texte principal',
+                'description' => 'Message affiché dans la barre d\'annonce.',
+                'default' => (string) ($defaults['announcement_text'] ?? ''),
+            ],
+            'announcement_cta_label' => [
+                'group' => 'header',
+                'type' => 'text',
+                'label' => 'Bandeau d\'annonce : libellé du bouton',
+                'description' => 'Texte du bouton d\'action à droite (ex : Découvrir, Programme).',
+                'default' => (string) ($defaults['announcement_cta_label'] ?? ''),
+            ],
+            'announcement_cta_url' => [
+                'group' => 'header',
+                'type' => 'text',
+                'label' => 'Bandeau d\'annonce : lien du bouton',
+                'description' => 'URL interne ou externe ouverte au clic (ex : /agenda, /actualites).',
+                'default' => (string) ($defaults['announcement_cta_url'] ?? ''),
             ],
             'light_header_bg_color' => [
-                'group' => 'light',
+                'group' => 'header',
                 'type' => 'color',
-                'label' => 'Fond de l\'en-tête / Navigation (Clair)',
-                'description' => 'Couleur de fond de la barre supérieure.',
-                'default' => '',
-            ],
-            'light_card_bg_color' => [
-                'group' => 'light',
-                'type' => 'color',
-                'label' => 'Fond des cartes et blocs (Clair)',
-                'description' => 'Surface des articles, encarts et sections de contenu.',
-                'default' => '',
-            ],
-            'light_heading_color' => [
-                'group' => 'light',
-                'type' => 'color',
-                'label' => 'Couleur des titres H1–H3 (Clair)',
-                'description' => 'Couleur des titres principaux en mode clair.',
-                'default' => '',
-            ],
-            'light_text_color' => [
-                'group' => 'light',
-                'type' => 'color',
-                'label' => 'Couleur du texte principal (Clair)',
-                'description' => 'Couleur des paragraphes de lecture.',
-                'default' => '',
-            ],
-            'light_muted_color' => [
-                'group' => 'light',
-                'type' => 'color',
-                'label' => 'Couleur du texte secondaire (Clair)',
-                'description' => 'Dates, légendes et métadonnées discrètes.',
-                'default' => '',
-            ],
-            'light_border_color' => [
-                'group' => 'light',
-                'type' => 'color',
-                'label' => 'Couleur des bordures (Clair)',
-                'description' => 'Contours des cartes, champs et séparateurs.',
-                'default' => '',
-            ],
-
-            // --- Groupe 3 : Fonds & Textes (Mode Sombre) ---
-            'dark_bg_color' => [
-                'group' => 'dark',
-                'type' => 'color',
-                'label' => 'Fond général de la page (Sombre)',
-                'description' => 'Arrière-plan global du site en mode sombre.',
+                'label' => 'Fond de l\'en-tête (Mode Clair)',
+                'description' => 'Couleur de fond de la barre supérieure en mode clair.',
                 'default' => '',
             ],
             'dark_header_bg_color' => [
-                'group' => 'dark',
+                'group' => 'header',
                 'type' => 'color',
-                'label' => 'Fond de l\'en-tête / Navigation (Sombre)',
+                'label' => 'Fond de l\'en-tête (Mode Sombre)',
                 'description' => 'Couleur de la barre supérieure en mode sombre.',
                 'default' => '',
             ],
-            'dark_card_bg_color' => [
-                'group' => 'dark',
+            'header_dropdown_bg' => [
+                'group' => 'header',
                 'type' => 'color',
-                'label' => 'Fond des cartes et blocs (Sombre)',
+                'label' => 'Fond des menus déroulants (Mode Clair)',
+                'description' => 'Couleur de fond des sous-menus et du menu avatar en mode clair.',
+                'default' => '',
+            ],
+            'dark_header_dropdown_bg' => [
+                'group' => 'header',
+                'type' => 'color',
+                'label' => 'Fond des menus déroulants (Mode Sombre)',
+                'description' => 'Couleur de fond des sous-menus et du menu avatar en mode sombre.',
+                'default' => '',
+            ],
+            'header_link_color' => [
+                'group' => 'header',
+                'type' => 'color',
+                'label' => 'Liens du menu : couleur',
+                'description' => 'Couleur de texte des entrées de navigation principale.',
+                'default' => '',
+            ],
+            'header_link_hover' => [
+                'group' => 'header',
+                'type' => 'color',
+                'label' => 'Liens du menu : couleur au survol',
+                'description' => 'Couleur de texte quand la souris survole un élément du menu.',
+                'default' => '',
+            ],
+            'header_link_hover_bg' => [
+                'group' => 'header',
+                'type' => 'color',
+                'label' => 'Liens du menu : fond au survol',
+                'description' => 'Pastille d\'arrière-plan lors du survol d\'un lien de menu.',
+                'default' => '',
+            ],
+            'header_brand_color' => [
+                'group' => 'header',
+                'type' => 'color',
+                'label' => 'Titre de marque / Logo (Mode Clair)',
+                'description' => 'Couleur du titre du site dans l\'en-tête.',
+                'default' => '',
+            ],
+            'dark_header_brand_color' => [
+                'group' => 'header',
+                'type' => 'color',
+                'label' => 'Titre de marque / Logo (Mode Sombre)',
+                'description' => 'Couleur du titre du site en mode sombre.',
+                'default' => '',
+            ],
+            'header_border_color' => [
+                'group' => 'header',
+                'type' => 'color',
+                'label' => 'Bordure inférieure de l\'en-tête (Mode Clair)',
+                'description' => 'Ligne de séparation sous la barre de navigation.',
+                'default' => '',
+            ],
+            'dark_header_border_color' => [
+                'group' => 'header',
+                'type' => 'color',
+                'label' => 'Bordure inférieure de l\'en-tête (Mode Sombre)',
+                'description' => 'Ligne sous la barre de navigation en mode sombre.',
+                'default' => '',
+            ],
+            'header_height' => [
+                'group' => 'header',
+                'type' => 'select',
+                'label' => 'Hauteur de la barre d\'en-tête',
+                'description' => 'Format compact ou aéré.',
+                'options' => [
+                    'default' => 'Standard (70px)',
+                    'compact' => 'Compacte (58px)',
+                    'spacious' => 'Aérée (82px)'
+                ],
+                'default' => 'default',
+            ],
+            'header_width' => [
+                'group' => 'header',
+                'type' => 'select',
+                'label' => 'Largeur de la barre d\'en-tête',
+                'description' => 'Contrôle si l\'en-tête s\'étend bord à bord ou reste encadré avec le contenu.',
+                'options' => [
+                    'full' => 'Pleine largeur (100% de l\'écran, bord à bord)',
+                    'boxed' => 'Encadré (aligné sur la largeur du contenu)'
+                ],
+                'default' => 'full',
+            ],
+
+            // =========================================================
+            // ZONE 3 : Contenu & Cartes (Sections)
+            // =========================================================
+            'light_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Fond général de la page (Mode Clair)',
+                'description' => 'Arrière-plan global du site en mode clair.',
+                'default' => '',
+            ],
+            'dark_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Fond général de la page (Mode Sombre)',
+                'description' => 'Arrière-plan global du site en mode sombre.',
+                'default' => '',
+            ],
+            'light_section_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Fond des sections alternées (Mode Clair)',
+                'description' => 'Arrière-plan des encarts, bannières et sections secondaires de page.',
+                'default' => '',
+            ],
+            'dark_section_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Fond des sections alternées (Mode Sombre)',
+                'description' => 'Arrière-plan des sections secondaires en mode sombre.',
+                'default' => '',
+            ],
+            'light_card_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Fond des cartes et blocs (Mode Clair)',
+                'description' => 'Surface des articles, encarts et sections de contenu.',
+                'default' => '',
+            ],
+            'dark_card_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Fond des cartes et blocs (Mode Sombre)',
                 'description' => 'Surface des cartes et conteneurs en mode sombre.',
                 'default' => '',
             ],
-            'dark_heading_color' => [
-                'group' => 'dark',
+            'light_heading_color' => [
+                'group' => 'content',
                 'type' => 'color',
-                'label' => 'Couleur des titres H1–H3 (Sombre)',
+                'label' => 'Couleur des titres H1–H3 (Mode Clair)',
+                'description' => 'Couleur des titres principaux en mode clair.',
+                'default' => '',
+            ],
+            'dark_heading_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Couleur des titres H1–H3 (Mode Sombre)',
                 'description' => 'Couleur des titres principaux en mode sombre.',
                 'default' => '',
             ],
-            'dark_text_color' => [
-                'group' => 'dark',
+            'light_text_color' => [
+                'group' => 'content',
                 'type' => 'color',
-                'label' => 'Couleur du texte principal (Sombre)',
+                'label' => 'Couleur du texte principal (Mode Clair)',
+                'description' => 'Couleur des paragraphes de lecture.',
+                'default' => '',
+            ],
+            'dark_text_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Couleur du texte principal (Mode Sombre)',
                 'description' => 'Couleur des paragraphes en mode sombre.',
                 'default' => '',
             ],
-            'dark_muted_color' => [
-                'group' => 'dark',
+            'light_muted_color' => [
+                'group' => 'content',
                 'type' => 'color',
-                'label' => 'Couleur du texte secondaire (Sombre)',
+                'label' => 'Couleur du texte secondaire (Mode Clair)',
+                'description' => 'Dates, légendes et métadonnées discrètes.',
+                'default' => '',
+            ],
+            'dark_muted_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Couleur du texte secondaire (Mode Sombre)',
                 'description' => 'Légendes et métadonnées en mode sombre.',
                 'default' => '',
             ],
-            'dark_border_color' => [
-                'group' => 'dark',
+            'light_border_color' => [
+                'group' => 'content',
                 'type' => 'color',
-                'label' => 'Couleur des bordures (Sombre)',
+                'label' => 'Couleur des bordures (Mode Clair)',
+                'description' => 'Contours des cartes, champs et séparateurs.',
+                'default' => '',
+            ],
+            'dark_border_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Couleur des bordures (Mode Sombre)',
                 'description' => 'Contours des cartes et séparateurs en mode sombre.',
                 'default' => '',
             ],
 
-            // --- Groupe : Boutons & Liens (indépendants des cartes et du fond de page) ---
+            // Hero Banner
+            'hero_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Bannière d\'accueil Hero : fond (Clair)',
+                'description' => 'Couleur de fond du bandeau de présentation.',
+                'default' => '',
+            ],
+            'dark_hero_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Bannière d\'accueil Hero : fond (Sombre)',
+                'description' => 'Fond du bandeau en mode sombre.',
+                'default' => '',
+            ],
+            'hero_title_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Bannière Hero : grand titre (Clair)',
+                'description' => 'Couleur du grand titre dans la bannière.',
+                'default' => '',
+            ],
+            'dark_hero_title_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Bannière Hero : grand titre (Sombre)',
+                'description' => 'Couleur du titre hero en mode sombre.',
+                'default' => '',
+            ],
+
+            // Formulaires & Saisie
+            'form_input_bg' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Champs de saisie : fond (Clair)',
+                'description' => 'Couleur de fond des inputs, textareas et selects.',
+                'default' => '',
+            ],
+            'dark_form_input_bg' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Champs de saisie : fond (Sombre)',
+                'description' => 'Fond des champs en mode sombre.',
+                'default' => '',
+            ],
+            'form_input_border' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Champs de saisie : bordure (Clair)',
+                'description' => 'Bordure au repos des champs de formulaire.',
+                'default' => '',
+            ],
+            'dark_form_input_border' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Champs de saisie : bordure (Sombre)',
+                'description' => 'Bordure des champs en mode sombre.',
+                'default' => '',
+            ],
+            'form_input_focus' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Champs de saisie : halo actif / focus',
+                'description' => 'Couleur de mise en valeur au clic / focus.',
+                'default' => '',
+            ],
+            'form_label_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Libellés de formulaire (Labels Clair)',
+                'description' => 'Couleur des étiquettes et légendes.',
+                'default' => '',
+            ],
+            'dark_form_label_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Libellés de formulaire (Labels Sombre)',
+                'description' => 'Couleur des étiquettes en mode sombre.',
+                'default' => '',
+            ],
+
+            // Composants d'état & Taxonomie
+            'badge_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Badges d\'état : couleur de fond',
+                'description' => 'Arrière-plan des pastilles et compteurs.',
+                'default' => '',
+            ],
+            'badge_text_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Badges d\'état : texte',
+                'description' => 'Couleur du texte des badges.',
+                'default' => '',
+            ],
+            'chip_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Pastilles / Filtres inactifs : fond',
+                'description' => 'Fond des tags et boutons filtres non sélectionnés.',
+                'default' => '',
+            ],
+            'chip_text_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Pastilles / Filtres inactifs : texte',
+                'description' => 'Texte des pastilles non sélectionnées.',
+                'default' => '',
+            ],
+            'chip_active_bg_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Pastilles / Filtres actifs : fond',
+                'description' => 'Fond du tag ou filtre sélectionné.',
+                'default' => '',
+            ],
+            'chip_active_text_color' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Pastilles / Filtres actifs : texte',
+                'description' => 'Texte du filtre sélectionné.',
+                'default' => '',
+            ],
+
+            // Tableaux & Données
+            'table_header_bg' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Tableaux : fond en-tête (thead Clair)',
+                'description' => 'Arrière-plan des cellules d\'en-tête de tableau.',
+                'default' => '',
+            ],
+            'dark_table_header_bg' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Tableaux : fond en-tête (thead Sombre)',
+                'description' => 'Arrière-plan thead en mode sombre.',
+                'default' => '',
+            ],
+            'table_stripe_bg' => [
+                'group' => 'content',
+                'type' => 'color',
+                'label' => 'Tableaux : lignes alternées zébrées',
+                'description' => 'Fond des rangées impaires pour faciliter la lecture.',
+                'default' => '',
+            ],
+
+            // =========================================================
+            // ZONE 4 : Boutons & Actions
+            // =========================================================
             'btn_radius' => [
                 'group' => 'buttons',
                 'type' => 'range',
@@ -202,7 +748,7 @@ class ThemeCustomizer
                 'group' => 'buttons',
                 'type' => 'color',
                 'label' => 'Boutons secondaires : fond',
-                'description' => 'Fond des boutons « secondaire / contour » (mode clair, et sombre si non redéfini).',
+                'description' => 'Fond des boutons secondaires (mode clair, et sombre si non redéfini).',
                 'default' => '',
             ],
             'btn_secondary_text' => [
@@ -297,40 +843,54 @@ class ThemeCustomizer
                 'default' => '',
             ],
 
-            // --- Groupe 4 : Typographie & Mise en page ---
-            'font_family' => [
-                'group' => 'layout',
-                'type' => 'select',
-                'label' => 'Typographie générale',
-                'description' => 'Police appliquée au corps de texte du site.',
-                'options' => $fontOptions,
-                'default' => 'default',
+            // =========================================================
+            // ZONE 5 : Pied de page (Footer)
+            // =========================================================
+            'light_footer_bg_color' => [
+                'group' => 'footer',
+                'type' => 'color',
+                'label' => 'Fond du pied de page (Mode Clair)',
+                'description' => 'Couleur de fond du footer en mode clair.',
+                'default' => '',
             ],
-            'heading_font_family' => [
-                'group' => 'layout',
-                'type' => 'select',
-                'label' => 'Typographie des titres (H1–H3)',
-                'description' => 'Police appliquée aux grands titres des pages et sections.',
-                'options' => $fontOptions,
-                'default' => 'default',
+            'dark_footer_bg_color' => [
+                'group' => 'footer',
+                'type' => 'color',
+                'label' => 'Fond du pied de page (Mode Sombre)',
+                'description' => 'Couleur de fond du footer en mode sombre.',
+                'default' => '',
             ],
-            'border_radius' => [
-                'group' => 'layout',
-                'type' => 'range',
-                'label' => 'Arrondi des cartes et boutons (px)',
-                'description' => 'Ajuste la douceur des angles. Laisser à -1 (Auto) pour garder le réglage du thème.',
-                'min' => -1,
-                'max' => 28,
-                'step' => 1,
-                'default' => -1,
+            'footer_text_color' => [
+                'group' => 'footer',
+                'type' => 'color',
+                'label' => 'Texte du pied de page',
+                'description' => 'Couleur du texte général dans le footer.',
+                'default' => '',
             ],
-            'content_max_width' => [
-                'group' => 'layout',
+            'footer_link_color' => [
+                'group' => 'footer',
+                'type' => 'color',
+                'label' => 'Liens du pied de page : couleur',
+                'description' => 'Couleur des liens de navigation et mentions dans le footer.',
+                'default' => '',
+            ],
+            'footer_link_hover_color' => [
+                'group' => 'footer',
+                'type' => 'color',
+                'label' => 'Liens du pied de page : survol',
+                'description' => 'Couleur lors du survol des liens dans le footer.',
+                'default' => '',
+            ],
+            'footer_width' => [
+                'group' => 'footer',
                 'type' => 'select',
-                'label' => 'Largeur maximale du contenu',
-                'description' => 'Contrôle l\'amplitude horizontale du conteneur principal.',
-                'options' => self::ALLOWED_WIDTHS,
-                'default' => 'default',
+                'label' => 'Largeur du pied de page',
+                'description' => 'Contrôle si le footer s\'étend bord à bord ou reste encadré avec le contenu.',
+                'options' => [
+                    'full' => 'Pleine largeur (100% de l\'écran, bord à bord)',
+                    'boxed' => 'Encadré (aligné sur la largeur du contenu)'
+                ],
+                'default' => 'full',
             ],
         ];
 
@@ -442,182 +1002,421 @@ class ThemeCustomizer
 
         $isHex = static fn($v): bool => is_string($v) && (bool) preg_match('/^#[0-9a-f]{6}$/', $v);
 
-        // 1. Identité & Survol
+        // 1. Identité & Survol (Standards universels µCSS mucss.org)
         $accent = (string) ($values['accent_color'] ?? '');
         if ($isHex($accent)) {
             $contrast = self::pickReadableContrast($accent);
-            $globalVars[] = "--evo-accent: {$accent}";
-            $globalVars[] = "--evo-primary: {$accent}";
-            $globalVars[] = "--evo-accent-text: {$contrast}";
-            $globalVars[] = "--dc-accent: {$accent}";
-            $globalVars[] = "--ag-accent: {$accent}";
+            $globalVars[] = "--mu-primary: {$accent}";
+            $globalVars[] = "--mu-primary-hover: {$accent}";
+            $globalVars[] = "--mu-primary-focus: {$accent}";
+            $globalVars[] = "--mu-primary-inverse: {$contrast}";
             $globalVars[] = "--primary-color: {$accent}";
         }
 
         $accentHover = (string) ($values['accent_hover_color'] ?? '');
         if ($isHex($accentHover)) {
-            $globalVars[] = "--evo-accent-hover: {$accentHover}";
-            $globalVars[] = "--evo-primary-hover: {$accentHover}";
-            $globalVars[] = "--dc-accent-hover: {$accentHover}";
-            $globalVars[] = "--ag-accent-hover: {$accentHover}";
+            $globalVars[] = "--mu-primary-hover: {$accentHover}";
+            $globalVars[] = "--mu-primary-focus: {$accentHover}";
             $globalVars[] = "--primary-hover-color: {$accentHover}";
         }
 
-        // 2. Palette Mode Clair
+        // 2. Palette Mode Clair (Standards universels µCSS mucss.org)
         if ($isHex($values['light_bg_color'] ?? '')) {
             $c = $values['light_bg_color'];
-            $lightVars[] = "--evo-bg: {$c}";
-            $lightVars[] = "--dc-bg: {$c}";
-            $lightVars[] = "--ag-bg: {$c}";
+            $lightVars[] = "--mu-background-color: {$c}";
             $lightVars[] = "--background-color: {$c}";
+            $extraRules[] = 'html[data-theme="light"], html[data-theme="light"] body, html.theme-light body, body.theme-light { background-color: ' . $c . '; }';
         }
         if ($isHex($values['light_header_bg_color'] ?? '')) {
             $c = $values['light_header_bg_color'];
             $lightVars[] = "--header-bg: {$c}";
-            $lightVars[] = "--dc-header-bg: {$c}";
-            $lightVars[] = "--ag-header-bg: {$c}";
-            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) #header { background: ' . $c . '; }';
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) #header, html:not([data-theme="dark"]):not(.theme-dark) #header_content { background: ' . $c . '; }';
+        }
+        if ($isHex($values['header_dropdown_bg'] ?? '')) {
+            $c = $values['header_dropdown_bg'];
+            $lightVars[] = "--header-dropdown-bg: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) #navigation > li > ul, html:not([data-theme="dark"]):not(.theme-dark) .nav-user-avatar-menu > ul, html:not([data-theme="dark"]):not(.theme-dark) .js-nav-dropdown { background: ' . $c . '; }';
+        }
+        if ($isHex($values['light_section_bg_color'] ?? '')) {
+            $c = $values['light_section_bg_color'];
+            $lightVars[] = "--section-bg: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) .section-alt, html:not([data-theme="dark"]):not(.theme-dark) .bg-alt, html:not([data-theme="dark"]):not(.theme-dark) .showroom-section-alt { background: ' . $c . '; }';
         }
         if ($isHex($values['light_card_bg_color'] ?? '')) {
             $c = $values['light_card_bg_color'];
-            $lightVars[] = "--evo-card-bg: {$c}";
-            $lightVars[] = "--evo-surface: {$c}";
-            $lightVars[] = "--dc-surface: {$c}";
-            $lightVars[] = "--ag-surface: {$c}";
-            $lightVars[] = "--section-bg-color: {$c}";
-            $lightVars[] = "--panel-bg: {$c}";
+            $lightVars[] = "--mu-card-background-color: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) .card, html:not([data-theme="dark"]):not(.theme-dark) article:not(.blog-article-editorial-card), html:not([data-theme="dark"]):not(.theme-dark) #content:not(:has(.blog-article-hero)), html:not([data-theme="dark"]):not(.theme-dark) .panel-body { background: ' . $c . '; }';
         }
         if ($isHex($values['light_heading_color'] ?? '')) {
             $c = $values['light_heading_color'];
-            $lightVars[] = "--evo-heading: {$c}";
-            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) main h1, html:not([data-theme="dark"]):not(.theme-dark) main h2, html:not([data-theme="dark"]):not(.theme-dark) main h3 { color: ' . $c . '; }';
+            $lightVars[] = "--heading-color: {$c}";
+            $extraRules[] = ':where(html:not([data-theme="dark"]):not(.theme-dark) main h1, html:not([data-theme="dark"]):not(.theme-dark) main h2, html:not([data-theme="dark"]):not(.theme-dark) main h3) { color: ' . $c . '; }';
         }
         if ($isHex($values['light_text_color'] ?? '')) {
             $c = $values['light_text_color'];
-            $lightVars[] = "--evo-text: {$c}";
-            $lightVars[] = "--dc-text: {$c}";
-            $lightVars[] = "--ag-text: {$c}";
+            $lightVars[] = "--mu-color: {$c}";
             $lightVars[] = "--font-color: {$c}";
         }
         if ($isHex($values['light_muted_color'] ?? '')) {
             $c = $values['light_muted_color'];
-            $lightVars[] = "--evo-text-muted: {$c}";
-            $lightVars[] = "--dc-text-muted: {$c}";
-            $lightVars[] = "--ag-text-muted: {$c}";
+            $lightVars[] = "--mu-muted-color: {$c}";
             $lightVars[] = "--text-muted: {$c}";
-            $lightVars[] = "--font-secondary: {$c}";
         }
         if ($isHex($values['light_border_color'] ?? '')) {
             $c = $values['light_border_color'];
-            $lightVars[] = "--evo-border: {$c}";
-            $lightVars[] = "--dc-border: {$c}";
-            $lightVars[] = "--ag-border: {$c}";
+            $lightVars[] = "--mu-border-color: {$c}";
+            $lightVars[] = "--mu-card-border-color: {$c}";
             $lightVars[] = "--border-color: {$c}";
-            $lightVars[] = "--panel-border: {$c}";
         }
 
-        // 3. Palette Mode Sombre
+        // 3. Palette Mode Sombre (Standards universels µCSS mucss.org)
         if ($isHex($values['dark_bg_color'] ?? '')) {
             $c = $values['dark_bg_color'];
-            $darkVars[] = "--evo-bg: {$c}";
-            $darkVars[] = "--dc-bg: {$c}";
-            $darkVars[] = "--ag-bg: {$c}";
+            $darkVars[] = "--mu-background-color: {$c}";
             $darkVars[] = "--background-color: {$c}";
+            $extraRules[] = 'html[data-theme="dark"], html[data-theme="dark"] body, html.theme-dark body, body.theme-dark { background-color: ' . $c . '; }';
         }
         if ($isHex($values['dark_header_bg_color'] ?? '')) {
             $c = $values['dark_header_bg_color'];
             $darkVars[] = "--header-bg: {$c}";
-            $darkVars[] = "--dc-header-bg: {$c}";
-            $darkVars[] = "--ag-header-bg: {$c}";
-            $extraRules[] = 'html[data-theme="dark"] #header, html.theme-dark #header { background: ' . $c . '; }';
+            $extraRules[] = 'html[data-theme="dark"] #header, html.theme-dark #header, html[data-theme="dark"] #header_content, html.theme-dark #header_content { background: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_header_dropdown_bg'] ?? '')) {
+            $c = $values['dark_header_dropdown_bg'];
+            $darkVars[] = "--header-dropdown-bg: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] #navigation > li > ul, html[data-theme="dark"] .nav-user-avatar-menu > ul, html[data-theme="dark"] .js-nav-dropdown, body.theme-dark #navigation > li > ul, body.theme-dark .nav-user-avatar-menu > ul, body.theme-dark .js-nav-dropdown { background: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_section_bg_color'] ?? '')) {
+            $c = $values['dark_section_bg_color'];
+            $darkVars[] = "--section-bg: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] .section-alt, html[data-theme="dark"] .bg-alt, html[data-theme="dark"] .showroom-section-alt, body.theme-dark .section-alt, body.theme-dark .showroom-section-alt { background: ' . $c . '; }';
         }
         if ($isHex($values['dark_card_bg_color'] ?? '')) {
             $c = $values['dark_card_bg_color'];
-            $darkVars[] = "--evo-card-bg: {$c}";
-            $darkVars[] = "--evo-surface: {$c}";
-            $darkVars[] = "--dc-surface: {$c}";
-            $darkVars[] = "--ag-surface: {$c}";
-            $darkVars[] = "--section-bg-color: {$c}";
-            $darkVars[] = "--panel-bg: {$c}";
+            $darkVars[] = "--mu-card-background-color: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] .card, html[data-theme="dark"] article:not(.blog-article-editorial-card), html[data-theme="dark"] #content:not(:has(.blog-article-hero)), html[data-theme="dark"] .panel-body, body.theme-dark .card, body.theme-dark article:not(.blog-article-editorial-card), body.theme-dark #content:not(:has(.blog-article-hero)), body.theme-dark .panel-body { background: ' . $c . '; }';
         }
         if ($isHex($values['dark_heading_color'] ?? '')) {
             $c = $values['dark_heading_color'];
-            $darkVars[] = "--evo-heading: {$c}";
-            $extraRules[] = 'html[data-theme="dark"] main h1, html[data-theme="dark"] main h2, html[data-theme="dark"] main h3 { color: ' . $c . '; }';
+            $darkVars[] = "--heading-color: {$c}";
+            $extraRules[] = ':where(html[data-theme="dark"] main h1, html[data-theme="dark"] main h2, html[data-theme="dark"] main h3) { color: ' . $c . '; }';
         }
         if ($isHex($values['dark_text_color'] ?? '')) {
             $c = $values['dark_text_color'];
-            $darkVars[] = "--evo-text: {$c}";
-            $darkVars[] = "--dc-text: {$c}";
-            $darkVars[] = "--ag-text: {$c}";
+            $darkVars[] = "--mu-color: {$c}";
             $darkVars[] = "--font-color: {$c}";
         }
         if ($isHex($values['dark_muted_color'] ?? '')) {
             $c = $values['dark_muted_color'];
-            $darkVars[] = "--evo-text-muted: {$c}";
-            $darkVars[] = "--dc-text-muted: {$c}";
-            $darkVars[] = "--ag-text-muted: {$c}";
+            $darkVars[] = "--mu-muted-color: {$c}";
             $darkVars[] = "--text-muted: {$c}";
-            $darkVars[] = "--font-secondary: {$c}";
         }
         if ($isHex($values['dark_border_color'] ?? '')) {
             $c = $values['dark_border_color'];
-            $darkVars[] = "--evo-border: {$c}";
-            $darkVars[] = "--dc-border: {$c}";
-            $darkVars[] = "--ag-border: {$c}";
+            $darkVars[] = "--mu-border-color: {$c}";
+            $darkVars[] = "--mu-card-border-color: {$c}";
             $darkVars[] = "--border-color: {$c}";
-            $darkVars[] = "--panel-border: {$c}";
+        }
+
+        // En-tête : liens et survol
+        if ($isHex($values['header_link_color'] ?? '')) {
+            $c = $values['header_link_color'];
+            $globalVars[] = "--header-link: {$c}";
+            $extraRules[] = '#navigation > li > a { color: ' . $c . '; }';
+        }
+        if ($isHex($values['header_link_hover'] ?? '')) {
+            $c = $values['header_link_hover'];
+            $globalVars[] = "--header-link-hover: {$c}";
+            $extraRules[] = '#navigation > li > a:hover { color: ' . $c . '; }';
+        }
+        if ($isHex($values['header_link_hover_bg'] ?? '')) {
+            $c = $values['header_link_hover_bg'];
+            $globalVars[] = "--header-link-hover-bg: {$c}";
+            $extraRules[] = '#navigation > li > a:hover { background: ' . $c . '; }';
+        }
+
+        // Pied de page (Footer)
+        if ($isHex($values['light_footer_bg_color'] ?? '')) {
+            $c = $values['light_footer_bg_color'];
+            $lightVars[] = "--footer-bg: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) #footer, html:not([data-theme="dark"]):not(.theme-dark) #footer_content { background: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_footer_bg_color'] ?? '')) {
+            $c = $values['dark_footer_bg_color'];
+            $darkVars[] = "--footer-bg: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] #footer, html.theme-dark #footer, html[data-theme="dark"] #footer_content, html.theme-dark #footer_content { background: ' . $c . '; }';
+        }
+        if ($isHex($values['footer_text_color'] ?? '')) {
+            $c = $values['footer_text_color'];
+            $globalVars[] = "--footer-text: {$c}";
+            $extraRules[] = '#footer, #footer p, #footer span, #footer_content, #footer_content * { color: ' . $c . '; }';
+        }
+        if ($isHex($values['footer_link_color'] ?? '')) {
+            $c = $values['footer_link_color'];
+            $globalVars[] = "--footer-link: {$c}";
+            $extraRules[] = '#footer a, .footer-nav a, #footer_content a { color: ' . $c . '; }';
+        }
+        if ($isHex($values['footer_link_hover_color'] ?? '')) {
+            $c = $values['footer_link_hover_color'];
+            $globalVars[] = "--footer-link-hover: {$c}";
+            $extraRules[] = '#footer a:hover, .footer-nav a:hover, #footer_content a:hover { color: ' . $c . '; }';
         }
 
         // 4. Typographie, Arrondi & Largeur
         $radius = isset($values['border_radius']) ? (int) $values['border_radius'] : -1;
         if ($radius >= 0 && $radius <= 28) {
-            $sm = max(0, (int) round($radius * 0.65));
-            $lg = min(36, (int) round($radius * 1.25));
-            $globalVars[] = "--evo-radius: {$radius}px";
-            $globalVars[] = "--evo-radius-sm: {$sm}px";
-            $globalVars[] = "--evo-radius-md: {$radius}px";
-            $globalVars[] = "--evo-radius-lg: {$lg}px";
-            $globalVars[] = "--dc-radius: {$radius}px";
-            $globalVars[] = "--dc-radius-sm: {$sm}px";
-            $globalVars[] = "--ag-radius: {$radius}px";
-            $globalVars[] = "--section-radius: {$radius}px";
+            $globalVars[] = "--mu-border-radius: {$radius}px";
+            $extraRules[] = ".card, article, #content, .sidebarModule, .alert { border-radius: {$radius}px; }";
         }
 
         $bodyFontKey = (string) ($values['font_family'] ?? 'default');
         if ($bodyFontKey !== 'default' && !empty(self::ALLOWED_FONTS[$bodyFontKey]['stack'])) {
             $stack = self::ALLOWED_FONTS[$bodyFontKey]['stack'];
-            $globalVars[] = "--evo-font-body: {$stack}";
-            $globalVars[] = "--dc-font-sans: {$stack}";
-            $extraRules[] = "body { font-family: var(--evo-font-body); }";
+            $globalVars[] = "--mu-font-family: {$stack}";
+            $extraRules[] = "body, p, input, select, button, article { font-family: var(--mu-font-family); }";
         }
 
         $headingFontKey = (string) ($values['heading_font_family'] ?? 'default');
         if ($headingFontKey !== 'default' && !empty(self::ALLOWED_FONTS[$headingFontKey]['stack'])) {
             $stack = self::ALLOWED_FONTS[$headingFontKey]['stack'];
-            $globalVars[] = "--evo-font-heading: {$stack}";
-            $globalVars[] = "--dc-font-serif: {$stack}";
-            $extraRules[] = "h1, h2, h3 { font-family: var(--evo-font-heading); }";
+            $globalVars[] = "--font-heading: {$stack}";
+            $extraRules[] = "h1, h2, h3, h4, h5, h6, .brand-title, #siteName { font-family: var(--font-heading); }";
         }
 
         $maxWidth = (string) ($values['content_max_width'] ?? 'default');
+        $containerMode = (string) ($values['container_layout_mode'] ?? 'fluid');
+        $headerWidth = (string) ($values['header_width'] ?? 'full');
+        $footerWidth = (string) ($values['footer_width'] ?? 'full');
+
         if ($maxWidth !== 'default' && array_key_exists($maxWidth, self::ALLOWED_WIDTHS)) {
-            $globalVars[] = "--evo-container-max: {$maxWidth}";
-            $globalVars[] = "--dc-container: {$maxWidth}";
-            $globalVars[] = "--ag-container: {$maxWidth}";
-            $extraRules[] = ".declic-main, .declic-header-inner, .declic-banner-inner, .declic-footer-inner, .standard-page-container, .header-container, .homepage-container, #body-page, #header_content { max-width: {$maxWidth}; }";
+            $globalVars[] = "--container-max: {$maxWidth}";
+            if ($maxWidth === '100%' || $containerMode === 'full') {
+                $extraRules[] = "#container, #body-page { max-width: 100%; }";
+                $extraRules[] = "#header_content, #footer_content { max-width: min(100%, 1440px); margin: 0 auto; padding-left: clamp(1rem, 3vw, 2.5rem); padding-right: clamp(1rem, 3vw, 2.5rem); }";
+                $extraRules[] = ".evo-main, .declic-main, #body { max-width: 100%; padding-left: 0; padding-right: 0; }";
+                $extraRules[] = "#body-page, #content { max-width: 100%; padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }";
+                $extraRules[] = ".homepage-container { max-width: 100%; padding-left: 0; padding-right: 0; }";
+            } elseif ($containerMode === 'boxed') {
+                $extraRules[] = "#container { max-width: {$maxWidth}; margin-left: auto; margin-right: auto; box-shadow: var(--mu-card-box-shadow, 0 4px 20px rgba(0,0,0,0.08)); }";
+                $extraRules[] = "#header, #footer { width: 100%; max-width: 100%; }";
+                $extraRules[] = "#header_content, #body-page, #footer_content, .header-container, .footer-container { max-width: 100%; padding-left: 1.5rem; padding-right: 1.5rem; }";
+            } else {
+                $extraRules[] = "#container { width: 100%; max-width: 100%; }";
+                if ($headerWidth === 'boxed') {
+                    $extraRules[] = "#header { max-width: {$maxWidth}; margin-left: auto; margin-right: auto; }";
+                } else {
+                    $extraRules[] = "#header { width: 100%; max-width: 100%; }";
+                    $extraRules[] = "#header_content, .header-container { max-width: {$maxWidth}; margin-left: auto; margin-right: auto; }";
+                }
+                if ($footerWidth === 'boxed') {
+                    $extraRules[] = "#footer { max-width: {$maxWidth}; margin-left: auto; margin-right: auto; }";
+                } else {
+                    $extraRules[] = "#footer { width: 100%; max-width: 100%; }";
+                    $extraRules[] = "#footer_content, .footer-container { max-width: {$maxWidth}; margin-left: auto; margin-right: auto; }";
+                }
+                $extraRules[] = "#body, .evo-main, .declic-main, #body-page { width: 100%; max-width: {$maxWidth}; margin-left: auto; margin-right: auto; }";
+                $extraRules[] = "#body-page > #content { width: 100%; min-width: 0; flex: 1 1 auto; }";
+                $wideWidth = (string) ($values['wide_content_max_width'] ?? '1380px');
+                if (!in_array($wideWidth, ['1280px', '1380px', '1520px', '100%'], true)) {
+                    $wideWidth = '1380px';
+                }
+                $wideExpr = ($wideWidth === '100%') ? '100%' : "min(96vw, {$wideWidth})";
+                $extraRules[] = "body:has(.evo-wide-layout) #body, body:has(.evo-wide-layout) .evo-main, body:has(.evo-wide-layout) #body-page { max-width: {$wideExpr}; }";
+                $extraRules[] = "body.plugin-homebuilder .evo-main, body.page-homebuilder .evo-main, body.plugin-homebuilder #body-page, body.page-homebuilder #body-page, body.plugin-homebuilder #content, body.page-homebuilder #content, body:has(.homebuilder-sections-stack) .evo-main, body:has(.homebuilder-sections-stack) #body-page, body:has(.homebuilder-sections-stack) #content { max-width: 100%; width: 100%; padding-left: 0; padding-right: 0; padding-top: 0; margin-left: 0; margin-right: 0; border-radius: 0; border: none; box-shadow: none; background: transparent; }";
+            }
+        } else {
+            if ($headerWidth === 'boxed') {
+                $extraRules[] = "#header { max-width: var(--container-max, 1180px); margin-left: auto; margin-right: auto; }";
+            }
+            if ($footerWidth === 'boxed') {
+                $extraRules[] = "#footer { max-width: var(--container-max, 1180px); margin-left: auto; margin-right: auto; }";
+            }
         }
 
+        // 5b. Gabarit global unifié (Moderne ouvert vs Éditorial encadré — le Blog conserve toujours son confort éditorial)
+        $shellMode = (string) ($values['page_shell_mode'] ?? 'boxed');
+        if ($shellMode === 'seamless') {
+            $extraRules[] = 'body.evo-core-layout:not(.plugin-blog) #content { background: transparent; border: none; box-shadow: none; border-radius: 0; padding-left: 0; padding-right: 0; }';
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) body.evo-core-layout:not(.plugin-blog) #content, html[data-theme="dark"] body.evo-core-layout:not(.plugin-blog) #content, body.theme-dark.evo-core-layout:not(.plugin-blog) #content { background: transparent; }';
+        }
 
-        // 5. Boutons secondaires, forme des boutons et liens (indépendants des cartes / du fond)
+        // 5c. Style d'en-tête unifié des pages & plugins (immersive | contained | minimal)
+        $heroStyle = (string) ($values['page_hero_style'] ?? 'contained');
+        if ($heroStyle === 'immersive') {
+            $extraRules[] = 'body.evo-core-layout { overflow-x: clip; }';
+            $extraRules[] = 'html[data-theme="light"] body, body.theme-light { background-color: var(--mu-background-color); color: var(--mu-color); }';
+            $extraRules[] = 'html[data-theme="dark"] body, body.theme-dark { background-color: var(--mu-background-color); color: var(--mu-color); }';
+            $extraRules[] = 'body.evo-core-layout:has(.evo-plugin-hero) #body, body.evo-core-layout:has(.evo-plugin-hero) #body-page, body.evo-core-layout:has(.evo-plugin-hero) #content { padding-top: 0; margin-top: 0; }';
+            $extraRules[] = 'body.evo-core-layout .evo-plugin-hero { width: 100vw; max-width: 100vw; margin-inline: calc(50% - 50vw); margin-top: 0; margin-bottom: clamp(1.25rem, 3vw, 2.25rem); border-radius: 0; border-left: none; border-right: none; border-top: none; padding: clamp(2.5rem, 5vw, 4rem) clamp(1rem, 4vw, 2.5rem); }';
+            $extraRules[] = 'body.evo-core-layout .search-v2-section { margin-top: 0; padding-top: 0; }';
+            $extraRules[] = 'body.evo-core-layout .search-hero-wrapper.evo-plugin-hero { padding-top: clamp(4.5rem, 9vw, 8.5rem); padding-bottom: 2.25rem; }';
+        } elseif ($heroStyle === 'minimal') {
+            $extraRules[] = 'body.evo-core-layout .evo-plugin-hero { background: transparent; background-image: none; border: none; border-bottom: 1px solid var(--mu-border-color, #e2e8f0); border-radius: 0; box-shadow: none; padding: clamp(1.5rem, 3vw, 2.25rem) 0 1.5rem; margin: 0 0 1.75rem; color: var(--mu-color); text-align: left; }';
+            $extraRules[] = 'body.evo-core-layout .evo-plugin-hero .evo-plugin-hero__inner { margin: 0; text-align: left; }';
+            $extraRules[] = 'body.evo-core-layout .evo-plugin-hero h1, body.evo-core-layout .evo-plugin-hero .evo-plugin-hero__title { color: var(--heading-color, var(--mu-color)); text-shadow: none; }';
+            $extraRules[] = 'body.evo-core-layout .evo-plugin-hero p, body.evo-core-layout .evo-plugin-hero .evo-plugin-hero__subtitle { color: var(--mu-muted-color); margin-left: 0; text-shadow: none; }';
+            $extraRules[] = 'body.evo-core-layout .evo-plugin-hero .evo-plugin-hero__topline, body.evo-core-layout .evo-plugin-hero .evo-plugin-hero__actions { justify-content: flex-start; }';
+            $extraRules[] = 'body.evo-core-layout .evo-plugin-hero .evo-plugin-hero__badge { background: color-mix(in srgb, var(--mu-primary) 12%, transparent); color: var(--mu-primary); border-color: color-mix(in srgb, var(--mu-primary) 30%, transparent); }';
+        } else {
+            $extraRules[] = 'body.evo-core-layout .evo-plugin-hero { border-radius: calc(var(--mu-border-radius, 12px) * 1.35); margin: 0.75rem 0 1.75rem; }';
+        }
+
+        // 6. Header brand, border & height
+        if ($isHex($values['header_brand_color'] ?? '')) {
+            $c = $values['header_brand_color'];
+            $lightVars[] = "--header-brand: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) .brand-title, html:not([data-theme="dark"]):not(.theme-dark) #siteName { color: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_header_brand_color'] ?? '')) {
+            $c = $values['dark_header_brand_color'];
+            $darkVars[] = "--header-brand: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] .brand-title, html.theme-dark .brand-title, html[data-theme="dark"] #siteName, html.theme-dark #siteName { color: ' . $c . '; }';
+        }
+        if ($isHex($values['header_border_color'] ?? '')) {
+            $c = $values['header_border_color'];
+            $lightVars[] = "--header-border: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) #header { border-bottom: 1px solid ' . $c . '; }';
+        }
+        if ($isHex($values['dark_header_border_color'] ?? '')) {
+            $c = $values['dark_header_border_color'];
+            $darkVars[] = "--header-border: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] #header, html.theme-dark #header { border-bottom: 1px solid ' . $c . '; }';
+        }
+        $headerHeight = (string) ($values['header_height'] ?? 'default');
+        if ($headerHeight === 'compact') {
+            $globalVars[] = "--header-height: 58px";
+            $extraRules[] = "#header { min-height: 58px; }";
+        } elseif ($headerHeight === 'spacious') {
+            $globalVars[] = "--header-height: 82px";
+            $extraRules[] = "#header { min-height: 82px; }";
+        }
+
+        // 7. Ombres des cartes
+        $cardShadow = (string) ($values['card_shadow'] ?? 'sm');
+        if ($cardShadow === 'none') {
+            $globalVars[] = "--mu-card-box-shadow: none";
+            $extraRules[] = ".card, article, #content { box-shadow: none; }";
+        } elseif ($cardShadow === 'md') {
+            $globalVars[] = "--mu-card-box-shadow: 0 4px 12px rgba(0,0,0,0.08)";
+            $extraRules[] = ".card, article, #content { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }";
+        } elseif ($cardShadow === 'lg') {
+            $globalVars[] = "--mu-card-box-shadow: 0 10px 25px rgba(0,0,0,0.12)";
+            $extraRules[] = ".card, article, #content { box-shadow: 0 10px 25px rgba(0,0,0,0.12); }";
+        }
+
+        // 8. Hero Banner
+        if ($isHex($values['hero_bg_color'] ?? '')) {
+            $c = $values['hero_bg_color'];
+            $lightVars[] = "--hero-bg: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) #banner { background: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_hero_bg_color'] ?? '')) {
+            $c = $values['dark_hero_bg_color'];
+            $darkVars[] = "--hero-bg: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] #banner, html.theme-dark #banner { background: ' . $c . '; }';
+        }
+        if ($isHex($values['hero_title_color'] ?? '')) {
+            $c = $values['hero_title_color'];
+            $lightVars[] = "--hero-title: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) #banner h1, html:not([data-theme="dark"]):not(.theme-dark) .banner-site-title { color: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_hero_title_color'] ?? '')) {
+            $c = $values['dark_hero_title_color'];
+            $darkVars[] = "--hero-title: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] #banner h1, html.theme-dark #banner h1, html[data-theme="dark"] .banner-site-title, html.theme-dark .banner-site-title { color: ' . $c . '; }';
+        }
+
+        // 9. Formulaires & Saisie
+        if ($isHex($values['form_input_bg'] ?? '')) {
+            $c = $values['form_input_bg'];
+            $lightVars[] = "--mu-form-element-background-color: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) input:not([type="submit"]):not([type="button"]):not([type="reset"]), html:not([data-theme="dark"]):not(.theme-dark) select, html:not([data-theme="dark"]):not(.theme-dark) textarea { background-color: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_form_input_bg'] ?? '')) {
+            $c = $values['dark_form_input_bg'];
+            $darkVars[] = "--mu-form-element-background-color: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] input:not([type="submit"]):not([type="button"]):not([type="reset"]), html.theme-dark input:not([type="submit"]):not([type="button"]):not([type="reset"]), html[data-theme="dark"] select, html.theme-dark select, html[data-theme="dark"] textarea, html.theme-dark textarea { background-color: ' . $c . '; }';
+        }
+        if ($isHex($values['form_input_border'] ?? '')) {
+            $c = $values['form_input_border'];
+            $lightVars[] = "--mu-form-element-border-color: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) input:not([type="submit"]):not([type="button"]):not([type="reset"]), html:not([data-theme="dark"]):not(.theme-dark) select, html:not([data-theme="dark"]):not(.theme-dark) textarea { border-color: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_form_input_border'] ?? '')) {
+            $c = $values['dark_form_input_border'];
+            $darkVars[] = "--mu-form-element-border-color: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] input:not([type="submit"]):not([type="button"]):not([type="reset"]), html.theme-dark input:not([type="submit"]):not([type="button"]):not([type="reset"]), html[data-theme="dark"] select, html.theme-dark select, html[data-theme="dark"] textarea, html.theme-dark textarea { border-color: ' . $c . '; }';
+        }
+        if ($isHex($values['form_input_focus'] ?? '')) {
+            $c = $values['form_input_focus'];
+            $globalVars[] = "--mu-form-element-focus-color: {$c}";
+            $extraRules[] = 'input:focus, select:focus, textarea:focus { border-color: ' . $c . '; outline-color: ' . $c . '; }';
+        }
+        if ($isHex($values['form_label_color'] ?? '')) {
+            $c = $values['form_label_color'];
+            $lightVars[] = "--form-label: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) label, html:not([data-theme="dark"]):not(.theme-dark) fieldset legend { color: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_form_label_color'] ?? '')) {
+            $c = $values['dark_form_label_color'];
+            $darkVars[] = "--form-label: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] label, html.theme-dark label, html[data-theme="dark"] fieldset legend, html.theme-dark fieldset legend { color: ' . $c . '; }';
+        }
+
+        // 10. Badges & Pastilles
+        if ($isHex($values['badge_bg_color'] ?? '')) {
+            $c = $values['badge_bg_color'];
+            $globalVars[] = "--badge-bg: {$c}";
+            $extraRules[] = '.badge { background-color: ' . $c . '; }';
+        }
+        if ($isHex($values['badge_text_color'] ?? '')) {
+            $c = $values['badge_text_color'];
+            $globalVars[] = "--badge-text: {$c}";
+            $extraRules[] = '.badge { color: ' . $c . '; }';
+        }
+        if ($isHex($values['chip_bg_color'] ?? '')) {
+            $c = $values['chip_bg_color'];
+            $globalVars[] = "--chip-bg: {$c}";
+            $extraRules[] = '.chip:not(.is-active) { background-color: ' . $c . '; }';
+        }
+        if ($isHex($values['chip_text_color'] ?? '')) {
+            $c = $values['chip_text_color'];
+            $globalVars[] = "--chip-text: {$c}";
+            $extraRules[] = '.chip:not(.is-active) { color: ' . $c . '; }';
+        }
+        if ($isHex($values['chip_active_bg_color'] ?? '')) {
+            $c = $values['chip_active_bg_color'];
+            $globalVars[] = "--chip-active-bg: {$c}";
+            $extraRules[] = '.chip.is-active { background-color: ' . $c . '; }';
+        }
+        if ($isHex($values['chip_active_text_color'] ?? '')) {
+            $c = $values['chip_active_text_color'];
+            $globalVars[] = "--chip-active-text: {$c}";
+            $extraRules[] = '.chip.is-active { color: ' . $c . '; }';
+        }
+
+        // 11. Tableaux & Données
+        if ($isHex($values['table_header_bg'] ?? '')) {
+            $c = $values['table_header_bg'];
+            $lightVars[] = "--table-header-bg: {$c}";
+            $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) thead th, html:not([data-theme="dark"]):not(.theme-dark) thead td, html:not([data-theme="dark"]):not(.theme-dark) th { background-color: ' . $c . '; }';
+        }
+        if ($isHex($values['dark_table_header_bg'] ?? '')) {
+            $c = $values['dark_table_header_bg'];
+            $darkVars[] = "--table-header-bg: {$c}";
+            $extraRules[] = 'html[data-theme="dark"] thead th, html.theme-dark thead th, html[data-theme="dark"] thead td, html.theme-dark thead td, html[data-theme="dark"] th, html.theme-dark th { background-color: ' . $c . '; }';
+        }
+        if ($isHex($values['table_stripe_bg'] ?? '')) {
+            $c = $values['table_stripe_bg'];
+            $globalVars[] = "--table-stripe-bg: {$c}";
+            $extraRules[] = '.table-striped tbody tr:nth-child(odd) td, table tbody tr:nth-child(odd) td { background-color: ' . $c . '; }';
+        }
+
+        // 5. Boutons et liens
         $btnRadius = isset($values['btn_radius']) ? (int) $values['btn_radius'] : -1;
-        $allBtn = ['.button', '.btn', '.evo-btn', '.evo-btn-primary', '.evo-btn-secondary', '.btn-primary', '.btn-secondary',
-            '.evo-pb-btn-primary', '.evo-pb-btn-secondary', '.read-more-btn', '.blog-read-more',
-            'button[type="submit"]', 'input[type="submit"]', 'input[type="button"]', 'input[type="reset"]'];
-        $secBtn = ['.button.secondary', '.button.outline', '.btn-secondary', '.evo-btn-secondary', '.evo-pb-btn-secondary',
-            'button.secondary', '.btn-outline', 'input[type="reset"]'];
-        $primBtn = ['.button.primary', '.btn-primary', '.evo-btn-primary', '.evo-pb-btn-primary', '.read-more-btn', '.blog-read-more',
-            'button[type="submit"]', 'input[type="submit"]'];
+        $allBtn = ['.button', '.btn', 'button[type="submit"]', 'input[type="submit"]', 'input[type="button"]', 'input[type="reset"]'];
+        $secBtn = ['.button.secondary', '.button.outline', '.btn-secondary', 'button.secondary', '.btn-outline', 'input[type="reset"]'];
+        $primBtn = ['.button.primary', '.btn-primary', 'button[type="submit"]', 'input[type="submit"]'];
         $linkSel = 'main a:not(.button):not(.btn):not([class*="btn"]):not([class*="button"]):not([class*="read-more"]):not([class*="pill"])';
 
         $scoped = static function (array $sels, string $prefix, string $suffix = ''): string {
@@ -648,8 +1447,8 @@ class ThemeCustomizer
             if ($hov) { $extraRules[] = $scoped($secBtn, $prefix, ':hover') . ' { ' . implode('; ', $hov) . '; }'; }
 
             $lc = $g('link_color'); $lh = $g('link_hover_color');
-            if ($isHex($lc)) { $extraRules[] = $prefix . ' ' . $linkSel . ' { color: ' . $lc . '; }'; }
-            if ($isHex($lh)) { $extraRules[] = $prefix . ' ' . $linkSel . ':hover { color: ' . $lh . '; }'; }
+            if ($isHex($lc)) { $extraRules[] = ':where(' . $prefix . ' ' . $linkSel . ') { color: ' . $lc . '; }'; }
+            if ($isHex($lh)) { $extraRules[] = ':where(' . $prefix . ' ' . $linkSel . ':hover) { color: ' . $lh . '; }'; }
         };
         $emitSecondary('', 'html body');
         $emitSecondary('dark_', 'html[data-theme="dark"] body');
@@ -666,7 +1465,7 @@ class ThemeCustomizer
             }
         }
 
-        $chunks = [];
+        $chunks = [$this->buildCoreFallbackLayerCss()];
         if (!empty($globalVars)) {
             $chunks[] = ':root, html, body, html[data-theme="light"], html[data-theme="dark"], body.theme-dark {' . implode('; ', $globalVars) . ';}';
         }
@@ -681,6 +1480,58 @@ class ThemeCustomizer
         }
 
         return implode(' ', $chunks);
+    }
+
+    /**
+     * Émet dans @layer evo-framework les valeurs de repli garanties pour les tokens
+     * conditionnels du Customizer et les alias legacy, sans jamais écraser un thème
+     * (non-layeré) ni une option explicite du Theme Customizer.
+     */
+    private function buildCoreFallbackLayerCss(): string
+    {
+        $globalFallbacks = [
+            '--primary-color: var(--mu-primary)',
+            '--primary-hover-color: var(--mu-primary-hover)',
+            '--font-heading: var(--mu-font-family)',
+            '--container-max: 1180px',
+            '--header-height: 64px',
+            '--header-link: var(--mu-color)',
+            '--header-link-hover: var(--mu-primary)',
+            '--header-link-hover-bg: var(--mu-card-sectioning-background-color)',
+            '--footer-text: var(--mu-muted-color)',
+            '--footer-link: var(--mu-color)',
+            '--footer-link-hover: var(--mu-primary)',
+        ];
+
+        $modeFallbacks = [
+            '--background-color: var(--mu-background-color)',
+            '--font-color: var(--mu-color)',
+            '--text-muted: var(--mu-muted-color)',
+            '--border-color: var(--mu-border-color)',
+            '--section-bg: var(--mu-card-sectioning-background-color)',
+            '--heading-color: var(--mu-color)',
+            '--header-bg: var(--mu-card-background-color)',
+            '--header-dropdown-bg: var(--mu-dropdown-background-color, var(--mu-card-background-color))',
+            '--header-border: var(--mu-border-color)',
+            '--footer-bg: var(--mu-card-sectioning-background-color)',
+            '--hero-bg: var(--mu-card-sectioning-background-color)',
+            '--hero-title: var(--mu-color)',
+        ];
+
+        $all = array_merge($globalFallbacks, $modeFallbacks);
+        return '@layer evo-framework { :root, :root[data-theme="light"], :root[data-theme="dark"] {' . implode('; ', $all) . ';} }';
+    }
+
+    public static function getAnnouncementConfig(?string $themeSlug = null): array
+    {
+        $vals = self::getInstance()->getValues($themeSlug);
+        return [
+            'enabled'   => !empty($vals['announcement_enabled']),
+            'badge'     => trim((string) ($vals['announcement_badge'] ?? '')),
+            'text'      => trim((string) ($vals['announcement_text'] ?? '')),
+            'cta_label' => trim((string) ($vals['announcement_cta_label'] ?? '')),
+            'cta_url'   => trim((string) ($vals['announcement_cta_url'] ?? '')),
+        ];
     }
 
     public static function renderHeadStyleTag($param = ''): string

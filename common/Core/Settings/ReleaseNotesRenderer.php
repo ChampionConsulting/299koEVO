@@ -67,16 +67,16 @@ class ReleaseNotesRenderer
             $bodyMd = trim((string) ($rel['body'] ?? ''));
             $bodyHtml = $bodyMd !== ''
                 ? self::markdownToHtml($bodyMd)
-                : '<p style="color: var(--evo-text-muted, #64748b);">Consultez le détail complet des commits associés à cette version sur GitHub.</p>';
+                : '<p style="color: var(--mu-muted-color, #64748b);">Consultez le détail complet des commits associés à cette version sur GitHub.</p>';
 
             $html .= '<article class="evo-release-card" id="release-' . htmlspecialchars(preg_replace('/[^a-zA-Z0-9_.-]/', '-', $tag), ENT_QUOTES, 'UTF-8') . '" style="margin-bottom: 2rem;">';
-            $html .= '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--evo-border, #e2e8f0); padding-bottom: 1.25rem; margin-bottom: 1.5rem; gap: 1rem;">';
+            $html .= '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--mu-border-color, #e2e8f0); padding-bottom: 1.25rem; margin-bottom: 1.5rem; gap: 1rem;">';
             $html .= '<div>';
             $html .= '<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.35rem;">';
             $html .= $badgeHtml;
-            $html .= '<h2 style="margin: 0; font-size: 1.55rem; color: var(--evo-text);">' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '</h2>';
+            $html .= '<h2 style="margin: 0; font-size: 1.55rem; color: var(--mu-color);">' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '</h2>';
             $html .= '</div>';
-            $html .= '<span style="font-size: 0.9rem; color: var(--evo-text-muted, #64748b);">';
+            $html .= '<span style="font-size: 0.9rem; color: var(--mu-muted-color, #64748b);">';
             if ($dateFr !== '') {
                 $html .= '<i class="fa-regular fa-calendar"></i> Publiée le ' . htmlspecialchars($dateFr, ENT_QUOTES, 'UTF-8') . ' &bull; ';
             }
@@ -84,9 +84,9 @@ class ReleaseNotesRenderer
             $html .= '</span>';
             $html .= '</div>';
             $html .= '<div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">';
-            $html .= '<a class="evo-btn-primary button" href="' . htmlspecialchars($downloadUrl, ENT_QUOTES, 'UTF-8') . '" style="padding: 0.6rem 1.15rem; font-size: 0.9rem;">';
+            $html .= '<a class="button primary" href="' . htmlspecialchars($downloadUrl, ENT_QUOTES, 'UTF-8') . '" style="padding: 0.6rem 1.15rem; font-size: 0.9rem;">';
             $html .= '<i class="fa-solid fa-download"></i> Télécharger ' . htmlspecialchars($tag, ENT_QUOTES, 'UTF-8') . '</a>';
-            $html .= '<a class="evo-btn-secondary button secondary" href="' . htmlspecialchars($htmlUrl, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener" style="padding: 0.6rem 1.15rem; font-size: 0.9rem;">';
+            $html .= '<a class="button secondary" href="' . htmlspecialchars($htmlUrl, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener" style="padding: 0.6rem 1.15rem; font-size: 0.9rem;">';
             $html .= '<i class="fa-brands fa-github"></i> Release GitHub</a>';
             $html .= '</div>';
             $html .= '</div>';
@@ -182,10 +182,10 @@ class ReleaseNotesRenderer
 
             if (preg_match('/^###\s+(.+)$/', $trimmed, $m)) {
                 if ($inList) { $out[] = '</ul>'; $inList = false; }
-                $out[] = '<h4 style="color: var(--evo-accent, #1d4ed8); margin: 1.25rem 0 0.55rem; font-size: 1.08rem;">' . $formatInline($m[1]) . '</h4>';
+                $out[] = '<h4 style="color: var(--mu-primary, #1d4ed8); margin: 1.25rem 0 0.55rem; font-size: 1.08rem;">' . $formatInline($m[1]) . '</h4>';
             } elseif (preg_match('/^##\s+(.+)$/', $trimmed, $m)) {
                 if ($inList) { $out[] = '</ul>'; $inList = false; }
-                $out[] = '<h3 style="color: var(--evo-accent, #1d4ed8); margin: 1.5rem 0 0.65rem; font-size: 1.22rem;">' . $formatInline($m[1]) . '</h3>';
+                $out[] = '<h3 style="color: var(--mu-primary, #1d4ed8); margin: 1.5rem 0 0.65rem; font-size: 1.22rem;">' . $formatInline($m[1]) . '</h3>';
             } elseif (preg_match('/^#\s+(.+)$/', $trimmed, $m)) {
                 if ($inList) { $out[] = '</ul>'; $inList = false; }
                 $out[] = '<h3 style="margin: 1.5rem 0 0.65rem; font-size: 1.3rem;">' . $formatInline($m[1]) . '</h3>';

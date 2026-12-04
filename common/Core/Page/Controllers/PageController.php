@@ -103,12 +103,25 @@ class PageController extends PublicController
 
     public function mentionsLegales()
     {
-        $theme = $this->core->getConfigVal('theme');
-        $tplFile = THEMES . $theme . '/mentions-legales.tpl';
-        if (!file_exists($tplFile)) {
+        // Priorité à une véritable Page CMS de slug 'mentions-legales' (éditable depuis l'administration)
+        $cmsResponse = $this->resolveSlug('mentions-legales', false);
+        if ($cmsResponse !== null) {
+            return $cmsResponse;
+        }
+
+        $themeSlug = $this->core->getConfigVal('theme');
+        $themeObj = new \Core\Theme($themeSlug);
+        $tplFile = '';
+        if (!$themeObj->usesCoreLayout()) {
+            $candidate = THEMES . $themeSlug . '/mentions-legales.tpl';
+            if (file_exists($candidate)) {
+                $tplFile = $candidate;
+            }
+        }
+        if ($tplFile === '' && file_exists(THEMES . 'default/mentions-legales.tpl')) {
             $tplFile = THEMES . 'default/mentions-legales.tpl';
         }
-        if (!file_exists($tplFile)) {
+        if ($tplFile === '' || !file_exists($tplFile)) {
             $tplFile = (defined('ROOT') ? ROOT : '') . 'common/Core/Page/template/mentions-legales.tpl';
         }
         
@@ -158,11 +171,16 @@ class PageController extends PublicController
             }
         }
 
-        // 2. Recherche par correspondance de titre / nom de page converti en slug
+        // 2. Recherche par slug explicite ou par titre converti en slug
         foreach ($pages as $item) {
             if ($item->targetIs() !== 'page') {
                 continue;
             }
+            $explicitSlug = strtolower(trim((string)$item->getSlug(), '/'));
+            if ($explicitSlug !== '' && $explicitSlug === $normalizedSlug) {
+                return $this->read($normalizedSlug, $item->getId());
+            }
+
             $cleanName = preg_replace("#\<i.+\<\/i\>#i", '', (string) $item->getName());
             $itemSlug = strtolower(Util::strToUrl($cleanName));
 
@@ -220,8 +238,7 @@ class PageController extends PublicController
             } else {
                 \Utils\Show::msg('Mot de passe incorrect.', 'error');
             }
-            header('location:' . $url);
-            die();
+            return new \Core\Responses\RedirectResponse($url);
         }
 
         $this->setPageMetas();

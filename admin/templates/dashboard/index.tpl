@@ -249,7 +249,7 @@
                 <div class="adm-card-body">
                     <ul class="adm-health-list">
                         <li class="adm-health-item">
-                            <span class="adm-health-label"><i class="fa-solid fa-lock" style="color:var(--evo-success);"></i> Sécurité SSL / HTTPS</span>
+                            <span class="adm-health-label"><i class="fa-solid fa-lock" style="color:var(--mu-success);"></i> Sécurité SSL / HTTPS</span>
                             {% if systemHealth.https %}
                                 <span class="adm-badge adm-badge-green"><i class="fa-solid fa-check"></i> Actif</span>
                             {% else %}

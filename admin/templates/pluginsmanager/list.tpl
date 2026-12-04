@@ -1,7 +1,7 @@
 <section class="module-card">
     <header style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div style="display:flex;align-items:center;gap:10px;">
-            <i class="fa-solid fa-plug" style="color:var(--evo-accent, #3b82f6);"></i>
+            <i class="fa-solid fa-plug" style="color:var(--mu-primary, #3b82f6);"></i>
             <span>{{Lang.pluginsmanager.plugins-list}}</span>
         </div>
         <div class="pm-actions-group">

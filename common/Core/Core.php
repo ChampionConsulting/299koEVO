@@ -228,6 +228,9 @@ class Core
         $this->css[] = FONTICON;
         $this->css[] = FANCYCSS;
         $this->js[] = FANCYJS;
+        if (file_exists(ROOT . 'common/js/tabs.js')) {
+            $this->js[] = ROOT . 'common/js/tabs.js';
+        }
         $this->auth();
         $this->auth()->registerRoutes(Router::getInstance());
         
@@ -299,13 +302,14 @@ class Core
         $this->menus()->registerRoutes(Router::getInstance());
         require_once COMMON . 'Core/Page/hooks.php';
         $this->addHook('endFrontHead', '\Core\Page\pageEndFrontHead');
+        $this->addHook('before404', '\Core\Page\pageBefore404');
         $this->addHook('search:get-results', '\Core\Page\pageSearchResultsHook');
 
         // Moteur SEO natif zero-config (Canonical, Robots, OpenGraph, Twitter, Schema.org)
         require_once COMMON . 'Core/SEO/SeoManager.php';
         $this->addHook('endFrontHead', '\Core\SEO\SeoManager::renderHeadMetas');
 
-        // Personnalisation universelle sans code des thèmes (Theme Customizer --evo-*)
+        // Personnalisation universelle sans code des thèmes (Theme Customizer --mu-*)
         if (file_exists(COMMON . 'Core/Appearance/ThemeCustomizer.php')) {
             require_once COMMON . 'Core/Appearance/ThemeCustomizer.php';
             $this->addHook('endFrontHead', '\Core\Appearance\ThemeCustomizer::renderHeadStyleTag');
@@ -322,17 +326,18 @@ class Core
         // Télémétrie : vérifier la synchronisation avant chaque exécution
         require_once COMMON . 'Core/Telemetry/hooks.php';
         $this->addHook('beforeRunPlugin', '\Core\Telemetry\telemetryCheckSync');
+        $this->addHook('themeToggle', '\Utils\Show::themeToggle');
         $this->addHook('endFooter', function () {
             $parts = [];
-            $badge = \Utils\Show::performanceBadge();
-            if ($badge !== '') {
-                $parts[] = $badge;
-            }
             $auth = \Utils\Show::footerAuthLink();
             if ($auth !== '') {
                 $parts[] = $auth;
             }
-            return implode(' <span class="footer-sep">&bull;</span> ', $parts);
+            $badge = \Utils\Show::performanceBadge();
+            if ($badge !== '') {
+                $parts[] = $badge;
+            }
+            return !empty($parts) ? '<span class="evo-sep" aria-hidden="true">·</span> ' . implode(' <span class="evo-sep" aria-hidden="true">·</span> ', $parts) : '';
         });
         $this->media();
         $this->media()->registerRoutes(Router::getInstance());
@@ -863,16 +868,32 @@ class Core
                     // Les hooks de navigation ne retournent rien (void), donc on ne modifie pas $params
                     if ($name === 'navigation:build' && is_array($originalParams) && count($originalParams) === 1) {
                         call_user_func($function, $originalParams[0]);
+                    } else if (is_object($originalParams)) {
+                        call_user_func($function, $originalParams);
                     } else if (is_array($params) && count($params) === 1 && isset($params[0]) && $name !== 'user:profile-stats') {
-                        $params = call_user_func($function, $params[0]);
+                        $res = call_user_func($function, $params[0]);
+                        if ($res !== null) {
+                            $params = [$res];
+                        }
                     } else {
-                        $params = call_user_func($function, $params);
+                        $res = call_user_func($function, $params);
+                        if ($res !== null) {
+                            $params = $res;
+                        }
                     }
                     $hDuration = (microtime(true) - $hStart) * 1000;
                     \Core\Monitor\SystemMonitor::recordHook($name, $hDuration, is_string($function) ? $function : (is_array($function) ? (is_object($function[0]) ? get_class($function[0]) : $function[0]) . '::' . $function[1] : 'Closure'));
                 }
             }
         return $params;
+    }
+
+    /**
+     * Alias de commodité pour callHook()
+     */
+    public function triggerHook($name, $params = null)
+    {
+        return $this->callHook($name, $params);
     }
 
     ## Detecte le mode de l'administration
@@ -1204,6 +1225,9 @@ class Core
             define('ADMIN_MODE', $isAdmin);
         }
 
+        // Hook global avant exécution du contrôleur (ex: redirections 301/302 du plugin SEO)
+        $this->callHook('beforeExecution');
+
         $this->logger->log(\Core\Logger::LEVEL_INFO, "Core::executeCallback - URI: " . $_SERVER['REQUEST_URI'] . " - Match: " . ($match ? "{$match['name']} (" . (is_array($match['target']) ? implode('::', $match['target']) : $match['target']) . ")" : "No Match") . " - ADMIN_MODE: " . (ADMIN_MODE ? 'YES' : 'NO'));
 
         if (is_array($match)) {
@@ -1304,6 +1328,15 @@ class Core
                 // $this->logger->log(Logger::LEVEL_DEBUG, "Core::executeCallback - Action: {$action}, Response type: " . (is_object($response) ? get_class($response) : gettype($response)));
 
                 if ($response instanceof \Core\Responses\Response) {
+                    // Les redirections HTTP ne nécessitent pas d'optimisation ni de mise en cache
+                    if ($response instanceof \Core\Responses\RedirectResponse) {
+                        $response->output();
+                        if (ob_get_level() > 0) {
+                            @ob_end_flush();
+                        }
+                        die();
+                    }
+
                     // Ne pas appeler output() ici car processResponseContent() l'appelle déjà
                     $optimizedContent = $this->processResponseContent($response);
 
@@ -1594,6 +1627,28 @@ class Core
     public function systemMonitor(): \Core\Monitor\SystemMonitor
     {
         return \Core\Monitor\SystemMonitor::getInstance();
+    }
+
+    /**
+     * Retourne la configuration territoriale générique du site (ville, région, GPS, nom, URL).
+     * Utilisable par tous les plugins (Météo, Cartes, Recherche, Agenda, Vie locale) et thèmes.
+     */
+    public function getTerritory(): array
+    {
+        $city = trim((string) ($this->getConfigVal('siteCity') ?: ''));
+        $region = trim((string) ($this->getConfigVal('siteRegion') ?: ''));
+        $latRaw = $this->getConfigVal('siteLat');
+        $lonRaw = $this->getConfigVal('siteLon');
+        $lat = (is_numeric($latRaw) && (float) $latRaw !== 0.0) ? (float) $latRaw : 48.8566;
+        $lon = (is_numeric($lonRaw) && (float) $lonRaw !== 0.0) ? (float) $lonRaw : 2.3522;
+        return [
+            'city'     => $city !== '' ? $city : 'Paris',
+            'region'   => $region,
+            'lat'      => $lat,
+            'lon'      => $lon,
+            'siteName' => (string) ($this->getConfigVal('siteName') ?: '299ko EVO'),
+            'siteUrl'  => rtrim((string) ($this->getConfigVal('siteUrl') ?: ''), '/'),
+        ];
     }
 
     public function logGenerationTime()

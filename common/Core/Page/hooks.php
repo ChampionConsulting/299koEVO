@@ -107,3 +107,20 @@ function pageSearchResultsHook(array $data): array
     return $data;
 }
 
+/**
+ * Hook before404 : résout automatiquement les pages statiques et pages piliers par slug
+ */
+function pageBefore404() {
+    $uri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+    $slug = trim((string)$uri, '/');
+    if (!empty($slug)) {
+        $pageController = new \Core\Page\Controllers\PageController();
+        $resp = $pageController->resolveSlug($slug, false);
+        if ($resp instanceof \Core\Responses\Response) {
+            $resp->send();
+            exit;
+        }
+    }
+}
+
+
