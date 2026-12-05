@@ -1240,6 +1240,19 @@ class ThemeCustomizer
             $extraRules[] = 'html:not([data-theme="dark"]):not(.theme-dark) body.evo-core-layout:not(.plugin-blog) #content, html[data-theme="dark"] body.evo-core-layout:not(.plugin-blog) #content, body.theme-dark.evo-core-layout:not(.plugin-blog) #content { background: transparent; }';
         }
 
+        // Pages système 403 / 404 / 500 (.dc-error-*)
+        $extraRules[] = '.dc-error-wrap { min-height: 55vh; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.25rem; }';
+        $extraRules[] = '.dc-error-card { width: 100%; max-width: 540px; padding: 2.5rem 2rem; text-align: center; background: var(--mu-card-background-color); border: 1px solid var(--mu-card-border-color, var(--mu-border-color)); border-radius: var(--mu-border-radius, 16px); box-shadow: var(--mu-card-box-shadow); color: var(--mu-color); }';
+        $extraRules[] = '.dc-error-icon { width: 72px; height: 72px; margin: 0 auto 1.25rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.85rem; background: color-mix(in srgb, var(--mu-error, #dc2626) 12%, transparent); color: var(--mu-error, #dc2626); border: 1px solid color-mix(in srgb, var(--mu-error, #dc2626) 28%, transparent); }';
+        $extraRules[] = '.dc-error-icon.tone-warning { background: color-mix(in srgb, var(--mu-warning, #d97706) 14%, transparent); color: var(--mu-warning, #d97706); border-color: color-mix(in srgb, var(--mu-warning, #d97706) 30%, transparent); }';
+        $extraRules[] = '.dc-error-badge { display: inline-block; margin-bottom: 1rem; padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: color-mix(in srgb, var(--mu-error, #dc2626) 12%, transparent); color: var(--mu-error, #dc2626); border: 1px solid color-mix(in srgb, var(--mu-error, #dc2626) 25%, transparent); }';
+        $extraRules[] = '.dc-error-badge.tone-warning { background: color-mix(in srgb, var(--mu-warning, #d97706) 14%, transparent); color: var(--mu-warning, #d97706); border-color: color-mix(in srgb, var(--mu-warning, #d97706) 28%, transparent); }';
+        $extraRules[] = '.dc-error-title { margin: 0 0 0.75rem; font-size: clamp(1.45rem, 2.5vw, 1.9rem); font-weight: 800; line-height: 1.25; color: var(--heading-color, var(--mu-color)); }';
+        $extraRules[] = '.dc-error-msg { margin: 0 0 1.75rem; font-size: 1rem; line-height: 1.6; color: var(--mu-muted-color); }';
+        $extraRules[] = '.dc-error-actions { display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 1.25rem; }';
+        $extraRules[] = '.dc-error-btn { display: inline-flex; align-items: center; gap: 0.5rem; }';
+        $extraRules[] = '.dc-error-redirect { margin: 0; font-size: 0.85rem; color: var(--mu-muted-color); }';
+
         // 5c. Style d'en-tête unifié des pages & plugins (immersive | contained | minimal)
         $heroStyle = (string) ($values['page_hero_style'] ?? 'contained');
         if ($heroStyle === 'immersive') {

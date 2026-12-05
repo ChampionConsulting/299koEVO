@@ -1,10 +1,10 @@
 <div class="dc-error-wrap">
-    <div class="dc-error-card">
+    <div class="card dc-error-card">
         <div class="dc-error-icon tone-{{errTone|default('danger')}}" aria-hidden="true">
             <i class="{{errIcon|default('fa-solid fa-compass')}}"></i>
         </div>
 
-        <div class="dc-error-badge tone-{{errTone|default('danger')}}">
+        <div class="badge dc-error-badge tone-{{errTone|default('danger')}}">
             {{errBadge|default('ERREUR')}}
         </div>
 
@@ -13,7 +13,7 @@
         <p class="dc-error-msg">{{errMessage|default('La page demandée n\'est pas disponible.')}}</p>
 
         <div class="dc-error-actions">
-            <a href="{{homeUrl|default('/')}}" id="dcErrorHomeLink" class="dc-error-btn">
+            <a href="{{homeUrl|default('/')}}" id="dcErrorHomeLink" class="button primary dc-error-btn">
                 <i class="fa-solid fa-house"></i>
                 <span>Retour au site</span>
             </a>
