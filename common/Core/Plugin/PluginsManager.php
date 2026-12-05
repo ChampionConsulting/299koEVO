@@ -39,7 +39,15 @@ class PluginsManager {
     }
 
     public function getPlugin($name) {
-        $normalizedSearch = str_replace(['-', '_'], '', strtolower((string)$name));
+        $nameStr = (string)$name;
+        // Résoudre les liens symboliques de rétrocompatibilité (ex: lightstats -> LightStatsPro)
+        if ($nameStr !== '' && is_link(PLUGINS . $nameStr)) {
+            $target = @readlink(PLUGINS . $nameStr);
+            if ($target !== false) {
+                $nameStr = basename($target);
+            }
+        }
+        $normalizedSearch = str_replace(['-', '_'], '', strtolower($nameStr));
         foreach ($this->plugins as $plugin) {
             $normalizedPlugin = str_replace(['-', '_'], '', strtolower($plugin->getName()));
             if ($normalizedPlugin === $normalizedSearch)
