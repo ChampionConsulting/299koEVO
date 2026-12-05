@@ -24,17 +24,17 @@
 
     <!-- Bannière Inscriptions en attente -->
     {% if stats.pendingRegistrationsCount > 0 %}
-    <div class="adm-alert-banner adm-alert-warning" style="margin-bottom:24px; padding:16px 20px; border-radius:12px; background:rgba(239,68,68,0.08); border:1.5px solid #ef4444; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+    <div class="adm-alert-banner adm-alert-warning" style="margin-bottom:24px; padding:16px 20px; border-radius:var(--mu-border-radius, 12px); background:color-mix(in srgb, var(--mu-error, #dc2626) 8%, transparent); border:1.5px solid var(--mu-error, #dc2626); display:flex; align-items:center; justify-content:space-between; gap:16px;">
         <div style="display:flex; align-items:center; gap:14px;">
-            <div style="width:42px; height:42px; border-radius:10px; background:#ef4444; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0;">
+            <div style="width:42px; height:42px; border-radius:10px; background:var(--mu-error, #dc2626); color:var(--mu-primary-inverse, #fff); display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0;">
                 <i class="fa-solid fa-user-clock"></i>
             </div>
             <div>
-                <strong style="color:var(--text-color, #1e293b); font-size:1.05rem; display:block;">{{stats.pendingRegistrationsCount}} inscription(s) en attente d'approbation</strong>
-                <span style="font-size:0.875rem; color:var(--text-muted, #64748b);">De nouveaux utilisateurs se sont inscrits et attendent votre validation pour accéder à leur compte.</span>
+                <strong style="color:var(--mu-color, #1e293b); font-size:1.05rem; display:block;">{{stats.pendingRegistrationsCount}} inscription(s) en attente d'approbation</strong>
+                <span style="font-size:0.875rem; color:var(--mu-muted-color, #64748b);">De nouveaux utilisateurs se sont inscrits et attendent votre validation pour accéder à leur compte.</span>
             </div>
         </div>
-        <a href="/admin/users" class="adm-btn adm-btn-sm" style="background:#ef4444; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:8px;">
+        <a href="/admin/users" class="button alert small">
             <i class="fa-solid fa-user-check"></i> Traiter les demandes ({{stats.pendingRegistrationsCount}})
         </a>
     </div>

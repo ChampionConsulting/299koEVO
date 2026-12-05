@@ -35,6 +35,41 @@
     --warning-color: #d97706;
     --warning-hover-color: #b45309;
 
+    /* Tokens universels µCSS (Administration unifiée - Mode Clair) */
+    --mu-primary: #1f62a9;
+    --mu-primary-hover: #164980;
+    --mu-primary-background: #1f62a9;
+    --mu-primary-hover-background: #164980;
+    --mu-primary-border: #1f62a9;
+    --mu-primary-hover-border: #164980;
+    --mu-primary-focus: rgba(31, 98, 169, 0.18);
+    --mu-primary-inverse: #ffffff;
+    --mu-secondary: #475569;
+    --mu-secondary-hover: #334155;
+    --mu-secondary-background: #f1f5f9;
+    --mu-secondary-hover-background: #e2e8f0;
+    --mu-secondary-border: #cbd5e1;
+    --mu-secondary-hover-border: #94a3b8;
+    --mu-secondary-inverse: #1e293b;
+    --mu-background-color: #f1f5f9;
+    --mu-card-background-color: #ffffff;
+    --mu-card-border-color: #e2e8f0;
+    --mu-card-box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --mu-border-color: #e2e8f0;
+    --mu-muted-border-color: #cbd5e1;
+    --mu-color: #334155;
+    --mu-muted-color: #64748b;
+    --mu-form-element-background-color: #ffffff;
+    --mu-form-element-border-color: #cbd5e1;
+    --mu-form-element-focus-color: rgba(31, 98, 169, 0.14);
+    --mu-border-radius: 10px;
+    --mu-success: #16a34a;
+    --mu-warning: #d97706;
+    --mu-error: #dc2626;
+    --mu-info: #0284c7;
+    --heading-color: #0f172a;
+    --section-bg: #f8fafc;
+
     color-scheme: light;
 }
 

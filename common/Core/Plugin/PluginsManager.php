@@ -255,6 +255,10 @@ class PluginsManager {
         $dataNotSorted = [];
         $items = Util::scanDir(PLUGINS);
         foreach ($items['dir'] as $dir) {
+            // Ignorer les liens symboliques de rétrocompatibilité (évite les doublons dans pluginsmanager qui écrasent config.json)
+            if (is_link(PLUGINS . $dir)) {
+                continue;
+            }
             // Vérifier que c'est bien un plugin (doit avoir param/infos.json)
             if (!file_exists(PLUGINS . $dir . '/param/infos.json')) {
                 // Ce n'est pas un plugin, ignorer (admin, common, plugin, theme, etc.)
