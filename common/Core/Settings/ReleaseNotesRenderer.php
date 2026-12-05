@@ -98,6 +98,39 @@ class ReleaseNotesRenderer
         return $html;
     }
 
+    /**
+     * Retourne la dernière release publiée (tag, version, zip_url, html_url) depuis le cache GitHub Releases.
+     */
+    public static function getLatestRelease(string $repo = self::DEFAULT_REPO): ?array
+    {
+        $releases = self::fetchReleases($repo, 5);
+        foreach ($releases as $rel) {
+            if (!is_array($rel) || !empty($rel['draft'])) {
+                continue;
+            }
+            $tag = (string) ($rel['tag_name'] ?? '');
+            if ($tag === '') {
+                continue;
+            }
+            $zipUrl = (string) ($rel['zipball_url'] ?? '');
+            if (!empty($rel['assets']) && is_array($rel['assets'])) {
+                foreach ($rel['assets'] as $asset) {
+                    if (!empty($asset['browser_download_url']) && str_ends_with((string)($asset['name'] ?? ''), '.zip')) {
+                        $zipUrl = (string) $asset['browser_download_url'];
+                        break;
+                    }
+                }
+            }
+            return [
+                'tag' => $tag,
+                'version' => ltrim($tag, 'vV'),
+                'zip_url' => $zipUrl,
+                'html_url' => (string) ($rel['html_url'] ?? ('https://github.com/' . $repo . '/releases/tag/' . rawurlencode($tag))),
+            ];
+        }
+        return null;
+    }
+
     private static function fetchReleases(string $repo, int $limit): array
     {
         $cacheDir = DATA . 'cache' . DS;
