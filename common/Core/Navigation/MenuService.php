@@ -317,7 +317,6 @@ class MenuService
                 strtolower($pluginName) . "-index",
                 strtolower($pluginName) . "-home",
                 strtolower($pluginName) . "-shop",
-                "rdv-public-home", // fallback specifique ProRdv
             ];
             foreach ($candidates as $candidate) {
                 $url = $router->generate($candidate);

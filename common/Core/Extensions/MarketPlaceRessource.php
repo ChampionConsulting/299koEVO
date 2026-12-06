@@ -353,10 +353,10 @@ class MarketPlaceRessource
         $categories = [
             'content'  => ['blog', 'pelleditor', 'tinymce', 'mdeditor', 'docs', 'homebuilder', 'page'],
             'commerce' => ['paiement', 'ecommerce', 'dons', 'payment', 'boutique'],
-            'events'   => ['agenda', 'prordv', 'reservation'],
+            'events'   => ['agenda', 'reservation'],
             'social'   => ['forum', 'livechat', 'contact', 'messaging', 'guestbook', 'newsletter'],
-            'media'    => ['galerie', 'meteo', 'rss', 'searchmaps', 'sondage', '299search', 'highlight'],
-            'system'   => ['antispam', 'lightstats', 'publicstats', 'notifications', 'oauth', 'pwa', 'seo', 'csseditor', 'libmanager', 'bugtracker', 'gamification', 'localfeed', 'auth', 'demo', 'telemetryadmin'],
+            'media'    => ['galerie', 'meteo', 'rss', 'sondage', '299search', 'highlight'],
+            'system'   => ['antispam', 'lightstats', 'publicstats', 'notifications', 'oauth', 'pwa', 'seo', 'csseditor', 'libmanager', 'bugtracker', 'gamification', 'auth', 'demo'],
         ];
 
         foreach ($categories as $cat => $slugs) {

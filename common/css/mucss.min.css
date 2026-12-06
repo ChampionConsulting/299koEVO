@@ -49,7 +49,6 @@ button[type="submit"] { width: auto; }
     background-color: #f1f5f9;
     color: #0f172a;
 }
-}
 
 /* ==========================================================================
    µCSS CENTRAL NORMALIZATION (299ko EVO ECOSYSTEM)
@@ -2630,4 +2629,5 @@ body.evo-core-layout #content {
     margin: 0.25rem 0 0;
     color: var(--mu-muted-color);
     font-size: 0.92rem;
+}
 }

@@ -415,21 +415,9 @@ class AdminDashboardController extends AdminController
             }
         }
 
-        if ((PluginsManager::isActivePlugin('PoiManager') || PluginsManager::isActivePlugin('SearchMaps')) && $pdo) {
-            try {
-                $poiCount = (int)$pdo->query('SELECT COUNT(*) FROM poi')->fetchColumn();
-                if ($poiCount > 0) {
-                    $cards[] = [
-                        'title'  => 'Annuaire & POIs',
-                        'value'  => number_format($poiCount, 0, ',', ' '),
-                        'sub'    => 'Commerces & Lieux référencés',
-                        'icon'   => 'fa-solid fa-map-location-dot',
-                        'url'    => '/admin/poimanager',
-                        'accent' => 'amber',
-                    ];
-                }
-            } catch (\Throwable $e) {
-            }
+        $hookCards = $this->core->callHook('admin:dashboard-cards', $cards);
+        if (is_array($hookCards)) {
+            $cards = $hookCards;
         }
 
         if (PluginsManager::isActivePlugin('newsletter') && $pdo) {

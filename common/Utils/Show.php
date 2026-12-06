@@ -122,6 +122,12 @@ class Show
                     echo '<link href="' . Util::urlBuild($v) . $ver . '" rel="stylesheet" type="text/css" />';
                 }
             }
+            $criticalPlugins = Core::getInstance()->callHook('show:critical-css-plugins', []);
+            if (!is_array($criticalPlugins)) {
+                $criticalPlugins = [];
+            }
+            $criticalPlugins = array_map('strtolower', $criticalPlugins);
+
             foreach ($pluginsManager->getPlugins() as $k => $plugin)
                 if ($plugin->getConfigval('activate') == 1) {
                     if (!$isAdminAssets && $plugin->getConfigVal('activate') && $plugin->getPublicCssFile()) {
@@ -130,7 +136,8 @@ class Show
                             $ver = '?v=' . filemtime($cssFile);
                             $pName = $plugin->getName();
                             $isCritical = ($activePlugin && strcasecmp($activePlugin, $pName) === 0)
-                                       || in_array(strtolower($pName), ['weatherheader', 'localfeed']);
+                                       || !empty($plugin->getInfoVal('criticalCss'))
+                                       || in_array(strtolower($pName), $criticalPlugins, true);
                             if ($isCritical) {
                                 echo '<link href="' . Util::urlBuild($cssFile) . $ver . '" rel="stylesheet" type="text/css" />';
                             } else {
@@ -477,92 +484,70 @@ class Show
 
         $categoryByModule = [
             // Contenu
-            'page'          => 'contenu',
-            'content'       => 'contenu',
-            'menu'          => 'contenu',
-            'menus'         => 'contenu',
-            'blog'          => 'contenu',
-            'agenda'        => 'contenu',
-            'galerie'       => 'contenu',
-            'annonces'      => 'contenu',
-            'filemanager'   => 'contenu',
-            'searchmaps'    => 'contenu',
-            'searchui'      => 'contenu',
-            'poimanager'    => 'contenu',
-            'poiedit'       => 'contenu',
-            'poidata'       => 'contenu',
-            'docs'          => 'contenu',
-            'faq'           => 'contenu',
-            'homebuilder'   => 'contenu',
-            'localfeed'     => 'contenu',
-            'weatherheader' => 'contenu',
-            'rss'           => 'contenu',
+            'page'        => 'contenu',
+            'content'     => 'contenu',
+            'menu'        => 'contenu',
+            'menus'       => 'contenu',
+            'blog'        => 'contenu',
+            'agenda'      => 'contenu',
+            'galerie'     => 'contenu',
+            'annonces'    => 'contenu',
+            'filemanager' => 'contenu',
+            'docs'        => 'contenu',
+            'faq'         => 'contenu',
+            'homebuilder' => 'contenu',
+            'rss'         => 'contenu',
 
             // Boutique & Commerce
-            'ecommerce'            => 'commerce',
-            'paiement'             => 'commerce',
-            'dons'                 => 'commerce',
-            'prordv'               => 'commerce',
-            'businessdashboard'    => 'commerce',
-            'claim'                => 'commerce',
-            'offers'               => 'commerce',
-            'gooddeals'            => 'commerce',
-            'parrainage'           => 'commerce',
-            'subscription'         => 'commerce',
-            'conversionorchestrator'=> 'commerce',
+            'ecommerce' => 'commerce',
+            'paiement'  => 'commerce',
+            'dons'      => 'commerce',
 
             // Communauté & Membres
-            'users'             => 'communaute',
-            'auth'              => 'communaute',
-            'oauth'             => 'communaute',
-            'forum'             => 'communaute',
-            'livechat'          => 'communaute',
-            'contact'           => 'communaute',
-            'newsletter'        => 'communaute',
-            'sondage'           => 'communaute',
-            'guestbook'         => 'communaute',
-            'messaging'         => 'communaute',
-            'notifications'     => 'communaute',
-            'gamification'      => 'communaute',
-            'socialfeed'        => 'communaute',
-            'communitypipeline' => 'communaute',
-            'poireviews'        => 'communaute',
-            'poifavorites'      => 'communaute',
+            'users'         => 'communaute',
+            'forum'         => 'communaute',
+            'livechat'      => 'communaute',
+            'contact'       => 'communaute',
+            'newsletter'    => 'communaute',
+            'sondage'       => 'communaute',
+            'guestbook'     => 'communaute',
+            'messaging'     => 'communaute',
+            'notifications' => 'communaute',
+            'gamification'  => 'communaute',
+            'socialfeed'    => 'communaute',
 
             // Stats & Référencement
-            'lightstats'     => 'stats',
-            'lightstatspro'  => 'stats',
-            'publicstats'    => 'stats',
-            'seo'            => 'stats',
-            'telemetryadmin' => 'stats',
-            'sessionreporter'=> 'stats',
+            'lightstats'  => 'stats',
+            'publicstats' => 'stats',
+            'seo'         => 'stats',
 
             // Outils & Développement
-            'tinymce'       => 'outils',
-            'mdeditor'      => 'outils',
-            'pelleditor'    => 'outils',
-            'highlight'     => 'outils',
-            'csseditor'     => 'outils',
-            'libmanager'    => 'outils',
-            'bugtracker'    => 'outils',
-            'demo'          => 'outils',
-            'agglobus'      => 'outils',
-            'qrpoi'         => 'outils',
-            'searchengine'  => 'outils',
+            'tinymce'    => 'outils',
+            'mdeditor'   => 'outils',
+            'pelleditor' => 'outils',
+            'highlight'  => 'outils',
+            'csseditor'  => 'outils',
+            'libmanager' => 'outils',
+            'bugtracker' => 'outils',
+            'demo'       => 'outils',
 
             // Système & Administration
-            'configmanager' => 'systeme',
-            'storage'       => 'systeme',
-            'monitor'       => 'systeme',
-            'workflows'     => 'systeme',
-            'backups'       => 'systeme',
-            'pluginsmanager'=> 'systeme',
-            'marketplace'   => 'systeme',
-            'antispam'      => 'systeme',
-            'pwa'           => 'systeme',
-            'meteo'         => 'systeme',
-            '299search'     => 'systeme',
+            'configmanager'  => 'systeme',
+            'storage'        => 'systeme',
+            'monitor'        => 'systeme',
+            'workflows'      => 'systeme',
+            'backups'        => 'systeme',
+            'pluginsmanager' => 'systeme',
+            'marketplace'    => 'systeme',
+            'antispam'       => 'systeme',
+            'pwa'            => 'systeme',
+            'meteo'          => 'systeme',
+            '299search'      => 'systeme',
         ];
+        $filteredCategories = Core::getInstance()->callHook('show:admin-menu-categories', $categoryByModule);
+        if (is_array($filteredCategories)) {
+            $categoryByModule = $filteredCategories;
+        }
 
         $updatesInfo = [];
         try {
@@ -1298,18 +1283,8 @@ class Show
             || (!empty($currentUser->is_admin)) 
             || (method_exists($currentUser, 'getGroup') && $currentUser->getGroup() === 'admin');
 
-        $authCurrentUser = \Core\Auth\CurrentUser::get();
-        $hasClaims = $authCurrentUser ? $authCurrentUser->hasClaims() : false;
-
-        // TODO: utiliser les hook espace Pro
-        /*
-        if ($hasClaims || $isAdmin) {
-            $currentUri = $_SERVER['REQUEST_URI'] ?? '';
-            $isActive = (strpos($currentUri, '/business-dashboard') === 0 || strpos($currentUri, '/BusinessDashboard') === 0 || strpos($currentUri, '/poimanager/edit') === 0) ? ' active' : '';
-            return '<li class="nav-item-pro' . $isActive . '"><a class="nav-pro-badge' . $isActive . '" href="/business-dashboard" title="Accéder à votre Espace Pro &amp; Métriques"><i class="fa-solid fa-gauge-high"></i> <span>Espace Pro</span></a></li>';
-        }
-        */
-        return '';
+        $proBadge = \Core\Core::getInstance()->callHook('show:nav-pro-badge', '');
+        return is_string($proBadge) ? $proBadge : '';
     }
 
     private static bool $performanceBadgeRendered = false;
