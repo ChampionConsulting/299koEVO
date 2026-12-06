@@ -1222,7 +1222,7 @@ class ThemeCustomizer
                 }
                 $wideExpr = ($wideWidth === '100%') ? '100%' : "min(96vw, {$wideWidth})";
                 $extraRules[] = "body:has(.evo-wide-layout) #body, body:has(.evo-wide-layout) .evo-main, body:has(.evo-wide-layout) #body-page { max-width: {$wideExpr}; }";
-                $extraRules[] = "body.plugin-homebuilder .evo-main, body.page-homebuilder .evo-main, body.plugin-homebuilder #body-page, body.page-homebuilder #body-page, body.plugin-homebuilder #content, body.page-homebuilder #content, body:has(.homebuilder-sections-stack) .evo-main, body:has(.homebuilder-sections-stack) #body-page, body:has(.homebuilder-sections-stack) #content { max-width: 100%; width: 100%; padding-left: 0; padding-right: 0; padding-top: 0; margin-left: 0; margin-right: 0; border-radius: 0; border: none; box-shadow: none; background: transparent; }";
+                $extraRules[] = "body.plugin-homebuilder #body, body.page-homebuilder #body, body.plugin-homebuilder .evo-main, body.page-homebuilder .evo-main, body.plugin-homebuilder #body-page, body.page-homebuilder #body-page, body.plugin-homebuilder #content, body.page-homebuilder #content, body:has(.homebuilder-sections-stack) #body, body:has(.homebuilder-sections-stack) .evo-main, body:has(.homebuilder-sections-stack) #body-page, body:has(.homebuilder-sections-stack) #content { max-width: 100%; width: 100%; padding-left: 0; padding-right: 0; padding-top: 0; margin-left: 0; margin-right: 0; border-radius: 0; border: none; box-shadow: none; background: transparent; }";
             }
         } else {
             if ($headerWidth === 'boxed') {
