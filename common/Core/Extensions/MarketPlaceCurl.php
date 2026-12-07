@@ -52,6 +52,8 @@ class MarketPlaceCurl extends Curl
         $this->datas['siteURL'] = $core->getConfigVal('siteUrl');
         $this->datas['siteLang'] = $core->getConfigVal('siteLang');
         $this->datas['siteVersion'] = VERSION;
+        $updateChannel = (string)$core->getConfigVal('update_channel');
+        $this->datas['updateChannel'] = ($updateChannel === 'nightly') ? 'nightly' : 'stable';
         $licenseKey = (string)$core->getConfigVal('marketplaceLicenseKey');
         if (!empty($licenseKey)) {
             $this->datas['licenseKey'] = $licenseKey;
