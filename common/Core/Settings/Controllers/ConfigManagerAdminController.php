@@ -126,6 +126,7 @@ class ConfigManagerAdminController extends AdminController {
         // Télémétrie
         $telemetryService = new \Core\Telemetry\TelemetryService();
         $tpl->set('telemetryLevel', (int) ($this->core->getConfigVal('telemetry_level') ?? 0));
+        $tpl->set('telemetryShareLogs', (bool) ($this->core->getConfigVal('telemetry_share_logs') ?? false));
         $tpl->set('installationId', $telemetryService->getInstallationId());
         
         // Vérifier si jamais synchronisé
@@ -255,6 +256,7 @@ class ConfigManagerAdminController extends AdminController {
             $telemetryLevel = 0;
         }
         $config['telemetry_level'] = $telemetryLevel;
+        $config['telemetry_share_logs'] = !empty($_POST['telemetry_share_logs']) ? 1 : 0;
 
         // Vérification des dépendances du thème choisi
         $selectedTheme = $config['theme'] ?? '';

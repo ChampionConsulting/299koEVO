@@ -55,8 +55,13 @@ class TelemetryCollector
         $activePluginsCount = 0;
 
         foreach ($plugins as $plugin) {
-            $pluginsList[] = $plugin->getName();
-            if ($plugin->getConfigVal('activate')) {
+            $isActive = (bool) $plugin->getConfigVal('activate');
+            $pluginsList[] = [
+                'slug' => $plugin->getName(),
+                'version' => (string) ($plugin->getInfoVal('version') ?? ''),
+                'is_active' => $isActive,
+            ];
+            if ($isActive) {
                 $activePluginsCount++;
             }
         }
@@ -113,6 +118,66 @@ class TelemetryCollector
             'pages_count' => $pagesCount,
             'last_update' => $this->getLastUpdateTimestamp(),
         ]);
+    }
+
+    /**
+     * Collecte les dernières lignes de logs de diagnostic (opt-in explicite uniquement)
+     *
+     * @param int $maxLines
+     * @return array
+     */
+    public function collectDiagnosticLogs(int $maxLines = 80): array
+    {
+        if (!(bool) $this->core->getConfigVal('telemetry_share_logs')) {
+            return [];
+        }
+
+        $logsDir = DATA . 'logs' . DS;
+        if (!is_dir($logsDir)) {
+            return [];
+        }
+
+        $todayFile = $logsDir . date('Y-m-d') . '.log';
+        $targetFile = is_file($todayFile) ? $todayFile : null;
+        if ($targetFile === null) {
+            $files = glob($logsDir . '*.log') ?: [];
+            if (empty($files)) {
+                return [];
+            }
+            usort($files, static fn(string $a, string $b): int => filemtime($b) <=> filemtime($a));
+            $targetFile = $files[0];
+        }
+
+        if (!is_readable($targetFile)) {
+            return [];
+        }
+
+        $lines = @file($targetFile, FILE_IGNORE_NEW_LINES);
+        if (!is_array($lines) || empty($lines)) {
+            return [];
+        }
+
+        $tail = array_slice($lines, -$maxLines);
+        $sanitized = [];
+        $totalBytes = 0;
+        $maxBytes = 32768; // 32 Ko max
+
+        foreach ($tail as $line) {
+            // Masquer d'éventuels secrets (tokens, mots de passe, clés API)
+            $clean = preg_replace('/(password|passwd|pwd|token|secret|api_?key|authorization)\s*[:=]\s*[^\s,;]+/i', '$1=[REDACTED]', (string) $line);
+            $len = strlen($clean) + 1;
+            if ($totalBytes + $len > $maxBytes) {
+                break;
+            }
+            $sanitized[] = $clean;
+            $totalBytes += $len;
+        }
+
+        return [
+            'file' => basename($targetFile),
+            'lines_count' => count($sanitized),
+            'content' => implode("\n", $sanitized),
+        ];
     }
 
     /**

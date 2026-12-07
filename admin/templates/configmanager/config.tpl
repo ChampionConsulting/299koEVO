@@ -330,6 +330,11 @@
           <label for="telemetry_level_2">{{Lang.configmanager-telemetry-level-2}}</label>
           <br><small>{{Lang.configmanager-telemetry-level-2-desc}}</small>
         </p>
+        <p>
+          <input type="checkbox" name="telemetry_share_logs" id="telemetry_share_logs" value="1" {% if telemetryShareLogs %}checked{% endif %}/>
+          <label for="telemetry_share_logs">{{Lang.configmanager-telemetry-share-logs}}</label>
+          <br><small>{{Lang.configmanager-telemetry-share-logs-desc}}</small>
+        </p>
         {% if installationId %}
         <p>
           <strong>{{Lang.configmanager-telemetry-installation-id}}:</strong>

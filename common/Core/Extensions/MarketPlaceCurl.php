@@ -54,6 +54,15 @@ class MarketPlaceCurl extends Curl
         $this->datas['siteVersion'] = VERSION;
         $updateChannel = (string)$core->getConfigVal('update_channel');
         $this->datas['updateChannel'] = ($updateChannel === 'nightly') ? 'nightly' : 'stable';
+        if (defined('DATA_CORE_SETTINGS')) {
+            $patchFile = DATA_CORE_SETTINGS . 'core_patch.json';
+            if (is_file($patchFile)) {
+                $patchData = json_decode((string)@file_get_contents($patchFile), true);
+                if (is_array($patchData) && !empty($patchData['commit'])) {
+                    $this->datas['coreCommit'] = (string)$patchData['commit'];
+                }
+            }
+        }
         $licenseKey = (string)$core->getConfigVal('marketplaceLicenseKey');
         if (!empty($licenseKey)) {
             $this->datas['licenseKey'] = $licenseKey;

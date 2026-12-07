@@ -144,6 +144,14 @@ class TelemetryService
             $data['level'] = $level;
             $data['sync_type'] = $isFirstInstall ? 'install' : 'periodic';
 
+            // Joindre les logs de diagnostic uniquement si l'admin a activé l'opt-in
+            if ($level >= 1 && (bool) $this->core->getConfigVal('telemetry_share_logs')) {
+                $diagLogs = $this->collector->collectDiagnosticLogs();
+                if (!empty($diagLogs)) {
+                    $data['diagnostic_logs'] = $diagLogs;
+                }
+            }
+
             // Envoyer à l'API
             $marketplaceUrl = $this->core->getConfigVal('marketplaceUrl');
             if (empty($marketplaceUrl)) {
