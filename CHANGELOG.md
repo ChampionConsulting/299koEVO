@@ -21,5 +21,16 @@
 
 ---
 
+## [v0.4.4] — 2026-12-08
+
+### 🔒 Sécurité & Contrôle d'accès (ACL)
+- **Attribution des groupes personnalisés (`GroupsAdminController`, `UsersAdminManagementController`, `AuthService`, `User`)** : génération d'IDs entiers séquentiels pour les nouveaux groupes et suppression du cast `(int)` sur `resolveGroupId()` / `getDefaultGroupId()`, empêchant qu'un groupe personnalisé dont l'ID hexadécimal commence par `1` n'attribue les droits Administrateur.
+- **Édition des droits d'un groupe (`admin/templates/users/groupsedit.tpl`)** : correction de l'affichage des permissions cochées (remplacement de `{% SET ... = false %}` évalué comme vrai en PHP par une vérification `in_array()` stricte), permettant de décocher « Tous les droits » et de modifier les permissions sans réinitialisation visuelle.
+
+### 🐛 Corrections & UX
+- **Page de connexion (`UsersLoginController`, `common/template/users/login.tpl`)** : masquage du lien « Pas encore de compte ? » lorsque les inscriptions publiques sont désactivées (évite une erreur 404).
+
+---
+
 ## [v0.4.3] — Précédente release
 - Hook lien d'authentification en pied de page, badge de performance et améliorations diverses du Core.
