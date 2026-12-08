@@ -179,12 +179,12 @@ class UsersAdminManagementController extends AdminController {
         return null;
     }
 
-    protected function resolveGroupId(?string $slug): int
+    protected function resolveGroupId(?string $slug): int|string
     {
         if ($slug) {
             $group = $this->core->auth()->getGroupBySlug($slug);
             if ($group !== null) {
-                return (int) ($group->attributes['id'] ?? $this->core->auth()->getDefaultGroupId());
+                return $group->attributes['id'] ?? $this->core->auth()->getDefaultGroupId();
             }
         }
         return $this->core->auth()->getDefaultGroupId();

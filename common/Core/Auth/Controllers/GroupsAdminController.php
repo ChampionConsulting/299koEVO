@@ -93,6 +93,7 @@ class GroupsAdminController extends AdminController
         }
 
         $group = new Group();
+        $group->attributes['id'] = $this->nextGroupId();
         $group->attributes['name'] = $name;
         $group->attributes['slug'] = $slug;
         $group->attributes['permissions'] = $this->sanitizePermissions($permissions);
@@ -219,6 +220,18 @@ class GroupsAdminController extends AdminController
         $slug = preg_replace('/[^a-z0-9]+/', '-', $slug);
         $slug = trim($slug, '-');
         return $slug ?: 'group-' . time();
+    }
+
+    protected function nextGroupId(): int
+    {
+        $max = 0;
+        foreach ($this->core->auth()->getGroups() as $existing) {
+            $eid = $existing->attributes['id'] ?? null;
+            if (is_numeric($eid) && (int) $eid > $max) {
+                $max = (int) $eid;
+            }
+        }
+        return $max + 1;
     }
 
     protected function countUsersInGroup(int|string|null $groupId): int

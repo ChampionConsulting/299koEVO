@@ -656,10 +656,10 @@ class AuthService
         return $this->coreConfig('registrationDefaultGroup') ?? 'member';
     }
 
-    public function getDefaultGroupId(): int
+    public function getDefaultGroupId(): int|string
     {
         $group = $this->getGroupBySlug($this->getDefaultGroupSlug());
-        if ($group !== null) {
+        if ($group !== null && isset($group->attributes['id'])) {
             return $group->attributes['id'];
         }
         $first = Group::first();

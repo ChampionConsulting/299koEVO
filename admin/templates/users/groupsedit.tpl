@@ -10,33 +10,28 @@
 		
 		<fieldset>
 			<legend>{{Lang.groups-permissions}}</legend>
+			<?php
+				$groupPerms = is_object($group) && method_exists($group, 'getPermissions')
+					? $group->getPermissions()
+					: (is_array($group['permissions'] ?? null) ? $group['permissions'] : []);
+				$hasAll = in_array('*', $groupPerms, true);
+			?>
 			<div class="permissions-grid">
 				{% FOR category, definition IN permissionsDefinitions %}
 					<div class="permissions-category">
 						<h4>{{definition.label}}</h4>
 						{% FOR permission IN definition.items %}
-							{% SET isChecked = false %}
-							{% FOR groupPerm IN group.permissions %}
-								{% IF groupPerm == permission.key %}
-									{% SET isChecked = true %}
-								{% ENDIF %}
-							{% ENDFOR %}
+							<?php $isChecked = $hasAll || in_array($permission['key'], $groupPerms, true); ?>
 							<label class="checkbox">
-								<input type="checkbox" name="permissions[]" value="{{permission.key}}" {% if isChecked %}checked{% endif %} />
+								<input type="checkbox" name="permissions[]" value="{{permission.key}}" <?php echo $isChecked ? 'checked' : ''; ?> <?php echo $hasAll ? 'disabled' : ''; ?> />
 								{{permission.label}}
 							</label>
 						{% ENDFOR %}
 					</div>
 				{% ENDFOR %}
 			</div>
-			{% SET hasAll = false %}
-			{% FOR groupPerm IN group.permissions %}
-				{% IF groupPerm == "*" %}
-					{% SET hasAll = true %}
-				{% ENDIF %}
-			{% ENDFOR %}
 			<label class="checkbox">
-				<input type="checkbox" name="permissions[]" value="*" id="permission-all" {% if hasAll %}checked{% endif %} />
+				<input type="checkbox" name="permissions[]" value="*" id="permission-all" <?php echo $hasAll ? 'checked' : ''; ?> />
 				<strong>{{Lang.permissions.all}}</strong>
 			</label>
 		</fieldset>

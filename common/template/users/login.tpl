@@ -34,8 +34,10 @@
         </p>
         <p class="links">
             <a href="{{lostLink}}">{{Lang.lost-password}}</a>
-            <span class="auth-sep">|</span>
-            <a href="{{ ROUTER.generate('register') }}">Pas encore de compte ?</a>
+            {% if registrationEnabled %}
+                <span class="auth-sep">|</span>
+                <a href="{{ ROUTER.generate('register') }}">Pas encore de compte ?</a>
+            {% endif %}
         </p>
     </form>
 </section>

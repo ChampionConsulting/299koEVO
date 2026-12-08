@@ -120,6 +120,7 @@ class UsersLoginController extends PublicController
         $tpl = $response->createPluginTemplate('users', 'login');
         $tpl->set('loginLink', $this->router->generate('login-send'));
         $tpl->set('lostLink', $this->router->generate('lost-password'));
+        $tpl->set('registrationEnabled', $this->core->auth()->isRegistrationEnabled());
         $this->attachAntispam($tpl, 'antispamLogin');
         $response->addTemplate($tpl);
         return $response;
