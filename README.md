@@ -159,10 +159,25 @@ You do not need to be an expert developer to take part. Everyone has a place in 
 
 ---
 
-## 07 — Project Status & Roadmap
+## 07 — Project Status & Server Performance
 
-The project is actively maintained on the **v0.4.3** release branch.  
+The project is actively maintained on the **v0.4.5** release branch.  
 Check out our detailed milestones in **[ROADMAP.md](ROADMAP.md)** (TaskScheduler, SystemMonitor, DataInspector, Safety Rollback Snapshots, No-Code Workflow Engine, Universal CSS Tokens).
+
+### ⚡ Recommended Server Tuning (OPcache & APCu)
+299koEVO includes a built-in application cache (`core_themes.cache.php`, `core_plugins.cache.php`, `JsonStorage`, `SqlStorage`, `Util::readJsonFile`) that works **out of the box** using compiled PHP files in `data/cache/`.  
+For maximum performance (especially on modest hardware), enabling **OPcache** (bundled with PHP) and **APCu** is recommended:
+
+```ini
+; In php.ini (or /etc/php/8.x/fpm/conf.d/10-opcache.ini)
+opcache.enable=1
+opcache.memory_consumption=128
+opcache.revalidate_freq=2
+```
+```bash
+# On Debian / Ubuntu (optional, enables shared RAM caching)
+sudo apt install php-apcu && sudo systemctl reload php8.4-fpm
+```
 
 ---
 
