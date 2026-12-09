@@ -190,7 +190,24 @@ class ReleaseNotesRenderer
     {
         $lines = preg_split('/\r\n|\r|\n/', $md) ?: [];
         $out = [];
-        $inList = false;
+        $listType = null; // 'ul' | 'ol' | null
+        $inBlockquote = false;
+        $inCodeBlock = false;
+        $codeLines = [];
+
+        $closeList = static function () use (&$out, &$listType): void {
+            if ($listType !== null) {
+                $out[] = '</' . $listType . '>';
+                $listType = null;
+            }
+        };
+
+        $closeQuote = static function () use (&$out, &$inBlockquote): void {
+            if ($inBlockquote) {
+                $out[] = '</blockquote>';
+                $inBlockquote = false;
+            }
+        };
 
         $formatInline = static function (string $text): string {
             $safe = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
@@ -203,40 +220,155 @@ class ReleaseNotesRenderer
             return $safe;
         };
 
-        foreach ($lines as $line) {
+        $parseTableRow = static function (string $line): array {
             $trimmed = trim($line);
-            if ($trimmed === '' || $trimmed === '---') {
-                if ($inList) {
-                    $out[] = '</ul>';
-                    $inList = false;
+            $trimmed = trim($trimmed, '|');
+            $cells = explode('|', $trimmed);
+            return array_map('trim', $cells);
+        };
+
+        $isTableSeparator = static function (string $line): bool {
+            return (bool) preg_match('/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/', trim($line));
+        };
+
+        $count = count($lines);
+        for ($i = 0; $i < $count; $i++) {
+            $line = $lines[$i];
+            $trimmed = trim($line);
+
+            // Blocs de code ```
+            if (preg_match('/^```/', $trimmed)) {
+                $closeList();
+                $closeQuote();
+                if ($inCodeBlock) {
+                    $out[] = '<pre style="overflow-x:auto; padding:0.85rem 1rem; border-radius:var(--mu-border-radius, 8px); background:var(--mu-card-background-color, #0f172a); border:1px solid var(--mu-border-color, #e2e8f0); margin:0.75rem 0;"><code>' . htmlspecialchars(implode("\n", $codeLines), ENT_QUOTES, 'UTF-8') . '</code></pre>';
+                    $codeLines = [];
+                    $inCodeBlock = false;
+                } else {
+                    $inCodeBlock = true;
                 }
                 continue;
             }
 
-            if (preg_match('/^###\s+(.+)$/', $trimmed, $m)) {
-                if ($inList) { $out[] = '</ul>'; $inList = false; }
+            if ($inCodeBlock) {
+                $codeLines[] = $line;
+                continue;
+            }
+
+            if ($trimmed === '' || $trimmed === '---') {
+                $closeList();
+                $closeQuote();
+                if ($trimmed === '---') {
+                    $out[] = '<hr style="border:0; border-top:1px solid var(--mu-border-color, #e2e8f0); margin:1.25rem 0;">';
+                }
+                continue;
+            }
+
+            // Tableaux Markdown (ligne courante |...| suivie d'une ligne séparatrice |:---|)
+            if (
+                str_contains($trimmed, '|')
+                && ($i + 1) < $count
+                && $isTableSeparator($lines[$i + 1])
+            ) {
+                $closeList();
+                $closeQuote();
+
+                $headers = $parseTableRow($trimmed);
+                $sepCells = $parseTableRow($lines[$i + 1]);
+                $alignments = [];
+                foreach ($sepCells as $idx => $sep) {
+                    $left = str_starts_with($sep, ':');
+                    $right = str_ends_with($sep, ':');
+                    if ($left && $right) {
+                        $alignments[$idx] = 'center';
+                    } elseif ($right) {
+                        $alignments[$idx] = 'right';
+                    } else {
+                        $alignments[$idx] = 'left';
+                    }
+                }
+
+                $tableHtml = '<div style="overflow-x:auto; margin:1rem 0;"><table style="width:100%; border-collapse:collapse; font-size:0.93rem;">';
+                $tableHtml .= '<thead><tr>';
+                foreach ($headers as $idx => $hCell) {
+                    $align = $alignments[$idx] ?? 'left';
+                    $tableHtml .= '<th style="text-align:' . $align . '; padding:0.6rem 0.75rem; border-bottom:2px solid var(--mu-border-color, #cbd5e1); background:var(--section-bg, rgba(148,163,184,0.08)); font-weight:700;">' . $formatInline($hCell) . '</th>';
+                }
+                $tableHtml .= '</tr></thead><tbody>';
+
+                $i += 2; // sauter header + séparateur
+                while ($i < $count && trim($lines[$i]) !== '' && str_contains($lines[$i], '|')) {
+                    $rowCells = $parseTableRow($lines[$i]);
+                    $tableHtml .= '<tr>';
+                    foreach ($headers as $idx => $_) {
+                        $align = $alignments[$idx] ?? 'left';
+                        $val = $rowCells[$idx] ?? '';
+                        $tableHtml .= '<td style="text-align:' . $align . '; padding:0.55rem 0.75rem; border-bottom:1px solid var(--mu-border-color, #e2e8f0);">' . $formatInline($val) . '</td>';
+                    }
+                    $tableHtml .= '</tr>';
+                    $i++;
+                }
+                $i--; // compenser l'incrément de la boucle for
+                $tableHtml .= '</tbody></table></div>';
+                $out[] = $tableHtml;
+                continue;
+            }
+
+            // Citations (> ...)
+            if (preg_match('/^>\s?(.*)$/', $trimmed, $m)) {
+                $closeList();
+                if (!$inBlockquote) {
+                    $out[] = '<blockquote style="margin:0.85rem 0; padding:0.75rem 1rem; border-left:4px solid var(--mu-primary, #1d4ed8); background:var(--section-bg, rgba(148,163,184,0.08)); border-radius:0 var(--mu-border-radius, 6px) var(--mu-border-radius, 6px) 0; color:var(--mu-color);">';
+                    $inBlockquote = true;
+                }
+                if ($m[1] !== '') {
+                    $out[] = '<p style="margin:0.25rem 0;">' . $formatInline($m[1]) . '</p>';
+                }
+                continue;
+            }
+            $closeQuote();
+
+            // Titres (du plus spécifique au moins spécifique)
+            if (preg_match('/^#{5,6}\s+(.+)$/', $trimmed, $m)) {
+                $closeList();
+                $out[] = '<h6 style="color: var(--mu-color); margin: 1rem 0 0.4rem; font-size: 0.96rem; font-weight: 700;">' . $formatInline($m[1]) . '</h6>';
+            } elseif (preg_match('/^####\s+(.+)$/', $trimmed, $m)) {
+                $closeList();
+                $out[] = '<h5 style="color: var(--mu-primary, #1d4ed8); margin: 1.15rem 0 0.5rem; font-size: 1.02rem; font-weight: 700;">' . $formatInline($m[1]) . '</h5>';
+            } elseif (preg_match('/^###\s+(.+)$/', $trimmed, $m)) {
+                $closeList();
                 $out[] = '<h4 style="color: var(--mu-primary, #1d4ed8); margin: 1.25rem 0 0.55rem; font-size: 1.08rem;">' . $formatInline($m[1]) . '</h4>';
             } elseif (preg_match('/^##\s+(.+)$/', $trimmed, $m)) {
-                if ($inList) { $out[] = '</ul>'; $inList = false; }
+                $closeList();
                 $out[] = '<h3 style="color: var(--mu-primary, #1d4ed8); margin: 1.5rem 0 0.65rem; font-size: 1.22rem;">' . $formatInline($m[1]) . '</h3>';
             } elseif (preg_match('/^#\s+(.+)$/', $trimmed, $m)) {
-                if ($inList) { $out[] = '</ul>'; $inList = false; }
+                $closeList();
                 $out[] = '<h3 style="margin: 1.5rem 0 0.65rem; font-size: 1.3rem;">' . $formatInline($m[1]) . '</h3>';
             } elseif (preg_match('/^[-*]\s+(.+)$/', $trimmed, $m)) {
-                if (!$inList) {
+                if ($listType !== 'ul') {
+                    $closeList();
                     $out[] = '<ul style="margin: 0.4rem 0 1rem 1.25rem; line-height: 1.7;">';
-                    $inList = true;
+                    $listType = 'ul';
+                }
+                $out[] = '<li>' . $formatInline($m[1]) . '</li>';
+            } elseif (preg_match('/^\d+\.\s+(.+)$/', $trimmed, $m)) {
+                if ($listType !== 'ol') {
+                    $closeList();
+                    $out[] = '<ol style="margin: 0.4rem 0 1rem 1.25rem; line-height: 1.7;">';
+                    $listType = 'ol';
                 }
                 $out[] = '<li>' . $formatInline($m[1]) . '</li>';
             } else {
-                if ($inList) { $out[] = '</ul>'; $inList = false; }
+                $closeList();
                 $out[] = '<p style="margin: 0.5rem 0;">' . $formatInline($trimmed) . '</p>';
             }
         }
 
-        if ($inList) {
-            $out[] = '</ul>';
+        if ($inCodeBlock) {
+            $out[] = '<pre style="overflow-x:auto; padding:0.85rem 1rem; border-radius:var(--mu-border-radius, 8px); background:var(--mu-card-background-color, #0f172a); border:1px solid var(--mu-border-color, #e2e8f0); margin:0.75rem 0;"><code>' . htmlspecialchars(implode("\n", $codeLines), ENT_QUOTES, 'UTF-8') . '</code></pre>';
         }
+        $closeList();
+        $closeQuote();
 
         return implode("\n", $out);
     }
