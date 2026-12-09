@@ -172,10 +172,27 @@ class Core
         } else {
             error_reporting(E_ERROR | E_PARSE);
         }
-        // Liste des thèmes
-        $temp = Util::scanDir(THEMES);
-        foreach ($temp['dir'] as $k => $v) {
-            $this->themes[$v] = Util::readJsonFile(THEMES . $v . '/infos.json', true);
+        // Liste des thèmes (avec cache compilé OPcache-friendly)
+        $themesCacheFile = CACHE . 'core_themes.cache.php';
+        $themesDirMtime = (int) @filemtime(THEMES);
+        $testModeActive = class_exists('\Core\Auth\AdminTestMode') && \Core\Auth\AdminTestMode::getInstance()->isActive();
+        $loadedFromCache = false;
+        if (!$testModeActive && is_file($themesCacheFile)) {
+            $cachedThemes = @include $themesCacheFile;
+            if (is_array($cachedThemes) && ($cachedThemes['dir_mtime'] ?? -1) === $themesDirMtime && is_array($cachedThemes['themes'] ?? null)) {
+                $this->themes = $cachedThemes['themes'];
+                $loadedFromCache = true;
+            }
+        }
+        if (!$loadedFromCache) {
+            $temp = Util::scanDir(THEMES);
+            foreach ($temp['dir'] as $k => $v) {
+                $this->themes[$v] = Util::readJsonFile(THEMES . $v . '/infos.json', true);
+            }
+            if (!$testModeActive && is_dir(CACHE)) {
+                $payload = "<?php\nreturn " . var_export(['dir_mtime' => $themesDirMtime, 'themes' => $this->themes], true) . ";\n";
+                @file_put_contents($themesCacheFile, $payload, LOCK_EX);
+            }
         }
         // On détermine le plugin que l'on doit executer suivant le mode (public ou admin)
 

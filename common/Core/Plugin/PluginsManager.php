@@ -69,7 +69,11 @@ class PluginsManager {
                 $path = $obj->getDataPath();
             }
             if ($path) {
-                return Util::writeJsonFile($path . 'config.json', $obj->getConfig());
+                $saved = Util::writeJsonFile($path . 'config.json', $obj->getConfig());
+                if ($saved) {
+                    self::clearPluginsCache();
+                }
+                return $saved;
             }
         }
         return false;
@@ -98,6 +102,7 @@ class PluginsManager {
         // Write plugin config
         Util::writeJsonFile(DATA_PLUGIN . $name . DS . 'config.json', $config);
         chmod(DATA_PLUGIN . $name . DS .'config.json', 0644);
+        self::clearPluginsCache();
 
         // Register storage requirements from param/storage.json into env.json
         $this->registerStorageRequirements($name);
@@ -258,7 +263,48 @@ class PluginsManager {
      *
      * @return array An array of plugin objects.
      */
+    public static function clearPluginsCache(): void {
+        if (defined('CACHE')) {
+            @unlink(CACHE . 'core_plugins.cache.php');
+        }
+    }
+
     public function listPlugins() {
+        $cacheFile = defined('CACHE') ? CACHE . 'core_plugins.cache.php' : null;
+        $testModeActive = class_exists('\Core\Auth\AdminTestMode') && \Core\Auth\AdminTestMode::getInstance()->isActive();
+        $pluginsDirMtime = (int) @filemtime(PLUGINS);
+        $dataDirMtime = (int) @filemtime(DATA_PLUGIN);
+
+        if (!$testModeActive && $cacheFile !== null && is_file($cacheFile)) {
+            $cached = @include $cacheFile;
+            if (is_array($cached)
+                && ($cached['plugins_mtime'] ?? -1) === $pluginsDirMtime
+                && ($cached['data_mtime'] ?? -1) === $dataDirMtime
+                && is_array($cached['items'] ?? null)
+            ) {
+                $valid = true;
+                foreach (($cached['files_mtime'] ?? []) as $trackedFile => $trackedMtime) {
+                    if ((int) @filemtime($trackedFile) !== $trackedMtime) {
+                        $valid = false;
+                        break;
+                    }
+                }
+                if ($valid) {
+                    $data = [];
+                    foreach ($cached['items'] as $item) {
+                        $data[] = new Plugin(
+                            $item['name'],
+                            $item['config'],
+                            $item['infos'],
+                            $item['hooks'],
+                            $item['initConfig']
+                        );
+                    }
+                    return $data;
+                }
+            }
+        }
+
         $data = [];
         $dataNotSorted = [];
         $items = Util::scanDir(PLUGINS);
@@ -284,9 +330,38 @@ class PluginsManager {
         }
         // Sort the plugins by priority
         $dataSorted = @Util::sort2DimArray($dataNotSorted, 'priority', 'num');
+        $cachedItems = [];
+        $filesMtime = [];
         foreach ($dataSorted as $plugin => $config) {
-            $data[] = $this->createPlugin($plugin);
+            $pluginObj = $this->createPlugin($plugin);
+            $data[] = $pluginObj;
+            $cachedItems[] = [
+                'name' => $plugin,
+                'config' => $pluginObj->getConfig(),
+                'infos' => $pluginObj->getInfos(),
+                'hooks' => $pluginObj->getHooks(),
+                'initConfig' => $pluginObj->getInitConfig(),
+            ];
+            $cfgFile = DATA_PLUGIN . $plugin . '/config.json';
+            $infFile = PLUGINS . $plugin . '/param/infos.json';
+            if (is_file($cfgFile)) {
+                $filesMtime[$cfgFile] = (int) @filemtime($cfgFile);
+            }
+            if (is_file($infFile)) {
+                $filesMtime[$infFile] = (int) @filemtime($infFile);
+            }
         }
+
+        if (!$testModeActive && $cacheFile !== null && defined('CACHE') && is_dir(CACHE)) {
+            $payload = "<?php\nreturn " . var_export([
+                'plugins_mtime' => $pluginsDirMtime,
+                'data_mtime' => $dataDirMtime,
+                'files_mtime' => $filesMtime,
+                'items' => $cachedItems,
+            ], true) . ";\n";
+            @file_put_contents($cacheFile, $payload, LOCK_EX);
+        }
+
         return $data;
     }
 
