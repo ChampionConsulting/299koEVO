@@ -17,6 +17,7 @@ class SqlStorage implements StorageInterface
     private string $table;
     private string $primaryKey;
     private array $mapping;
+    private bool $inTransaction = false;
 
     public function __construct(SqlDriverInterface $driver, string $table, string $primaryKey = 'id', array $mapping = [])
     {
@@ -31,17 +32,26 @@ class SqlStorage implements StorageInterface
 
     public function beginTransaction(): bool
     {
-        return $this->driver->beginTransaction();
+        $ok = $this->driver->beginTransaction();
+        if ($ok) {
+            $this->inTransaction = true;
+        }
+        return $ok;
     }
 
     public function commit(): bool
     {
-        return $this->driver->commit();
+        $ok = $this->driver->commit();
+        $this->inTransaction = false;
+        $this->bumpTableVersion();
+        return $ok;
     }
 
     public function rollBack(): bool
     {
-        return $this->driver->rollBack();
+        $ok = $this->driver->rollBack();
+        $this->inTransaction = false;
+        return $ok;
     }
 
     public function ensureTable(string $table, string $pk, array $schema, array $indexes = []): bool
@@ -159,10 +169,17 @@ class SqlStorage implements StorageInterface
 
     public function find(string $id): ?array
     {
+        $cacheKey = 'find:' . $id;
+        $cached = $this->sqlCacheGet($cacheKey);
+        if ($cached !== null) {
+            return $cached === false ? null : $cached;
+        }
         $pk = $this->map($this->primaryKey);
         $sql = "SELECT * FROM {$this->q($this->table)} WHERE {$this->q($pk)} = :id LIMIT 1";
         $results = $this->driver->query($sql, [':id' => $id]);
-        return $results[0] ?? null;
+        $row = $results[0] ?? null;
+        $this->sqlCacheSet($cacheKey, $row ?? false);
+        return $row;
     }
 
     public function findAll(array $criteria = []): array
@@ -170,7 +187,13 @@ class SqlStorage implements StorageInterface
         // Integration Mode Test Admin
         $testMode = \Core\Auth\AdminTestMode::getInstance();
         if ($testMode->isActive()) {
-            $conditions = $criteria['conditions'] ?? $criteria;
+            $countCacheKey = 'count:' . md5(serialize($criteria));
+        $cachedCount = $this->sqlCacheGet($countCacheKey);
+        if (is_int($cachedCount)) {
+            return $cachedCount;
+        }
+
+        $conditions = $criteria['conditions'] ?? $criteria;
             // Transmettre la structure originelle des conditions
             $volatile = $testMode->simulateSelect($this->table, $conditions);
             if ($volatile !== null) {
@@ -179,7 +202,19 @@ class SqlStorage implements StorageInterface
             }
         }
 
+        $sqlCacheKey = 'findAll:' . md5(serialize($criteria));
+        $cachedRows = $this->sqlCacheGet($sqlCacheKey);
+        if (is_array($cachedRows)) {
+            return $cachedRows;
+        }
+
         // Extract meta-criteria if wrapped, else use raw as conditions
+        $countCacheKey = 'count:' . md5(serialize($criteria));
+        $cachedCount = $this->sqlCacheGet($countCacheKey);
+        if (is_int($cachedCount)) {
+            return $cachedCount;
+        }
+
         $conditions = $criteria['conditions'] ?? $criteria;
         $order = $criteria['order'] ?? [];
         $limit = $criteria['limit'] ?? null;
@@ -258,6 +293,7 @@ class SqlStorage implements StorageInterface
 
         $results = $this->driver->query($sql, $params);
         EmergencyLogger::log("SQL_RESULT: table={$this->table} count=" . count($results));
+        $this->sqlCacheSet($sqlCacheKey, $results);
 
         return $results;
     }
@@ -303,7 +339,11 @@ class SqlStorage implements StorageInterface
             $sql = "UPDATE {$this->q($this->table)} SET " . implode(", ", $sets) . " WHERE {$this->q($pk)} = :where_id";
             $params[':where_id'] = $id;
 
-            return $this->driver->execute($sql, $params);
+            $ok = $this->driver->execute($sql, $params);
+            if ($ok) {
+                $this->bumpTableVersion();
+            }
+            return $ok;
         } else {
             $data[$this->primaryKey] = $data[$this->primaryKey] ?? $id;
             $fields = [];
@@ -333,7 +373,11 @@ class SqlStorage implements StorageInterface
             $sql = "INSERT INTO {$this->q($this->table)} (" . implode(", ", $fields) . ") VALUES (" . implode(", ", $placeholders) . ")";
 
             EmergencyLogger::log("SQL_SAVE_INSERT: table={$this->table} id=$id");
-            return $this->driver->execute($sql, $params);
+            $ok = $this->driver->execute($sql, $params);
+            if ($ok) {
+                $this->bumpTableVersion();
+            }
+            return $ok;
         }
     }
 
@@ -365,7 +409,11 @@ class SqlStorage implements StorageInterface
     {
         $pk = $this->map($this->primaryKey);
         $sql = "DELETE FROM {$this->q($this->table)} WHERE {$this->q($pk)} = :id";
-        return $this->driver->execute($sql, [':id' => $id]);
+        $ok = $this->driver->execute($sql, [':id' => $id]);
+        if ($ok) {
+            $this->bumpTableVersion();
+        }
+        return $ok;
     }
 
     /**
@@ -377,11 +425,23 @@ class SqlStorage implements StorageInterface
         // Test mode : simuler via les lignes volatiles
         $testMode = \Core\Auth\AdminTestMode::getInstance();
         if ($testMode->isActive()) {
-            $conditions = $criteria['conditions'] ?? $criteria;
+            $countCacheKey = 'count:' . md5(serialize($criteria));
+        $cachedCount = $this->sqlCacheGet($countCacheKey);
+        if (is_int($cachedCount)) {
+            return $cachedCount;
+        }
+
+        $conditions = $criteria['conditions'] ?? $criteria;
             $volatile = $testMode->simulateSelect($this->table, $conditions);
             if ($volatile !== null) {
                 return count($volatile);
             }
+        }
+
+        $countCacheKey = 'count:' . md5(serialize($criteria));
+        $cachedCount = $this->sqlCacheGet($countCacheKey);
+        if (is_int($cachedCount)) {
+            return $cachedCount;
         }
 
         $conditions = $criteria['conditions'] ?? $criteria;
@@ -424,7 +484,107 @@ class SqlStorage implements StorageInterface
         $whereClause = !empty($where) ? " WHERE " . implode(" AND ", $where) : "";
         $sql = "SELECT COUNT(*) as cnt FROM {$this->q($this->table)}{$whereClause}";
         $results = $this->driver->query($sql, $params);
-        return (int)($results[0]['cnt'] ?? 0);
+        $cnt = (int)($results[0]['cnt'] ?? 0);
+        $this->sqlCacheSet($countCacheKey, $cnt);
+        return $cnt;
+    }
+
+    private function getTableVersion(): string
+    {
+        $safeTable = preg_replace('/[^a-zA-Z0-9_-]/', '_', $this->table);
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            $ver = apcu_fetch('299ko_sqlver_' . $safeTable, $hit);
+            if ($hit) {
+                return (string) $ver;
+            }
+            apcu_store('299ko_sqlver_' . $safeTable, '1', 86400);
+            return '1';
+        }
+        if (defined('CACHE')) {
+            $verFile = CACHE . 'sql_versions/' . $safeTable . '.ver';
+            if (is_file($verFile)) {
+                return trim((string) @file_get_contents($verFile)) ?: '1';
+            }
+            return '1';
+        }
+        return '1';
+    }
+
+    private function bumpTableVersion(): void
+    {
+        $safeTable = preg_replace('/[^a-zA-Z0-9_-]/', '_', $this->table);
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            $ver = (string) ((int) $this->getTableVersion() + 1);
+            @apcu_store('299ko_sqlver_' . $safeTable, $ver, 86400);
+            return;
+        }
+        if (defined('CACHE')) {
+            $dir = CACHE . 'sql_versions';
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            $ver = (string) ((int) $this->getTableVersion() + 1);
+            @file_put_contents($dir . '/' . $safeTable . '.ver', $ver, LOCK_EX);
+        }
+    }
+
+    private function sqlCacheGet(string $subKey): mixed
+    {
+        if ($this->inTransaction) {
+            return null;
+        }
+        $testMode = \Core\Auth\AdminTestMode::getInstance();
+        if ($testMode->isActive()) {
+            return null;
+        }
+        $safeTable = preg_replace('/[^a-zA-Z0-9_-]/', '_', $this->table);
+        $ver = $this->getTableVersion();
+        $fullKey = '299ko_sql_' . $safeTable . '_v' . $ver . '_' . md5($subKey);
+
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            $val = apcu_fetch($fullKey, $hit);
+            return $hit ? $val : null;
+        }
+        if (defined('CACHE')) {
+            $file = CACHE . 'sql_cache/' . $fullKey . '.cache.php';
+            if (is_file($file)) {
+                $cached = @include $file;
+                if (is_array($cached) && ($cached['exp'] ?? 0) >= time() && array_key_exists('val', $cached)) {
+                    return $cached['val'];
+                }
+                @unlink($file);
+            }
+        }
+        return null;
+    }
+
+    private function sqlCacheSet(string $subKey, mixed $value): void
+    {
+        if ($this->inTransaction) {
+            return;
+        }
+        $testMode = \Core\Auth\AdminTestMode::getInstance();
+        if ($testMode->isActive()) {
+            return;
+        }
+        $safeTable = preg_replace('/[^a-zA-Z0-9_-]/', '_', $this->table);
+        $ver = $this->getTableVersion();
+        $fullKey = '299ko_sql_' . $safeTable . '_v' . $ver . '_' . md5($subKey);
+
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            @apcu_store($fullKey, $value, 120);
+            return;
+        }
+        if (defined('CACHE')) {
+            $dir = CACHE . 'sql_cache';
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            $payload = "<?php\nreturn " . var_export(['exp' => time() + 120, 'val' => $value], true) . ";\n";
+            if (strlen($payload) <= 524288) {
+                @file_put_contents($dir . '/' . $fullKey . '.cache.php', $payload, LOCK_EX);
+            }
+        }
     }
 }
 

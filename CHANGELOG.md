@@ -21,6 +21,30 @@
 
 ---
 
+## [v0.4.5] — 2026-12-09
+
+### ⚡ Performances & Cache applicatif (APCu / OPcache)
+- **Cache du manifeste des thèmes (`Core.php`)** : mise en cache de `THEMES` et des `infos.json` dans `data/cache/core_themes.cache.php` (compatible OPcache, invalidation automatique sur `mtime`).
+- **Cache du manifeste des plugins (`PluginsManager.php`, `Plugin.php`)** : mise en cache des métadonnées de tous les plugins dans `data/cache/core_plugins.cache.php` (supprime ~240 lectures JSON/disque par requête, invalidation automatique sur `mtime` / `savePluginConfig()` / `installPlugin()`).
+- **Cache inter-requêtes des tables JSON (`JsonStorage.php`)** : cache **APCu** (ou `.cache.php` ≤ 512 Ko) avec invalidation immédiate sur `mtime` et `saveAll()`.
+- **Cache inter-requêtes des lectures JSON directes (`Util::readJsonFile()`)** : cache **APCu** / `.cache.php` validé sur `mtime` et invalidé dans `writeJsonFile()` / `clearJsonCache()`.
+- **Cache SQL versionné par table (`SqlStorage.php`)** : mise en cache des requêtes `find()`, `findAll()` et `count()` (APCu ou `.cache.php`, TTL 120 s) avec invalidation instantanée par numéro de version de table lors de `save()`, `delete()` et `commit()`.
+
+#### 📊 Benchmarks mesurés (Avant → Après)
+| Environnement | Mesure | Avant | Après | Gain |
+| :--- | :--- | :---: | :---: | :--- |
+| **Local (`declic18.test`)** | Boot PHP CLI (`58` plugins, `16` thèmes) | `2653.97 ms` | **`65.35 ms`** | **~40× plus rapide** |
+| **Local (`declic18.test`)** | Accueil `/` HTTPS (warmup → à chaud) | `1.101 s` | **`0.111 s`** | **~10× plus rapide** |
+| **`299ko.flexcb.fr`** | Accueil `/` HTTPS | `0.081 s` | **`0.065 s`** | **-20 %** |
+| **`299ko.flexcb.fr`** | `/blog` HTTPS | `0.166 s` | **`0.069 s`** | **2,4× plus rapide** |
+| **`vivre-bourges.fr`** | Recherche dynamique `/recherche?q=test` | `1.281 s` – `1.311 s` | **`0.483 s`** | **2,7× plus rapide (-63 %)** |
+| **`vivre-bourges.fr`** | Accueil `/` HTTPS | `0.535 s` – `0.557 s` | **`0.390 s`** | **-27 %** |
+
+### 🐛 Corrections
+- **Liste des groupes (`GroupsAdminController::countUsersInGroup`)** : comptabilisation correcte des utilisateurs affectés à un groupe via `group_id` ou `role` (ID et slug).
+
+---
+
 ## [v0.4.4] — 2026-12-08
 
 ### 🔒 Sécurité & Contrôle d'accès (ACL)
