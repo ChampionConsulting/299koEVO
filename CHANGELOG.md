@@ -33,17 +33,17 @@
 #### 📊 Benchmarks mesurés (Avant → Après)
 > **Conditions de mesure :** le benchmark **Local** a été mesuré en PHP CLI **sans OPcache ni APCu** (démontrant le gain du fallback `.cache.php` seul). Les benchmarks HTTPS (`299ko.flexcb.fr` et `vivre-bourges.fr`) ont été mesurés sur **PHP 8.4 FPM avec OPcache et APCu actifs**. Sur une machine où OPcache n'est pas encore activé, son activation apporte un gain supplémentaire sur le bytecode PHP.
 
-| Environnement | Mesure | Avant | Après | Gain |
-| :--- | :--- | :---: | :---: | :--- |
-| **Local** | Boot PHP CLI (`58` plugins, `16` thèmes) | `2653.97 ms` | **`65.35 ms`** | **~40× plus rapide** |
-| **Local** | Accueil `/` HTTPS (warmup → à chaud) | `1.101 s` | **`0.111 s`** | **~10× plus rapide** |
-| **`299ko.flexcb.fr`** | Accueil `/` HTTPS | `0.081 s` | **`0.065 s`** | **-20 %** |
-| **`299ko.flexcb.fr`** | `/blog` HTTPS | `0.166 s` | **`0.069 s`** | **2,4× plus rapide** |
-| **`vivre-bourges.fr`** | Recherche dynamique `/recherche?q=test` | `1.281 s` – `1.311 s` | **`0.483 s`** | **2,7× plus rapide (-63 %)** |
-| **`vivre-bourges.fr`** | Accueil `/` HTTPS | `0.535 s` – `0.557 s` | **`0.390 s`** | **-27 %** |
+| Environnement | OPcache / APCu | Mesure | Avant | Après | Gain |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| **Local (CLI)** | Non / Non | Boot PHP (`58` plugins, `16` thèmes) | `2653.97 ms` | **`65.35 ms`** | **~40× plus rapide** |
+| **Local (FPM)** | Oui / Non | Accueil `/` HTTPS (warmup → à chaud) | `1.101 s` | **`0.111 s`** | **~10× plus rapide** |
+| **`299ko.flexcb.fr`** | Oui / Oui | Accueil `/` HTTPS | `0.081 s` | **`0.065 s`** | **-20 %** |
+| **`299ko.flexcb.fr`** | Oui / Oui | `/blog` HTTPS | `0.166 s` | **`0.069 s`** | **2,4× plus rapide** |
+| **`vivre-bourges.fr`** | Oui / Oui | Recherche dynamique `/recherche?q=test` | `1.281 s` – `1.311 s` | **`0.483 s`** | **2,7× plus rapide (-63 %)** |
+| **`vivre-bourges.fr`** | Oui / Oui | Accueil `/` HTTPS | `0.535 s` – `0.557 s` | **`0.390 s`** | **-27 %** |
 
 > **Stacks matérielles des benchmarks (à titre indicatif) :**
-> - **Local :** Intel Core i5-3210M (4 threads @ 2.50 GHz, ~2012) · 8 Go RAM · SSD SATA · Nginx + PHP 8.4.23
+> - **Local :** Intel Core i5-3210M (4 threads @ 2.50 GHz, ~2012) · 8 Go RAM · SSD SATA · Nginx + PHP 8.4.23 (CLI : sans OPcache ni APCu ; FPM : OPcache sans APCu)
 > - **Prod (`299ko.flexcb.fr` & `vivre-bourges.fr`) :** AMD FX-8350 (8 cœurs, ~2012) · 19 Go RAM · SSD SATA · Nginx + PHP 8.4.27 FPM (OPcache + APCu)
 
 ### 🐛 Corrections
