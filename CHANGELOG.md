@@ -42,6 +42,10 @@
 | **`vivre-bourges.fr`** | Recherche dynamique `/recherche?q=test` | `1.281 s` – `1.311 s` | **`0.483 s`** | **2,7× plus rapide (-63 %)** |
 | **`vivre-bourges.fr`** | Accueil `/` HTTPS | `0.535 s` – `0.557 s` | **`0.390 s`** | **-27 %** |
 
+> **Stacks matérielles des benchmarks (à titre indicatif) :**
+> - **Local :** Intel Core i5-3210M (4 threads @ 2.50 GHz, ~2012) · 8 Go RAM · SSD SATA · Nginx + PHP 8.4.23
+> - **Prod (`299ko.flexcb.fr` & `vivre-bourges.fr`) :** AMD FX-8350 (8 cœurs, ~2012) · 19 Go RAM · SSD SATA · Nginx + PHP 8.4.27 FPM (OPcache + APCu)
+
 ### 🐛 Corrections
 - **Liste des groupes (`GroupsAdminController::countUsersInGroup`)** : comptabilisation correcte des utilisateurs affectés à un groupe via `group_id` ou `role` (ID et slug).
 
