@@ -19,7 +19,7 @@ class ConfigManagerBackupAdminController extends AdminController
     {
         $response = new AdminResponse();
         $tpl = $response->createPluginTemplate('configmanager', 'backup');
-        $response->setTitle(Lang::get('configmanager-backup-desc') ?: 'Sauvegardes & Restauration');
+        $response->setTitle(Lang::get('configmanager-backup-desc') ?: 'Backups and Restoration');
         $backups = ConfigManagerBackupsManager::getAll();
         $tpl->set('backups', $backups);
         $tpl->set('token', $this->user->token);
@@ -66,10 +66,10 @@ class ConfigManagerBackupAdminController extends AdminController
 
         if ($result) {
             $this->logger->info("Backup ($scope) created by $actor at $filename");
-            Show::msg(Lang::get('configmanager-backup-done-success') ?: 'Sauvegarde créée avec succès.', 'success');
+            Show::msg(Lang::get('configmanager-backup-done-success') ?: 'Backup created successfully.', 'success');
         } else {
             $this->logger->error("Backup ($scope) creation failed for $actor");
-            Show::msg(Lang::get('configmanager-backup-done-error') ?: 'Échec de création de la sauvegarde.', 'error');
+            Show::msg(Lang::get('configmanager-backup-done-error') ?: 'Failed to create the backup.', 'error');
         }
 
         $this->core->redirect($this->router->generate('configmanager-backup'));
@@ -80,7 +80,7 @@ class ConfigManagerBackupAdminController extends AdminController
         $evaluator = \Core\Navigation\AccessPolicyEvaluator::getInstance();
         $ctx = new \Core\Navigation\ConditionContext($this->user);
         if (!$evaluator->isAdmin($ctx)) {
-            Show::msg('Action non autorisée.', 'error');
+            Show::msg('Action not authorized.', 'error');
             $this->core->redirect($this->router->generate('configmanager-backup'));
         }
 
@@ -96,17 +96,17 @@ class ConfigManagerBackupAdminController extends AdminController
         }
 
         if (!$targetBackup || !file_exists($targetBackup->filename)) {
-            Show::msg('Fichier de sauvegarde introuvable.', 'error');
+            Show::msg('Saved file not found.', 'error');
             $this->core->redirect($this->router->generate('configmanager-backup'));
         }
 
         $actor = $this->user->email ?? 'unknown';
         if ($targetBackup->restore()) {
             $this->logger->info("Backup restored by $actor from {$targetBackup->filename}");
-            Show::msg("Restauration réussie depuis la sauvegarde du {$targetBackup->date}.", 'success');
+            Show::msg("Successful restoration from the backup of {$targetBackup->date}.", 'success');
         } else {
             $this->logger->error("Backup restoration failed for $actor from {$targetBackup->filename}");
-            Show::msg("Échec de la restauration de la sauvegarde.", 'error');
+            Show::msg("Backup restoration failed.", 'error');
         }
 
         $this->core->redirect($this->router->generate('configmanager-backup'));

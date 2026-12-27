@@ -173,7 +173,7 @@ class AuthService
             return [
                 'success' => false,
                 'reason' => 'empty_identifier',
-                'message' => 'Veuillez saisir votre adresse email ou votre pseudo.'
+                'message' => 'Please enter your email address or username.'
             ];
         }
 
@@ -181,7 +181,7 @@ class AuthService
             return [
                 'success' => false,
                 'reason' => 'empty_password',
-                'message' => 'Veuillez renseigner votre mot de passe.'
+                'message' => 'Please enter your password.'
             ];
         }
 
@@ -192,9 +192,9 @@ class AuthService
             $pending = $this->findPendingRegistrationByIdentifier($identifier);
             if ($pending !== null) {
                 $vMode = $pending->attributes['validation_mode'] ?? 'email';
-                $msg = ($vMode === 'admin')
-                    ? "Votre compte a bien été enregistré mais est actuellement en attente d'approbation par un administrateur."
-                    : "Votre compte est en attente de confirmation. Veuillez cliquer sur le lien reçu par email.";
+                $msg = ($vMode === 'admin')  
+				? "Your account has been successfully registered but is currently awaiting approval by an administrator."  
+				: "Your account is awaiting confirmation. Please click the link received via email.";
                 return [
                     'success' => false,
                     'reason' => 'pending_registration',
@@ -209,7 +209,7 @@ class AuthService
             return [
                 'success' => false,
                 'reason' => 'user_not_found',
-                'message' => "Aucun compte n'a été trouvé pour « " . htmlspecialchars($identifier) . " ». Vérifiez votre saisie ou créez un compte."
+                'message' => "No account was found for « " . htmlspecialchars($identifier) . " ». Check what you entered or create an account."
             ];
         }
 
@@ -221,9 +221,9 @@ class AuthService
             $this->logger->warning('Auth: login failed - account status "' . $status . '" for ' . $identifier);
             Core::getInstance()->callHook('auth:login-failed', ['email' => $identifier, 'reason' => 'inactive_account', 'user_id' => $user->attributes['id']]);
 
-            $msg = ($status === 'pending')
-                ? "Votre compte est en attente d'approbation par un administrateur."
-                : "Ce compte utilisateur est actuellement désactivé. Veuillez contacter l'administrateur.";
+            $msg = ($status === 'pending')   
+			? "Your account is awaiting approval by an administrator."  
+			: "This user account is currently disabled. Please contact the administrator.";
 
             return [
                 'success' => false,
@@ -241,7 +241,7 @@ class AuthService
             return [
                 'success' => false,
                 'reason' => 'wrong_password',
-                'message' => "Mot de passe incorrect pour le compte « " . htmlspecialchars($identifier) . " ». Vous pouvez réinitialiser votre mot de passe ci-dessous."
+                'message' => "Incorrect password for the account « " . htmlspecialchars($identifier) . " ». You can reset your password below."
             ];
         }
 
@@ -269,7 +269,7 @@ class AuthService
         return [
             'success' => true,
             'reason' => 'ok',
-            'message' => 'Connexion réussie',
+            'message' => 'Login successful',
             'user' => $user
         ];
     }
@@ -656,10 +656,10 @@ class AuthService
         return $this->coreConfig('registrationDefaultGroup') ?? 'member';
     }
 
-    public function getDefaultGroupId(): int
+    public function getDefaultGroupId(): int|string
     {
         $group = $this->getGroupBySlug($this->getDefaultGroupSlug());
-        if ($group !== null) {
+        if ($group !== null && isset($group->attributes['id'])) {
             return $group->attributes['id'];
         }
         $first = Group::first();

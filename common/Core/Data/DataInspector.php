@@ -145,21 +145,21 @@ class DataInspector
             $this->stats['json_files_checked']++;
 
             if (!is_readable($absPath)) {
-                $this->issues['critical'][] = "Fichier JSON non lisible (permissions) : {$relPath}";
+                $this->issues['critical'][] = "JSON file unreadable (permissions):{$relPath}";
                 continue;
             }
 
             $content = (string)@file_get_contents($absPath);
             $decoded = json_decode($content, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
-                $this->issues['critical'][] = "Erreur de syntaxe JSON dans {$relPath} : " . json_last_error_msg();
+                $this->issues['critical'][] = "JSON syntax error in {$relPath}:" . json_last_error_msg();
                 continue;
             }
 
             $this->stats['json_files_valid']++;
 
             if (!is_writable($absPath)) {
-                $this->issues['warning'][] = "Fichier JSON en lecture seule (non modifiable) : {$relPath}";
+                $this->issues['warning'][] = "Read-only JSON file (cannot be modified): {$relPath}";
             }
 
             // Vérification des doublons d'IDs dans les listes
@@ -177,7 +177,7 @@ class DataInspector
                     }
                 }
                 if ($hasDuplicates) {
-                    $this->issues['warning'][] = "Doublons d'identifiants (IDs identiques) détectés dans {$relPath}.";
+                    $this->issues['warning'][] = "Duplicate identifiers (identical IDs) detected in {$relPath}.";
                 }
             }
         }
@@ -214,7 +214,7 @@ class DataInspector
                 $targetSlug = $matches[1];
                 if (!empty($targetSlug) && !is_numeric($targetSlug) && !in_array($targetSlug, $pageSlugs, true)) {
                     $this->stats['orphan_menu_items']++;
-                    $this->issues['warning'][] = "Lien de menu rompu : '{$name}' pointe vers la page inexistante '{$targetSlug}'";
+                    $this->issues['warning'][] = "Broken menu link: '{$name}' points to the non-existent page '{$targetSlug}'";
                 }
             }
         }
@@ -251,7 +251,7 @@ class DataInspector
                     $orphans = array_diff($catItems, $existingPostIds);
                     if (!empty($orphans)) {
                         $this->stats['orphan_category_refs'] += count($orphans);
-                        $this->issues['info'][] = "Catégorie '" . ($cat['label'] ?? $cat['name'] ?? 'Inconnue') . "' contient des références à des articles supprimés (IDs: " . implode(', ', $orphans) . ")";
+                        $this->issues['info'][] = "Category '" . ($cat['label'] ?? $cat['name'] ?? 'Inconnue') . "' contains references to deleted articles (IDs:" . implode(', ', $orphans) . ")";
                     }
                 }
             }
@@ -264,7 +264,7 @@ class DataInspector
                 $postId = (int)$matches[1];
                 if (!in_array($postId, $existingPostIds, true)) {
                     $this->stats['orphan_comments']++;
-                    $this->issues['warning'][] = "Fichier de commentaires orphelin détecté : " . basename($cf) . " (article ID {$postId} supprimé)";
+                    $this->issues['warning'][] = "Orphaned comment file detected:" . basename($cf) . " (post ID {$postId} removed)";
                 }
             }
         }
@@ -317,7 +317,7 @@ class DataInspector
 
                     if ($jsonCount !== $sqlCount) {
                         $this->stats['cross_storage_synced'] = false;
-                        $this->issues['warning'][] = "Désynchronisation multi-stockage ({$name}) : {$jsonCount} enregistrement(s) en JSON vs {$sqlCount} en base SQL.";
+                        $this->issues['warning'][] = "Multi-storage desynchronization ({$name}): {$jsonCount} record(s) in JSON vs {$sqlCount} in the SQL database.";
                     }
                 }
             } catch (\Throwable $e) {

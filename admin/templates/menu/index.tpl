@@ -1,25 +1,25 @@
 <div class="menus-admin-wrap" id="menusAdminWrap" data-location="{{activeLocation}}" data-csrf="{{csrfToken}}">
     <div class="menus-top-bar">
         <div>
-            <h1 class="menus-page-title"><i class="fa-solid fa-bars-staggered"></i> Gestion des Menus</h1>
-            <p class="menus-page-sub">Assemblez les menus du site indépendamment du contenu des pages.</p>
+            <h1 class="menus-page-title"><i class="fa-solid fa-bars-staggered"></i> Menu Management</h1>
+            <p class="menus-page-sub">Assemble the site menus independently of the page content.</p>
         </div>
         <a href="/admin/page" class="menus-btn-secondary">
-            <i class="fa-regular fa-file-lines"></i> Gérer les Pages CMS
+            <i class="fa-regular fa-file-lines"></i> Manage Pages
         </a>
     </div>
 
     <div class="menus-location-tabs">
         <a href="/admin/menus?location=main" class="menus-loc-tab {% if activeLocation == 'main' %}is-active{% endif %}">
-            <i class="fa-solid fa-compass"></i> Menu principal
+            <i class="fa-solid fa-compass"></i> Main menu
             <span class="loc-badge" id="count-main">{{counts.main|default(0)}}</span>
         </a>
         <a href="/admin/menus?location=avatar" class="menus-loc-tab {% if activeLocation == 'avatar' %}is-active{% endif %}">
-            <i class="fa-solid fa-user-circle"></i> Menu Avatar
+            <i class="fa-solid fa-user-circle"></i> Avatar Menu
             <span class="loc-badge" id="count-avatar">{{counts.avatar|default(0)}}</span>
         </a>
         <a href="/admin/menus?location=footer" class="menus-loc-tab {% if activeLocation == 'footer' %}is-active{% endif %}">
-            <i class="fa-solid fa-shoe-prints"></i> Pied de page
+            <i class="fa-solid fa-shoe-prints"></i> Footer
             <span class="loc-badge" id="count-footer">{{counts.footer|default(0)}}</span>
         </a>
     </div>
@@ -29,17 +29,17 @@
     <div class="menus-grid">
         <!-- Colonne Gauche : Sources disponibles -->
         <aside class="menus-sources-col">
-            <h2 class="menus-col-title">Ajouter au menu</h2>
+            <h2 class="menus-col-title">Add to menu</h2>
 
             <!-- Accordéon Pages CMS -->
             <details class="source-box" open>
-                <summary><i class="fa-regular fa-file-lines"></i> Pages CMS</summary>
+                <summary><i class="fa-regular fa-file-lines"></i> Pages </summary>
                 <div class="source-body">
-                    <input type="search" id="filterPagesInput" class="source-search" placeholder="Filtrer les pages...">
+                    <input type="search" id="filterPagesInput" class="source-search" placeholder="Filter pages...">
                     <div id="sourcePagesList" class="source-check-list"></div>
                     <div class="source-actions">
                         <button type="button" class="menus-btn-primary" onclick="addCheckedSources('page')">
-                            <i class="fa-solid fa-plus"></i> Ajouter les pages
+                            <i class="fa-solid fa-plus"></i>Add pages
                         </button>
                     </div>
                 </div>
@@ -47,13 +47,13 @@
 
             <!-- Accordéon Plugins / Modules -->
             <details class="source-box" open>
-                <summary><i class="fa-solid fa-puzzle-piece"></i> Modules & Plugins</summary>
+                <summary><i class="fa-solid fa-puzzle-piece"></i> Modules & Plugins </summary>
                 <div class="source-body">
-                    <input type="search" id="filterPluginsInput" class="source-search" placeholder="Filtrer les modules...">
+                    <input type="search" id="filterPluginsInput" class="source-search" placeholder="Filter modules...">
                     <div id="sourcePluginsList" class="source-check-list"></div>
                     <div class="source-actions">
                         <button type="button" class="menus-btn-primary" onclick="addCheckedSources('plugin')">
-                            <i class="fa-solid fa-plus"></i> Ajouter les modules
+                            <i class="fa-solid fa-plus"></i> Add the modules
                         </button>
                     </div>
                 </div>
@@ -61,20 +61,20 @@
 
             <!-- Accordéon Lien personnalisé -->
             <details class="source-box">
-                <summary><i class="fa-solid fa-link"></i> Lien personnalisé</summary>
+                <summary><i class="fa-solid fa-link"></i> Personalized link </summary>
                 <form class="source-body source-form" onsubmit="addCustomUrl(event)">
-                    <label>Libellé
-                        <input type="text" id="customUrlLabel" placeholder="Ex: Notre page Facebook" required>
+                    <label>Label
+                        <input type="text" id="customUrlLabel" placeholder="E.g., Our Facebook page" required>
                     </label>
                     <label>URL
-                        <input type="text" id="customUrlTarget" placeholder="https://... ou /chemin" required>
+                        <input type="text" id="customUrlTarget" placeholder="https://... or /path" required>
                     </label>
                     <label class="inline-check">
-                        <input type="checkbox" id="customUrlBlank"> Ouvrir dans un nouvel onglet
+                        <input type="checkbox" id="customUrlBlank"> Open in a new tab
                     </label>
                     <div class="source-actions">
                         <button type="submit" class="menus-btn-primary">
-                            <i class="fa-solid fa-plus"></i> Ajouter le lien
+                            <i class="fa-solid fa-plus"></i> Add the link
                         </button>
                     </div>
                 </form>
@@ -82,17 +82,17 @@
 
             <!-- Accordéon Dossier -->
             <details class="source-box">
-                <summary><i class="fa-regular fa-folder-open"></i> Dossier (menu déroulant)</summary>
+                <summary><i class="fa-regular fa-folder-open"></i>Folder (drop-down menu) </summary>
                 <form class="source-body source-form" onsubmit="addFolderItem(event)">
-                    <label>Nom du dossier
-                        <input type="text" id="folderLabel" placeholder="Ex: Découvrir" required>
+                    <label>Folder name
+                        <input type="text" id="folderLabel" placeholder="Ex: Discover" required>
                     </label>
-                    <label>Icône (optionnel)
+                    <label>Icon (optional)
                         <input type="text" id="folderIcon" placeholder="ex: fa-solid fa-compass">
                     </label>
                     <div class="source-actions">
                         <button type="submit" class="menus-btn-primary">
-                            <i class="fa-solid fa-folder-plus"></i> Ajouter le dossier
+                            <i class="fa-solid fa-folder-plus"></i> Add the folder
                         </button>
                     </div>
                 </form>
@@ -103,11 +103,11 @@
         <section class="menus-tree-col">
             <div class="menus-tree-header">
                 <div>
-                    <h2 class="menus-col-title">Structure du menu</h2>
-                    <small class="menus-hint">Glissez-déposez ou utilisez les flèches pour réordonner et créer des sous-menus (y compris pour les plugins).</small>
+                    <h2 class="menus-col-title">Menu structure</h2>
+                    <small class="menus-hint">Drag and drop or use the arrows to reorder and create submenus (including for plugins).</small>
                 </div>
                 <button type="button" id="btnSaveOrder" class="menus-btn-save" onclick="persistCurrentOrder()">
-                    <i class="fa-solid fa-floppy-disk"></i> Enregistrer l'ordre
+                    <i class="fa-solid fa-floppy-disk"></i> Save the order
                 </button>
             </div>
 
@@ -196,7 +196,7 @@ function renderSourcePages(query) {
     const q = (query || '').trim().toLowerCase();
     const filtered = pagesData.filter(p => !q || p.name.toLowerCase().includes(q));
     if (!filtered.length) {
-        box.innerHTML = '<div class="menus-source-empty">Aucune page trouvée.</div>';
+        box.innerHTML = '<div class="menus-source-empty">No page found.</div>';
         return;
     }
     box.innerHTML = filtered.map(p => {
@@ -206,8 +206,8 @@ function renderSourcePages(query) {
             <input type="checkbox" class="src-check-page" value="${esc(p.id)}" data-label="${esc(p.name)}" ${already ? 'disabled' : ''}>
             <span>${esc(p.name)}</span>
             ${already
-                ? '<span class="source-added-badge">Déjà dans le menu</span>'
-                : (p.isHidden ? '<small>Brouillon</small>' : (p.isHomepage ? '<small>Accueil</small>' : ''))}
+                ? '<span class="source-added-badge">Already on the menu</span>'
+                : (p.isHidden ? '<small>Draft</small>' : (p.isHomepage ? '<small>Welcome</small>' : ''))}
         </label>`;
     }).join('');
 }
@@ -219,7 +219,7 @@ function renderSourcePlugins(query) {
     const q = (query || '').trim().toLowerCase();
     const filtered = catalogData.filter(m => !q || m.label.toLowerCase().includes(q) || m.plugin.toLowerCase().includes(q));
     if (!filtered.length) {
-        box.innerHTML = '<div class="menus-source-empty">Aucun module public.</div>';
+        box.innerHTML = '<div class="menus-source-empty">No public modules. </div>';
         return;
     }
     box.innerHTML = filtered.map(m => {
@@ -229,7 +229,7 @@ function renderSourcePlugins(query) {
             <input type="checkbox" class="src-check-plugin" value="${esc(m.key)}" data-label="${esc(m.label)}" data-icon="${esc(m.icon)}" ${already ? 'disabled' : ''}>
             <i class="${esc(m.icon)}"></i>
             <span>${esc(m.label)}</span>
-            ${already ? '<span class="source-added-badge">Déjà dans le menu</span>' : `<small>${esc(m.plugin)}</small>`}
+            ${already ? '<span class="source-added-badge">Already on menu </span>' : `<small>${esc(m.plugin)}</small>`}
         </label>`;
     }).join('');
 }
@@ -242,7 +242,7 @@ async function apiPost(url, params) {
     const data = await resp.json();
     if (data.csrfToken) csrfToken = data.csrfToken;
     if (!resp.ok || !data.success) {
-        throw new Error(data.error || 'Erreur serveur');
+        throw new Error(data.error || 'Server error');
     }
     if (Array.isArray(data.tree)) treeData = data.tree;
     if (data.counts) updateCounts(data.counts);
@@ -253,7 +253,7 @@ async function addCheckedSources(kind) {
     const selector = kind === 'page' ? '.src-check-page:checked:not(:disabled)' : '.src-check-plugin:checked:not(:disabled)';
     const checks = Array.from(document.querySelectorAll(selector));
     if (!checks.length) {
-        showToast('Cochez au moins un élément non présent à ajouter.', true);
+        showToast('Select at least one item not currently present to add.', true);
         return;
     }
     const items = checks.map(c => ({
@@ -297,7 +297,7 @@ async function addCustomUrl(e) {
         urlEl.value = '';
         blankEl.checked = false;
         renderTree();
-        showToast('Lien personnalisé ajouté.');
+        showToast('Custom link added.');
     } catch (err) {
         showToast(err.message, true);
     }
@@ -320,18 +320,18 @@ async function addFolderItem(e) {
         labelEl.value = '';
         iconEl.value = '';
         renderTree();
-        showToast('Dossier ajouté au menu.');
+        showToast('Folder added to menu.');
     } catch (err) {
         showToast(err.message, true);
     }
 }
 
-function visLabel(mode) {
-    return { public: 'Public', guest: 'Invités', logged: 'Connectés', admin: 'Admin' }[mode] || 'Public';
+function visLabel(mode) {   
+		return { public: 'Public', guest: 'Guests', logged: 'Logged in', admin: 'Admin' }[mode] || 'Public';
 }
 
 function typeLabel(type) {
-    return { page: 'Page', plugin: 'Plugin', url: 'Lien', folder: 'Dossier' }[type] || type;
+		return { page: 'Page', plugin: 'Plugin', url: 'Link', folder: 'Folder' }[type] || kind;
 }
 
 function renderTree() {
@@ -339,7 +339,7 @@ function renderTree() {
     const container = document.getElementById('menuTreeContainer');
     if (!container) return;
     if (!treeData.length) {
-        container.innerHTML = `<div class="menu-empty-state"><i class="fa-regular fa-compass menus-empty-icon"></i>Aucun élément dans cet emplacement.<br>Ajoutez des pages, plugins ou liens depuis la colonne de gauche.</div>`;
+        container.innerHTML = `<div class="menu-empty-state"><i class="fa-regular fa-compass menus-empty-icon"></i>No items in this location.<br>Add pages, plugins, or links from the left-hand column.</div>`;
         return;
     }
     container.innerHTML = treeData.map((node, idx) => renderNodeHtml(node, 0, idx, treeData.length)).join('');
@@ -354,7 +354,7 @@ function renderNodeHtml(node, parentId, idx, siblingsLen) {
     const childrenHtml = (node.children && node.children.length)
         ? `<div class="menu-node-children">${node.children.map((c, ci) => renderNodeHtml(c, idStr, ci, node.children.length)).join('')}</div>`
         : '';
-    const statusWarn = !node.targetActive ? `<span class="menu-vis-pill menu-vis-pill-warn">Cible inactive</span>` : '';
+    const statusWarn = !node.targetActive ? `<span class="menu-vis-pill menu-vis-pill-warn">Inactive target</span>` : '';
 
     return `
         <div class="menu-node-wrap" data-id="${idAttr}">
@@ -366,7 +366,7 @@ function renderNodeHtml(node, parentId, idx, siblingsLen) {
                  ondrop="onNodeDrop(event, '${idAttr}')"
                  ondragend="onNodeDragEnd()">
                 <div class="menu-node-bar">
-                    <span class="menu-drag-handle" title="Glisser pour déplacer"><i class="fa-solid fa-grip-vertical"></i></span>
+                    <span class="menu-drag-handle" title="Drag to move"><i class="fa-solid fa-grip-vertical"></i></span>
                     <div class="menu-node-title">
                         ${node.icon ? `<i class="${esc(node.icon)}"></i>` : ''}
                         <span>${esc(node.label)}</span>
@@ -375,57 +375,57 @@ function renderNodeHtml(node, parentId, idx, siblingsLen) {
                         ${statusWarn}
                     </div>
                     <div class="menu-node-tools">
-                        <button type="button" class="menu-icon-btn" title="Monter" ${idx === 0 ? 'disabled' : ''} onclick="moveNode('${idAttr}', -1)"><i class="fa-solid fa-arrow-up"></i></button>
-                        <button type="button" class="menu-icon-btn" title="Descendre" ${idx === siblingsLen - 1 ? 'disabled' : ''} onclick="moveNode('${idAttr}', 1)"><i class="fa-solid fa-arrow-down"></i></button>
-                        <button type="button" class="menu-icon-btn" title="Mettre en sous-menu" ${idx === 0 ? 'disabled' : ''} onclick="indentNode('${idAttr}')"><i class="fa-solid fa-indent"></i></button>
-                        <button type="button" class="menu-icon-btn" title="Remonter d'un niveau" ${isRoot ? 'disabled' : ''} onclick="outdentNode('${idAttr}')"><i class="fa-solid fa-outdent"></i></button>
-                        <button type="button" class="menu-icon-btn" title="Modifier" onclick="toggleNodeEditor('${idAttr}')"><i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-pen'}"></i></button>
+                        <button type="button" class="menu-icon-btn" title="To go up" ${idx === 0 ? 'disabled' : ''} onclick="moveNode('${idAttr}', -1)"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button type="button" class="menu-icon-btn" title="To come down" ${idx === siblingsLen - 1 ? 'disabled' : ''} onclick="moveNode('${idAttr}', 1)"><i class="fa-solid fa-arrow-down"></i></button>
+                        <button type="button" class="menu-icon-btn" title="Move to submenu" ${idx === 0 ? 'disabled' : ''} onclick="indentNode('${idAttr}')"><i class="fa-solid fa-indent"></i></button>
+                        <button type="button" class="menu-icon-btn" title="Go up one level" ${isRoot ? 'disabled' : ''} onclick="outdentNode('${idAttr}')"><i class="fa-solid fa-outdent"></i></button>
+                        <button type="button" class="menu-icon-btn" title="Edit" onclick="toggleNodeEditor('${idAttr}')"><i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-pen'}"></i></button>
                     </div>
                 </div>
                 ${isOpen ? `
                 <form class="menu-node-editor" onsubmit="saveNodeEdit(event, '${idAttr}')">
-                    <label>Libellé dans le menu
+                    <label>Label in the menu
                         <input type="text" name="label" value="${esc(node.label)}" required>
                     </label>
                     <label>Visibilité
-                        <select name="visibility_mode">
-                            <option value="public" ${visMode === 'public' ? 'selected' : ''}>Public (tout le monde)</option>
-                            <option value="guest" ${visMode === 'guest' ? 'selected' : ''}>Visiteurs non connectés</option>
-                            <option value="logged" ${visMode === 'logged' ? 'selected' : ''}>Membres connectés</option>
-                            <option value="admin" ${visMode === 'admin' ? 'selected' : ''}>Administrateurs uniquement</option>
+                        <select name="visibility_mode"> 
+						<option value="public" ${visMode === 'public' ? 'selected' : ''}>Public (everyone)</option> 
+						<option value="guest" ${visMode === 'guest' ? 'selected' : ''}>Visitors not logged in</option>
+						<option value="logged" ${visMode === 'logged' ? 'selected' : ''}>Logged-in members</option>   
+						<option value="admin" ${visMode === 'admin' ? 'selected' : ''}>Administrators only</option>
                         </select>
                     </label>
                     ${node.type === 'url' ? `
-                    <label>URL cible
+                    <label>Target URL
                         <input type="text" name="target_ref" value="${esc(node.targetRef)}" required>
                     </label>` : `
-                    <label>Cible liée
+                    <label>Linked target
                         <input type="text" value="${esc(node.targetLabel || node.url)}" disabled>
                     </label>`}
-                    <label>Icône FontAwesome
+                    <label>FontAwesome icon
                         <input type="text" name="icon" value="${esc(node.icon)}" placeholder="ex: fa-solid fa-star">
                     </label>
-                    <label>Classe CSS
+                    <label>CSS Class
                         <input type="text" name="css_class" value="${esc(node.cssClass)}">
                     </label>
-                    <label>Ouverture & État
+                    <label>Opening and Status
                         <div class="menu-editor-split">
                             <select name="target_attr">
-                                <option value="_self" ${node.targetAttr === '_self' ? 'selected' : ''}>Même onglet</option>
-                                <option value="_blank" ${node.targetAttr === '_blank' ? 'selected' : ''}>Nouvel onglet</option>
+                                <option value="_self" ${node.targetAttr === '_self' ? 'selected' : ''}>Same tab</option>
+                                <option value="_blank" ${node.targetAttr === '_blank' ? 'selected' : ''}>New tab</option>
                             </select>
                             <select name="is_enabled">
-                                <option value="1" ${node.isEnabled ? 'selected' : ''}>Affiché</option>
-                                <option value="0" ${!node.isEnabled ? 'selected' : ''}>Masqué</option>
+                                <option value="1" ${node.isEnabled ? 'selected' : ''}>Poster</option>
+                                <option value="0" ${!node.isEnabled ? 'selected' : ''}>Mask</option>
                             </select>
                         </div>
                     </label>
                     <div class="menu-editor-footer">
                         <button type="button" class="menu-btn-danger" onclick="removeNode('${idAttr}')">
-                            <i class="fa-solid fa-trash"></i> Retirer du menu
+                            <i class="fa-solid fa-trash"></i> Remove from menu
                         </button>
                         <button type="submit" class="menus-btn-primary">
-                            <i class="fa-solid fa-check"></i> Appliquer
+                            <i class="fa-solid fa-check"></i> Apply
                         </button>
                     </div>
                 </form>
@@ -460,14 +460,14 @@ async function saveNodeEdit(e, id) {
     try {
         await apiPost('/admin/menus/update', payload);
         renderTree();
-        showToast('Élément mis à jour.');
+        showToast('Item updated.');
     } catch (err) {
         showToast(err.message, true);
     }
 }
 
 async function removeNode(id) {
-    if (!confirm('Retirer cet élément du menu ? (La page ou le plugin associé reste intact.)')) return;
+    if (!confirm('Remove this item from the menu? (The associated page or plugin remains intact.))')) return;
     const key = idKey(id);
     try {
         openEditors.delete(key);
@@ -601,7 +601,7 @@ async function persistCurrentOrder() {
     const order = flattenOrder(treeData);
     try {
         await apiPost('/admin/menus/save-order', { location: activeLocation, order });
-        showToast('Ordre du menu enregistré.');
+        showToast('Menu order saved.');
     } catch (err) {
         showToast(err.message, true);
     }

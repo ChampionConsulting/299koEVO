@@ -45,12 +45,12 @@
         </p>
         <div style="background: #f9f9f9; padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 20px;">
             <header style="margin-bottom: 10px; font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 5px;">
-                Conditions d'affichage</header>
+                Display conditions</header>
 
             <div id="conditions-container">
                 <input type="hidden" name="conditions" id="conditions" value="{{pageItem.getConditions()|json_encode}}" />
                 <div id="conditions-list" style="margin-bottom: 10px;"></div>
-                <button type="button" class="button tiny secondary" id="add-condition-btn">+ Ajouter une condition</button>
+                <button type="button" class="button tiny secondary" id="add-condition-btn">+ Add a condition</button>
             </div>
 
             <script>
@@ -80,7 +80,7 @@
                     function render() {
                         listContainer.innerHTML = '';
                         if (conditions.length === 0) {
-                            listContainer.innerHTML = '<div style="font-style:italic; color:#999; padding:5px;">Aucune condition (Visible par défaut)</div>';
+                            listContainer.innerHTML = '<div style="font-style:italic; color:#999; padding:5px;">No condition (Visible by default)</div>';
                         }
 
                         conditions.forEach((cond, index) => {
@@ -128,7 +128,7 @@
                                         
                                         const fillOptions = (opts) => {
                                             const currentVal = cond[fname];
-                                            input.innerHTML = '<option value="">-- Sélectionner --</option>';
+                                            input.innerHTML = '<option value="">-- Select --</option>';
                                             Object.keys(opts).forEach(okey => {
                                                 const opt = document.createElement('option');
                                                 opt.value = okey;
@@ -172,7 +172,7 @@
                                     } else if (field.type === 'boolean') {
                                         input = document.createElement('select');
                                         input.style.margin = '0';
-                                        input.innerHTML = '<option value="1">Oui</option><option value="0">Non</option>';
+                                        input.innerHTML = '<option value="1">Yes</option><option value="0">No</option>';
                                         input.value = (cond[fname] === true || cond[fname] === "1") ? "1" : "0";
                                     } else {
                                         input = document.createElement('input');

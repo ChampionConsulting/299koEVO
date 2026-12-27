@@ -33,25 +33,25 @@ class PluginInspector
     /**
      * Fonctions PHP hautement dangereuses proscrites dans les extensions
      */
-    protected static array $proscribedFunctions = [
-        'exec'          => 'Exécution de commande système arbitraire',
-        'shell_exec'    => 'Exécution de commande shell arbitraire',
-        'system'        => 'Exécution de commande système directe',
-        'passthru'      => 'Passage direct de commande vers la sortie standard',
-        'proc_open'     => 'Ouverture de processus système arbitraire',
-        'popen'         => 'Ouverture de flux vers un processus externe',
-        'pcntl_exec'    => 'Exécution d\'un binaire système via pcntl',
-        'eval'          => 'Évaluation dynamique de code PHP arbitraire',
-        'create_function' => 'Création dynamique de fonction obsolète et vulnérable',
+    protected static array $proscribedFunctions = [  
+	'exec'          => 'Execution of arbitrary system commands', 
+	'shell_exec'    => 'Execution of arbitrary shell commands',
+	'system'        => 'Direct execution of system commands',   
+	'passthru'      => 'Direct passing of commands to standard output', 
+	'proc_open'     => 'Opening of arbitrary system processes',       
+	'popen'         => 'Opening of streams to external processes',   
+	'pcntl_exec'    => 'Execution of a system binary via pcntl',     
+	'eval'          => 'Dynamic evaluation of arbitrary PHP code',   
+	'create_function' => 'Dynamic creation of deprecated and vulnerable functions',
     ];
 
     /**
      * Fichiers ou motifs sensibles interdits d'accès direct
      */
-    protected static array $forbiddenPatterns = [
-        '/\.env\b/i'            => 'Tentative de lecture du fichier d\'environnement .env',
-        '/data\/core\/key\.php/i'=> 'Tentative d\'accès à la clé de chiffrement principale key.php',
-        '/\.git\b/i'            => 'Tentative d\'accès au dépôt de versioning .git',
+    protected static array $forbiddenPatterns = [  
+	'/\.env\b/i' => 'Attempting to read the environment file .env',
+	'/data\/core\/key\.php/i' => 'Attempting to access the main encryption key key.php',  
+	'/\.git\b/i' => 'Attempting to access the version control repository .git',
     ];
 
     /**
@@ -63,7 +63,7 @@ class PluginInspector
         $targetDir = rtrim($baseDir, '/\\') . DIRECTORY_SEPARATOR . $slug;
 
         if (!is_dir($targetDir)) {
-            return $this->buildFailureReport($slug, "Le dossier de l'extension '{$slug}' n'existe pas dans {$baseDir}.");
+            return $this->buildFailureReport($slug, "The folder for the extension '{$slug}' does not exist in {$baseDir}.");
         }
 
         return $this->inspectDirectory($targetDir, $type, $slug);
@@ -116,12 +116,12 @@ class PluginInspector
     public function inspectZip(string $zipPath, string $type = 'plugin'): array
     {
         if (!is_file($zipPath) || !is_readable($zipPath)) {
-            return $this->buildFailureReport(basename($zipPath), "Le fichier ZIP est introuvable ou illisible.");
+            return $this->buildFailureReport(basename($zipPath), "The ZIP file cannot be found or is unreadable.");
         }
 
         $zip = new ZipArchive();
         if ($zip->open($zipPath) !== true) {
-            return $this->buildFailureReport(basename($zipPath), "Impossible d'ouvrir l'archive ZIP (fichier corrompu).");
+            return $this->buildFailureReport(basename($zipPath), "Unable to open the ZIP archive(fichier corrompu).");
         }
 
         // Création d'un dossier temporaire isolé
@@ -167,14 +167,14 @@ class PluginInspector
             'analyzed_at'   => time(),
             'metadata'      => [],
             'files_stats'   => [
-                'total_files' => 0,
-                'php_files'   => 0,
-                'tpl_files'   => 0,
-                'css_files'   => 0,
-                'js_files'    => 0,
-                'total_lines' => 0,
-                'size_bytes'  => 0,
-                'size_formatted' => '0 B',
+            'total_files' => 0,
+            'php_files'   => 0,
+            'tpl_files'   => 0,
+            'css_files'   => 0,
+            'js_files'    => 0,
+            'total_lines' => 0,
+            'size_bytes'  => 0,
+            'size_formatted' => '0 B',
             ],
             'issues'        => [
                 self::SEVERITY_CRITICAL => [],
@@ -182,13 +182,13 @@ class PluginInspector
                 self::SEVERITY_INFO     => [],
             ],
             'hooks'         => [
-                'registered' => [],
-                'called'     => [],
+            'registered' => [],
+            'called'     => [],
             ],
             'security'      => [
-                'csrf_compliant' => true,
-                'clean_syntax'   => true,
-                'safe_functions' => true,
+            'csrf_compliant' => true,
+            'clean_syntax'   => true,
+            'safe_functions' => true,
             ],
         ];
 
@@ -232,14 +232,14 @@ class PluginInspector
         }
 
         if (!file_exists($infosPath)) {
-            $this->addIssue($report, self::SEVERITY_CRITICAL, 'Fichier de métadonnées infos.json manquant.');
+            $this->addIssue($report, self::SEVERITY_CRITICAL, 'Metadata file infos.json is missing.');
             return;
         }
 
         $content = @file_get_contents($infosPath);
         $json = json_decode($content, true);
         if (!is_array($json)) {
-            $this->addIssue($report, self::SEVERITY_CRITICAL, 'Le fichier infos.json contient un JSON invalide ou malformé.');
+            $this->addIssue($report, self::SEVERITY_CRITICAL, 'The infos.json file contains invalid or malformed JSON.');
             return;
         }
 
@@ -249,23 +249,23 @@ class PluginInspector
         $requiredFields = ['name', 'version', 'description'];
         foreach ($requiredFields as $field) {
             if (empty($json[$field])) {
-                $this->addIssue($report, self::SEVERITY_WARNING, "Champ obligatoire '{$field}' manquant ou vide dans infos.json.");
+                $this->addIssue($report, self::SEVERITY_WARNING, "Required field '{$field}' is missing or empty in infos.json.");
             }
         }
         if (empty($json['author']) && empty($json['authorEmail']) && empty($json['authorWebsite'])) {
-            $this->addIssue($report, self::SEVERITY_WARNING, "Champ d'identification auteur ('author' ou 'authorEmail') manquant dans infos.json.");
+            $this->addIssue($report, self::SEVERITY_WARNING, "Author identification field ('author' or 'authorEmail') missing in infos.json.");
         }
 
         // Vérification de la correspondance du slug ou du nom
         $declaredSlug = !empty($json['slug']) ? trim($json['slug']) : trim($json['name'] ?? '');
         if (!empty($declaredSlug) && strtolower($declaredSlug) !== strtolower($slug)) {
-            $this->addIssue($report, self::SEVERITY_WARNING, "Divergence d'identifiant : le dossier s'appelle '{$slug}' alors que infos.json déclare '{$declaredSlug}'.");
+            $this->addIssue($report, self::SEVERITY_WARNING, "Identifier discrepancy: the folder is called '{$slug}' while infos.json declares '{$declaredSlug}'.");
         }
 
         // Vérification de la version (format semver)
         if (!empty($json['version'])) {
             if (!preg_match('/^\d+\.\d+(\.\d+)?([a-zA-Z0-9_\-\.]+)?$/', (string)$json['version'])) {
-                $this->addIssue($report, self::SEVERITY_WARNING, "Le format de version '{$json['version']}' ne respecte pas le standard sémantique.");
+                $this->addIssue($report, self::SEVERITY_WARNING, "The version format '{$json['version']}' does not comply with the semantic standard.");
             }
         }
 
@@ -273,12 +273,12 @@ class PluginInspector
         $coreVersion = defined('VERSION') ? VERSION : '0.3.5';
         if (!empty($json['minCoreVersion'])) {
             if (version_compare($coreVersion, $json['minCoreVersion'], '<')) {
-                $this->addIssue($report, self::SEVERITY_WARNING, "Cette extension requiert le Core v{$json['minCoreVersion']} minimum (actuel : v{$coreVersion}).");
+                $this->addIssue($report, self::SEVERITY_WARNING, "This extension requires the Core v{$json['minCoreVersion']} minimum (actuel : v{$coreVersion}).");
             }
         }
         if (!empty($json['maxCoreVersion'])) {
             if (version_compare($coreVersion, $json['maxCoreVersion'], '>')) {
-                $this->addIssue($report, self::SEVERITY_WARNING, "Cette extension déclare une compatibilité maximale jusqu'au Core v{$json['maxCoreVersion']} (actuel : v{$coreVersion}).");
+                $this->addIssue($report, self::SEVERITY_WARNING, "This extension declares maximum compatibility up to the Core v{$json['maxCoreVersion']} (actuel : v{$coreVersion}).");
             }
         }
 
@@ -292,7 +292,7 @@ class PluginInspector
                     if (strcasecmp($file, $slug . '.php') === 0) {
                         $foundClass = true;
                         if ($file !== $slug . '.php') {
-                            $this->addIssue($report, self::SEVERITY_WARNING, "Casse incohérente : le fichier principal s'appelle '{$file}' au lieu de '{$slug}.php'.");
+                            $this->addIssue($report, self::SEVERITY_WARNING, "Inconsistent case: the main file is called '{$file}' instead of '{$slug}.php'.");
                         }
                         break;
                     }
@@ -303,10 +303,10 @@ class PluginInspector
             }
         } elseif ($type === 'theme') {
             if (!file_exists($dir . DIRECTORY_SEPARATOR . 'layout.tpl')) {
-                $this->addIssue($report, self::SEVERITY_CRITICAL, "Fichier de gabarit principal 'layout.tpl' introuvable pour ce thème.");
+                $this->addIssue($report, self::SEVERITY_CRITICAL, "Main template file 'layout.tpl' not found for this theme.");
             }
             if (!file_exists($dir . DIRECTORY_SEPARATOR . 'styles.css')) {
-                $this->addIssue($report, self::SEVERITY_WARNING, "Feuille de styles principale 'styles.css' introuvable pour ce thème.");
+                $this->addIssue($report, self::SEVERITY_WARNING, "Main stylesheet 'styles.css' not found for this theme.");
             }
         }
     }
@@ -361,7 +361,7 @@ class PluginInspector
         // Vérification de cohérence CSRF globale
         if ($hasForm && !$hasCsrfToken) {
             $report['security']['csrf_compliant'] = false;
-            $this->addIssue($report, self::SEVERITY_WARNING, "Des formulaires POST ont été détectés sans trace apparente de protection CSRF (tokenField manquant).");
+            $this->addIssue($report, self::SEVERITY_WARNING, "POST forms were detected with no apparent sign of CSRF protection (tokenField manquant).");
         }
     }
 
@@ -380,7 +380,7 @@ class PluginInspector
             $tokens = @token_get_all($content, TOKEN_PARSE);
         } catch (\ParseError $e) {
             $report['security']['clean_syntax'] = false;
-            $this->addIssue($report, self::SEVERITY_CRITICAL, "Erreur de syntaxe PHP dans {$relativePath} à la ligne {$e->getLine()} : {$e->getMessage()}");
+            $this->addIssue($report, self::SEVERITY_CRITICAL, "PHP syntax error in {$relativePath} on line {$e->getLine()}: {$e->getMessage()}");
             return;
         }
 
@@ -393,7 +393,7 @@ class PluginInspector
             if (is_array($token) && $token[0] === T_EVAL) {
                 $line = $token[2];
                 $report['security']['safe_functions'] = false;
-                $this->addIssue($report, self::SEVERITY_CRITICAL, "Fonction critique interdite 'eval()' détectée dans {$relativePath} à la ligne {$line}.");
+                $this->addIssue($report, self::SEVERITY_CRITICAL, "Prohibited critical function 'eval()' detected in {$relativePath} on line {$line}.");
             }
 
             // Détection des appels de fonction T_STRING
@@ -419,7 +419,7 @@ class PluginInspector
                     if (!$isMethodCallOrDef && isset(self::$proscribedFunctions[$funcName])) {
                         $desc = self::$proscribedFunctions[$funcName];
                         $report['security']['safe_functions'] = false;
-                        $this->addIssue($report, self::SEVERITY_CRITICAL, "Fonction proscrite '{$funcName}()' détectée dans {$relativePath} à la ligne {$line} ({$desc}).");
+                        $this->addIssue($report, self::SEVERITY_CRITICAL, "Prohibited function '{$funcName}()' detected in {$relativePath} on line {$line} ({$desc}).");
                     }
 
                     // Détection des hooks enregistrés : $core->addHook(...) ou addHook(...)
@@ -450,7 +450,7 @@ class PluginInspector
 
         // Traversée de répertoires suspecte dans des includes
         if (preg_match('/(?:include|require)(?:_once)?\s*[\(\s][^\;]*\.\.[\/\\\\]/i', $content)) {
-            $this->addIssue($report, self::SEVERITY_WARNING, "Utilisation suspecte de '../' dans une directive include/require dans {$relativePath}.");
+            $this->addIssue($report, self::SEVERITY_WARNING, "Suspicious use of '../' in an include/require directive in {$relativePath}.");
         }
     }
 
@@ -470,7 +470,7 @@ class PluginInspector
             if (str_contains($content, 'tokenField') || str_contains($content, 'csrf_token') || str_contains($content, 'token')) {
                 $hasCsrfToken = true;
             } else {
-                $this->addIssue($report, self::SEVERITY_WARNING, "Formulaire POST sans tokenField visible dans le template {$relativePath}.");
+                $this->addIssue($report, self::SEVERITY_WARNING, "POST form without a visible tokenField in the template {$relativePath}.");
             }
         }
 

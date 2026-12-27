@@ -9,7 +9,7 @@
                 <i class="fa-solid fa-store"></i> {{Lang.pluginsmanager.open-marketplace}}
             </a>
             <a class="button small" href="{ ROUTER.generate("pluginsmanager-inspect-all") }">
-                <i class="fa-solid fa-shield-halved"></i> Audit de sécurité
+                <i class="fa-solid fa-shield-halved"></i> Security audit
             </a>
         </div>
     </header>
@@ -20,17 +20,17 @@
             <div class="pm-toolbar-top">
                 <div class="pm-search-wrap">
                     <i class="fa-solid fa-magnifying-glass pm-search-icon"></i>
-                    <input type="search" id="pmSearchInput" class="pm-search-input" placeholder="Rechercher par nom, slug, mot-clé..." autocomplete="off">
+                    <input type="search" id="pmSearchInput" class="pm-search-input" placeholder="Search by name, slug, keyword..." autocomplete="off">
                     <button type="button" id="pmSearchClear" class="pm-search-clear" title="Effacer" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
                 <div class="pm-sort-wrap">
-                    <label for="pmSortSelect"><i class="fa-solid fa-arrow-down-a-z"></i> Trier par :</label>
-                    <select id="pmSortSelect" class="pm-sort-select">
-                        <option value="name-asc">Nom (A - Z)</option>
-                        <option value="name-desc">Nom (Z - A)</option>
-                        <option value="priority-asc">Priorité (1 - 9)</option>
-                        <option value="priority-desc">Priorité (9 - 1)</option>
+                    <label for="pmSortSelect"><i class="fa-solid fa-arrow-down-a-z"></i> Sort by :</label>
+                    <select id="pmSortSelect" class="pm-sort-select"> 
+					<option value="name-asc">Name (A - Z)</option>  
+					<option value="name-desc">Name (Z - A)</option>   
+					<option value="priority-asc">Priority (1 - 9)</option> 
+					<option value="priority-desc">Priority (9 - 1)</option>
                     </select>
                 </div>
             </div>
@@ -38,16 +38,16 @@
             <!-- Filter Pills Row with KPI counts -->
             <div class="pm-filters-bar">
                 <button type="button" class="pm-filter-pill is-active" data-filter="all">
-                    <i class="fa-solid fa-layer-group"></i> Tous <span class="pm-pill-badge">{{pluginStats.total}}</span>
+                    <i class="fa-solid fa-layer-group"></i> All <span class="pm-pill-badge">{{pluginStats.total}}</span>
                 </button>
                 <button type="button" class="pm-filter-pill" data-filter="active">
-                    <i class="fa-solid fa-circle-check" style="color:#10b981;"></i> Actifs <span class="pm-pill-badge">{{pluginStats.active}}</span>
+                    <i class="fa-solid fa-circle-check" style="color:#10b981;"></i> Active <span class="pm-pill-badge">{{pluginStats.active}}</span>
                 </button>
                 <button type="button" class="pm-filter-pill" data-filter="inactive">
-                    <i class="fa-solid fa-circle-xmark" style="color:#94a3b8;"></i> Inactifs <span class="pm-pill-badge">{{pluginStats.inactive}}</span>
+                    <i class="fa-solid fa-circle-xmark" style="color:#94a3b8;"></i> Inactive <span class="pm-pill-badge">{{pluginStats.inactive}}</span>
                 </button>
                 <button type="button" class="pm-filter-pill" data-filter="settings">
-                    <i class="fa-solid fa-sliders" style="color:#3b82f6;"></i> Configurables <span class="pm-pill-badge">{{pluginStats.configurable}}</span>
+                    <i class="fa-solid fa-sliders" style="color:#3b82f6;"></i> Configurable <span class="pm-pill-badge">{{pluginStats.configurable}}</span>
                 </button>
                 {% if pluginStats.maintenance > 0 %}
                 <button type="button" class="pm-filter-pill" data-filter="maintenance">
@@ -78,11 +78,11 @@
                 <table class="pm-table">
                     <thead>
                         <tr>
-                            <th style="min-width:280px;">Extension</th>
-                            <th style="width:140px;">Statut</th>
-                            <th style="width:110px;">Priorité</th>
-                            <th style="width:90px;text-align:center;">Actif</th>
-                            <th style="min-width:180px;text-align:right;">Actions</th>
+						<th style="min-width:280px;">Extension</th> 
+						<th style="width:140px;">Status</th>       
+						<th style="width:110px;">Priority</th>     
+						<th style="width:90px;text-align:center;">Active</th> 
+						<th style="min-width:180px;text-align:right;">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="pmTableBody">
@@ -133,12 +133,12 @@
                                             </span>
                                         {% ELSE %}
                                             <span class="pm-status-badge status-active">
-                                                <span class="pm-dot"></span> Actif
+                                                <span class="pm-dot"></span> Active
                                             </span>
                                         {% ENDIF %}
                                     {% ELSE %}
                                         <span class="pm-status-badge status-inactive">
-                                            <span class="pm-dot"></span> Inactif
+                                            <span class="pm-dot"></span> Inactive
                                         </span>
                                     {% ENDIF %}
                                 </td>
@@ -146,7 +146,7 @@
                                 <!-- Priority Dropdown -->
                                 <td>
                                     <div class="pm-priority-wrap">
-                                        <select class="pm-priority-select" name="priority[{{plugin.getName()}}]" title="Ordre d'exécution du plugin (1 = haute priorité)" onchange="document.getElementById('pluginsmanagerForm').submit();">
+                                        <select class="pm-priority-select" name="priority[{{plugin.getName()}}]" title="Plugin execution order (1 = haute priorité)" onchange="document.getElementById('pluginsmanagerForm').submit();">
                                             {% FOR k, v IN priority %}
                                                 <option {% IF plugin.getConfigVal("priority") == v %}selected{% ENDIF %} value="{{v}}">{{v}}</option>
                                             {% ENDFOR %}
@@ -156,7 +156,7 @@
 
                                 <!-- Switch Toggle (Activation) -->
                                 <td style="text-align:center;">
-                                    <label class="pm-switch" title="Activer / Désactiver {{plugin.getTranslatedName()}}">
+                                    <label class="pm-switch" title="Enable / Disable {{plugin.getTranslatedName()}}">
                                         <input onchange="document.getElementById('pluginsmanagerForm').submit();" id="activate[{{plugin.getName()}}]" type="checkbox" name="activate[{{plugin.getName()}}]" {% IF plugin.getConfigVal("activate") %}checked{% ENDIF %} />
                                         <span class="pm-slider"></span>
                                     </label>
@@ -166,12 +166,12 @@
                                 <td style="text-align:right;">
                                     <div class="pm-actions-cell">
                                         {% IF plugin.getConfigVal("activate") && plugin.getIsCallableOnAdmin() %}
-                                            <a class="pm-btn-action pm-btn-settings" href="/admin/{{plugin.getName()}}" title="Accéder aux réglages de {{plugin.getTranslatedName()}}">
-                                                <i class="fa-solid fa-sliders" aria-hidden="true"></i> Paramètres
+                                            <a class="pm-btn-action pm-btn-settings" href="/admin/{{plugin.getName()}}" title="Access the settings of{{plugin.getTranslatedName()}}">
+                                                <i class="fa-solid fa-sliders" aria-hidden="true"></i> Settings
                                             </a>
                                         {% ENDIF %}
-                                        <a class="pm-btn-action" href="/admin/pluginsmanager/inspect/{{plugin.getName()}}" title="Inspecter la sécurité et l'architecture">
-                                            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Inspecter
+                                        <a class="pm-btn-action" href="/admin/pluginsmanager/inspect/{{plugin.getName()}}" title="Inspect security and architecture">
+                                            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Inspect
                                         </a>
                                     </div>
                                 </td>
@@ -183,10 +183,10 @@
                 <!-- Empty State -->
                 <div class="pm-empty-state" id="pmEmptyState" style="display:none;">
                     <i class="fa-solid fa-filter-circle-xmark pm-empty-icon" aria-hidden="true"></i>
-                    <div class="pm-empty-title">Aucune extension trouvée</div>
-                    <div class="pm-empty-desc">Aucun plugin ne correspond à vos critères de recherche actuels.</div>
-                    <button type="button" class="button small" id="pmResetBtn">
-                        <i class="fa-solid fa-rotate-left"></i> Réinitialiser les filtres
+					<div class="pm-empty-title">No extensions found</div>   
+					<div class="pm-empty-desc">No plugins match your current search criteria.</div> 
+					<button type="button" class="button small" id="pmResetBtn"> 
+					<i class="fa-solid fa-rotate-left"></i> Reset filters
                     </button>
                 </div>
             </div>

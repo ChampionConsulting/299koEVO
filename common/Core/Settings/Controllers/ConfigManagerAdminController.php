@@ -256,7 +256,7 @@ class ConfigManagerAdminController extends AdminController {
             $themeObj = new \Core\Theme($selectedTheme);
             $missingPlugins = $themeObj->checkDependencies($this->pluginsManager);
             if (!empty($missingPlugins)) {
-                Show::msg("Le thème '{$selectedTheme}' requiert l'extension '" . implode("', '", $missingPlugins) . "'. Veuillez installer et activer cette extension avant de pouvoir utiliser ce thème.", 'error');
+                Show::msg("The '{$selectedTheme}' theme requires the extension'" . implode("', '", $missingPlugins) . "'. Please install and activate this extension before you can use this theme.", 'error');
                 $this->core->redirect($this->router->generate('configmanager-admin') . '#label_theme');
                 return;
             }

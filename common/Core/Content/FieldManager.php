@@ -84,7 +84,7 @@ class FieldManager
                 return [
                     'valid' => false,
                     'value' => null,
-                    'error' => "Le champ « {$field->label} » est obligatoire.",
+                    'error' => "The field « {$field->label} » is mandatory.",
                 ];
             }
             $default = $field->default;
@@ -109,7 +109,7 @@ class FieldManager
                 return [
                     'valid' => false,
                     'value' => null,
-                    'error' => "La valeur du champ « {$field->label} » n'est pas valide.",
+                    'error' => "The value of the field « {$field->label} » is not valid.",
                 ];
             }
             if (is_string($custom) && $custom !== '') {
@@ -150,7 +150,7 @@ class FieldManager
 
             if ($isApiContext && !$field->apiWritable) {
                 if ($hasInput && (!array_key_exists($name, $existingValues) || $input[$name] !== $existingValues[$name])) {
-                    $errors[$name] = "Le champ « {$field->label} » n'est pas modifiable via l'API.";
+                    $errors[$name] = "The field « {$field->label} » cannot be modified via the API.";
                 } elseif (!array_key_exists($name, $values) && $field->default !== null) {
                     $values[$name] = $field->default;
                 }
@@ -159,7 +159,7 @@ class FieldManager
 
             if (!$this->canWriteField($field, $user)) {
                 if ($hasInput && (!array_key_exists($name, $existingValues) || $input[$name] !== $existingValues[$name])) {
-                    $errors[$name] = "Vous n'avez pas la permission de modifier le champ « {$field->label} ».";
+                    $errors[$name] = "You do not have permission to modify the field « {$field->label} ».";
                 } elseif (!array_key_exists($name, $values) && $field->default !== null) {
                     $values[$name] = $field->default;
                 }
@@ -412,7 +412,7 @@ class FieldManager
         // 1. Texte court
         $this->registerType('text', function (FieldDefinition $field, mixed $value): array {
             if (is_array($value) || is_object($value)) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » attend un texte court."];
+                return ['valid' => false, 'value' => null, 'error' => "The field « {$field->label} » waiting for a short text."];
             }
             $str = trim((string) $value);
             return $this->validateStringConstraints($field, $str);
@@ -421,7 +421,7 @@ class FieldManager
         // 2. Texte long
         $this->registerType('textarea', function (FieldDefinition $field, mixed $value): array {
             if (is_array($value) || is_object($value)) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » attend un texte long."];
+                return ['valid' => false, 'value' => null, 'error' => "The field « {$field->label} » expect a long text."];
             }
             $str = trim((string) $value);
             if (!empty($field->rules['html'])) {
@@ -433,11 +433,11 @@ class FieldManager
         // 3. Nombre entier
         $this->registerType('integer', function (FieldDefinition $field, mixed $value): array {
             if (is_bool($value) || is_array($value)) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit être un entier."];
+                return ['valid' => false, 'value' => null, 'error' => "The field « {$field->label} » must be an integer."];
             }
             $filtered = filter_var($value, FILTER_VALIDATE_INT);
             if ($filtered === false) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit être un nombre entier valide."];
+                return ['valid' => false, 'value' => null, 'error' => "The field « {$field->label} » must be a valid integer."];
             }
             $intVal = (int) $filtered;
             return $this->validateNumericBounds($field, $intVal);
@@ -446,11 +446,11 @@ class FieldManager
         // 4. Nombre décimal
         $this->registerType('decimal', function (FieldDefinition $field, mixed $value): array {
             if (is_bool($value) || is_array($value)) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit être un nombre décimal."];
+                return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field must be a decimal number."];
             }
             $normalized = is_string($value) ? str_replace(',', '.', trim($value)) : $value;
             if (!is_numeric($normalized)) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit être un nombre décimal valide."];
+                return ['valid' => false, 'value' => null, 'error' => "The field “{$field->label}” must be a valid decimal number."];
             }
             return $this->validateNumericBounds($field, (float) $normalized);
         });
@@ -460,13 +460,13 @@ class FieldManager
             $str = trim((string) $value);
             $dt = \DateTimeImmutable::createFromFormat('!Y-m-d', $str);
             if ($dt === false || $dt->format('Y-m-d') !== $str) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit être une date valide (AAAA-MM-JJ)."];
+                return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field must be a valid date (YYYY-MM-DD)."];
             }
             if (isset($field->rules['min']) && $str < (string) $field->rules['min']) {
-                return ['valid' => false, 'value' => null, 'error' => "La date de « {$field->label} » doit être >= {$field->rules['min']}."];
+                return ['valid' => false, 'value' => null, 'error' => "The date of "{$field->label}" must be >= {$field->rules['min']}."];
             }
             if (isset($field->rules['max']) && $str > (string) $field->rules['max']) {
-                return ['valid' => false, 'value' => null, 'error' => "La date de « {$field->label} » doit être <= {$field->rules['max']}."];
+                return ['valid' => false, 'value' => null, 'error' => "The date of "{$field->label}" must be<= {$field->rules['max']}."];
             }
             return ['valid' => true, 'value' => $str, 'error' => null];
         });
@@ -485,7 +485,7 @@ class FieldManager
                 }
             }
             if ($parsed === null) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit être une date et heure valide."];
+                return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field must be a valid date and time."];
             }
             return ['valid' => true, 'value' => $parsed->format('Y-m-d H:i:s'), 'error' => null];
         });
@@ -497,7 +497,7 @@ class FieldManager
             }
             $parsed = $this->parseBoolStrict($value);
             if ($parsed === null) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit être un booléen."];
+                return ['valid' => false, 'value' => null, 'error' => "The field "{$field->label}" must be a boolean."];
             }
             return ['valid' => true, 'value' => $parsed, 'error' => null];
         });
@@ -506,7 +506,7 @@ class FieldManager
         $this->registerType('email', function (FieldDefinition $field, mixed $value): array {
             $str = trim((string) $value);
             if (filter_var($str, FILTER_VALIDATE_EMAIL) === false) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit contenir une adresse email valide."];
+                return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field must contain a valid email address."];
             }
             return ['valid' => true, 'value' => strtolower($str), 'error' => null];
         });
@@ -515,13 +515,13 @@ class FieldManager
         $this->registerType('url', function (FieldDefinition $field, mixed $value): array {
             $str = trim((string) $value);
             if (preg_match('/^\s*(javascript|vbscript|data):/i', $str)) {
-                return ['valid' => false, 'value' => null, 'error' => "Le schéma de l'URL « {$field->label} » est interdit."];
+                return ['valid' => false, 'value' => null, 'error' => "The URL scheme for “{$field->label}” is not allowed."];
             }
             $allowRelative = $field->rules['allowRelative'] ?? true;
             $isRelative = $allowRelative && str_starts_with($str, '/') && !str_starts_with($str, '//');
             if (!$isRelative) {
                 if (filter_var($str, FILTER_VALIDATE_URL) === false || !preg_match('#^https?://#i', $str)) {
-                    return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit contenir une URL HTTP(S) valide."];
+                    return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field must contain a valid HTTP(S) URL."];
                 }
             }
             return ['valid' => true, 'value' => $str, 'error' => null];
@@ -531,22 +531,22 @@ class FieldManager
         $this->registerType('media', function (FieldDefinition $field, mixed $value): array {
             $path = is_array($value) ? (string) ($value['path'] ?? $value['url'] ?? '') : trim((string) $value);
             if ($path === '' || str_contains($path, '..') || str_contains($path, "\0")) {
-                return ['valid' => false, 'value' => null, 'error' => "Le chemin média du champ « {$field->label} » est invalide."];
+                return ['valid' => false, 'value' => null, 'error' => "The media path for the field "{$field->label}" is invalid."];
             }
             if (preg_match('/^\s*(javascript|vbscript|data):/i', $path)) {
-                return ['valid' => false, 'value' => null, 'error' => "URI média interdite pour « {$field->label} »."];
+                return ['valid' => false, 'value' => null, 'error' => "Media URI forbidden for “{$field->label}”."];
             }
             $cleanPath = strtok($path, '?#') ?: $path;
             $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
             $forbidden = ['php', 'phtml', 'php3', 'php4', 'php5', 'phar', 'sh', 'bash', 'exe'];
             if (in_array($ext, $forbidden, true)) {
-                return ['valid' => false, 'value' => null, 'error' => "Extension de fichier dangereuse interdite pour « {$field->label} »."];
+                return ['valid' => false, 'value' => null, 'error' => "Dangerous file extension prohibited for “{$field->label}”."];
             }
             $allowed = $field->rules['extensions'] ?? null;
             if (is_array($allowed) && !empty($allowed)) {
                 $allowedLower = array_map('strtolower', $allowed);
                 if (!in_array($ext, $allowedLower, true)) {
-                    return ['valid' => false, 'value' => null, 'error' => "Extension non autorisée pour « {$field->label} »."];
+                    return ['valid' => false, 'value' => null, 'error' => "Unauthorized extension for “{$field->label}”."];
                 }
             }
             return ['valid' => true, 'value' => $path, 'error' => null];
@@ -563,13 +563,13 @@ class FieldManager
 
             if ($multiple) {
                 if (!is_array($value)) {
-                    return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » attend une liste de valeurs."];
+                    return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field expects a list of values."];
                 }
                 $normalized = [];
                 foreach ($value as $item) {
                     $strItem = (string) $item;
                     if (!empty($allowedKeys) && !in_array($strItem, $allowedKeys, true)) {
-                        return ['valid' => false, 'value' => null, 'error' => "Choix invalide pour « {$field->label} »."];
+                        return ['valid' => false, 'value' => null, 'error' => "Invalid choice for “{$field->label}”."];
                     }
                     $normalized[] = $strItem;
                 }
@@ -577,11 +577,11 @@ class FieldManager
             }
 
             if (is_array($value)) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » n'accepte qu'une seule sélection."];
+                return ['valid' => false, 'value' => null, 'error' => "The field "{$field->label}" only accepts a single selection."];
             }
             $strVal = (string) $value;
             if (!empty($allowedKeys) && !in_array($strVal, $allowedKeys, true)) {
-                return ['valid' => false, 'value' => null, 'error' => "La valeur sélectionnée pour « {$field->label} » n'est pas autorisée."];
+                return ['valid' => false, 'value' => null, 'error' => "The value selected for “{$field->label}” is not permitted."];
             }
             return ['valid' => true, 'value' => $strVal, 'error' => null];
         });
@@ -601,13 +601,13 @@ class FieldManager
             }
 
             if (!is_numeric($lat) || !is_numeric($lng)) {
-                return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » requiert une latitude et une longitude numériques."];
+                return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field requires a numerical latitude and longitude."];
             }
 
             $latF = (float) $lat;
             $lngF = (float) $lng;
             if ($latF < -90.0 || $latF > 90.0 || $lngF < -180.0 || $lngF > 180.0) {
-                return ['valid' => false, 'value' => null, 'error' => "Coordonnées géographiques hors limites pour « {$field->label} »."];
+                return ['valid' => false, 'value' => null, 'error' => "Geographic coordinates out of bounds for “{$field->label}”."];
             }
 
             return ['valid' => true, 'value' => ['lat' => $latF, 'lng' => $lngF], 'error' => null];
@@ -634,16 +634,16 @@ class FieldManager
     {
         $len = mb_strlen($str);
         if (isset($field->rules['minLength']) && $len < (int) $field->rules['minLength']) {
-            return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » doit contenir au moins {$field->rules['minLength']} caractères."];
+            return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field must contain at least {$field->rules['minLength']} characters."];
         }
         if (isset($field->rules['maxLength']) && $len > (int) $field->rules['maxLength']) {
-            return ['valid' => false, 'value' => null, 'error' => "Le champ « {$field->label} » ne doit pas dépasser {$field->rules['maxLength']} caractères."];
+            return ['valid' => false, 'value' => null, 'error' => "The “{$field->label}” field must not exceed {$field->rules['maxLength']} characters."];
         }
         if (!empty($field->rules['pattern']) && @preg_match((string) $field->rules['pattern'], $str) !== 1) {
-            return ['valid' => false, 'value' => null, 'error' => "Le format du champ « {$field->label} » est invalide."];
+            return ['valid' => false, 'value' => null, 'error' => "The format of the “{$field->label}” field is invalid."];
         }
         if (!empty($field->rules['in']) && is_array($field->rules['in']) && !in_array($str, $field->rules['in'], true)) {
-            return ['valid' => false, 'value' => null, 'error' => "La valeur de « {$field->label} » n'est pas dans la liste autorisée."];
+            return ['valid' => false, 'value' => null, 'error' => "The value of "{$field->label}" is not in the allowed list."];
         }
         return ['valid' => true, 'value' => $str, 'error' => null];
     }

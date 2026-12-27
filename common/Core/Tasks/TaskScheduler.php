@@ -246,10 +246,10 @@ class TaskScheduler
             $methodName = $parts[1];
 
             if (!class_exists($className)) {
-                throw new \RuntimeException("Classe de tâche introuvable : {$className}");
+                throw new \RuntimeException("Task class not found: {$className}");
             }
             if (!method_exists($className, $methodName)) {
-                throw new \RuntimeException("Méthode de tâche introuvable : {$className}::{$methodName}");
+                throw new \RuntimeException("Task method not found: {$className}: {$methodName}");
             }
 
             $ref = new \ReflectionMethod($className, $methodName);

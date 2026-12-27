@@ -186,7 +186,7 @@ class AdminMarketplaceController extends AdminController
         }
         // Vérifier que ZipArchive est disponible avant d'essayer d'installer
         if (!class_exists('ZipArchive') || !extension_loaded('zip')) {
-            Show::msg('L\'extension PHP ZipArchive n\'est pas installée. Veuillez installer l\'extension php-zip pour pouvoir installer des plugins/thèmes depuis le marketplace.', 'error');
+            Show::msg('The PHP ZipArchive extension is not installed. Please install the php-zip extension to be able to install plugins/themes from the marketplace.', 'error');
             $this->core->redirect($this->router->generate('admin-marketplace'));
             return;
         }
@@ -195,7 +195,7 @@ class AdminMarketplaceController extends AdminController
         if ($ressource->type === MarketPlaceRessource::TYPE_THEME) {
             $missingPlugins = $ressource->getMissingRequiredPlugins($this->pluginsManager);
             if (!empty($missingPlugins)) {
-                Show::msg("Impossible d'installer le thème '{$slug}' : vous devez préalablement installer l'extension requise '" . implode("', '", $missingPlugins) . "' depuis le Marketplace.", 'error');
+                Show::msg("Cannot install the theme '{$slug}': you must first install the required extension'" . implode("', '", $missingPlugins) . "' from the Marketplace.", 'error');
                 $this->core->redirect($this->router->generate('admin-marketplace'));
                 return;
             }
@@ -236,8 +236,8 @@ class AdminMarketplaceController extends AdminController
                 if ($slug !== $defaultPlugin) {
                     if ($this->pluginsManager->uninstallPlugin($slug, $purgeData)) {
                         $msg = $purgeData
-                            ? (Lang::get('marketplace.plugin_uninstalled_purged') ?: 'Plugin et données définitivement supprimés.')
-                            : (Lang::get('marketplace.plugin_uninstalled_kept') ?: 'Plugin désinstallé avec succès (données conservées).');
+                            ? (Lang::get('marketplace.plugin_uninstalled_purged') ?: 'Plugin and data permanently deleted.')
+                            : (Lang::get('marketplace.plugin_uninstalled_kept') ?: 'Plugin uninstalled successfully (data retained).');
                         Show::msg($msg, 'success');
                     } else {
                         Show::msg(Lang::get('marketplace.error_during_uninstall'), 'error');

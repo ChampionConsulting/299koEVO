@@ -35,6 +35,15 @@ class Util
             return;
         }
         unset(self::$jsonCache[$file . ':1'], self::$jsonCache[$file . ':0']);
+        foreach ([':1', ':0'] as $suffix) {
+            $key = $file . $suffix;
+            if (function_exists('apcu_enabled') && apcu_enabled()) {
+                @apcu_delete('299ko_rjf_' . md5($key));
+            }
+            if (defined('CACHE')) {
+                @unlink(CACHE . 'json_files/' . md5($key) . '.cache.php');
+            }
+        }
     }
 
     ## Tri un tableau à 2 dimenssions
@@ -297,6 +306,26 @@ class Util
             return self::$jsonCache[$cacheKey]['data'];
         }
 
+        if ($exists) {
+            $apcuKey = '299ko_rjf_' . md5($cacheKey);
+            if (function_exists('apcu_enabled') && apcu_enabled()) {
+                $cached = apcu_fetch($apcuKey, $hit);
+                if ($hit && is_array($cached) && ($cached['mtime'] ?? -1) === $mtime) {
+                    self::$jsonCache[$cacheKey] = $cached;
+                    return $cached['data'];
+                }
+            } elseif ($assoc && defined('CACHE')) {
+                $fileCachePath = CACHE . 'json_files/' . md5($cacheKey) . '.cache.php';
+                if (is_file($fileCachePath)) {
+                    $cached = @include $fileCachePath;
+                    if (is_array($cached) && ($cached['mtime'] ?? -1) === $mtime && array_key_exists('data', $cached)) {
+                        self::$jsonCache[$cacheKey] = $cached;
+                        return $cached['data'];
+                    }
+                }
+            }
+        }
+
         if (class_exists('\Core\Monitor\SystemMonitor', false)) {
             \Core\Monitor\SystemMonitor::incrementIo('json_read');
         }
@@ -306,8 +335,22 @@ class Util
             return false;
         }
 
-        $decoded = json_decode((string) @file_get_contents($filePath), $assoc);
-        self::$jsonCache[$cacheKey] = ['mtime' => $mtime, 'data' => $decoded];
+        $raw = (string) @file_get_contents($filePath);
+        $decoded = json_decode($raw, $assoc);
+        $entry = ['mtime' => $mtime, 'data' => $decoded];
+        self::$jsonCache[$cacheKey] = $entry;
+
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            @apcu_store($apcuKey, $entry, 300);
+        } elseif ($assoc && defined('CACHE') && strlen($raw) <= 524288) {
+            $cacheDir = CACHE . 'json_files';
+            if (!is_dir($cacheDir)) {
+                @mkdir($cacheDir, 0755, true);
+            }
+            $payload = "<?php\nreturn " . var_export($entry, true) . ";\n";
+            @file_put_contents($cacheDir . '/' . md5($cacheKey) . '.cache.php', $payload, LOCK_EX);
+        }
+
         return $decoded;
     }
 

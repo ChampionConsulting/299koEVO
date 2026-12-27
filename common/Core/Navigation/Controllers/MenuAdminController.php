@@ -48,7 +48,7 @@ class MenuAdminController extends AdminController
     {
         $token = $this->request->post('_csrf') ?? null;
         if (!Csrf::validate($token, false)) {
-            $this->jsonResponse(['success' => false, 'error' => 'Jeton CSRF invalide'], 400);
+            $this->jsonResponse(['success' => false, 'error' => 'Invalid CSRF token'], 400);
         }
     }
 
@@ -149,11 +149,11 @@ class MenuAdminController extends AdminController
             if ($skippedCount > 0) {
                 $this->jsonResponse([
                     'success'      => false,
-                    'error'        => 'Cet élément est déjà présent dans ce menu.',
+                    'error'        => 'This item is already present in this menu.',
                     'skippedCount' => $skippedCount,
                 ], 409);
             }
-            $this->jsonResponse(['success' => false, 'error' => 'Aucun élément valide à ajouter'], 422);
+            $this->jsonResponse(['success' => false, 'error' => 'No valid items to add'], 422);
         }
 
         $this->jsonResponse([
@@ -173,7 +173,7 @@ class MenuAdminController extends AdminController
         $id = MenuItem::normalizeId($this->request->post('id', 0));
         $item = $id !== 0 ? \Core\Navigation\MenuItem::findPK($id) : null;
         if (!$item) {
-            $this->jsonResponse(['success' => false, 'error' => 'Élément introuvable'], 404);
+            $this->jsonResponse(['success' => false, 'error' => 'Item not found'], 404);
         }
 
         $data = [
@@ -190,7 +190,7 @@ class MenuAdminController extends AdminController
         }
 
         if (!$this->menuService->updateItem($id, $data)) {
-            $this->jsonResponse(['success' => false, 'error' => 'Erreur lors de la mise à jour'], 500);
+            $this->jsonResponse(['success' => false, 'error' => 'Error during update'], 500);
         }
 
         $location = $item->getLocation();
@@ -209,12 +209,12 @@ class MenuAdminController extends AdminController
         $id = MenuItem::normalizeId($this->request->post('id', 0));
         $item = $id !== 0 ? \Core\Navigation\MenuItem::findPK($id) : null;
         if (!$item) {
-            $this->jsonResponse(['success' => false, 'error' => 'Élément introuvable'], 404);
+            $this->jsonResponse(['success' => false, 'error' => 'Item not found'], 404);
         }
 
         $location = $item->getLocation();
         if (!$this->menuService->deleteItem($id)) {
-            $this->jsonResponse(['success' => false, 'error' => 'Suppression impossible'], 500);
+            $this->jsonResponse(['success' => false, 'error' => 'Deletion impossible'], 500);
         }
 
         $this->jsonResponse([
@@ -231,16 +231,16 @@ class MenuAdminController extends AdminController
 
         $location = (string)$this->request->post('location', 'main');
         if (!in_array($location, MenuItem::VALID_LOCATIONS, true)) {
-            $this->jsonResponse(['success' => false, 'error' => 'Emplacement invalide'], 400);
+            $this->jsonResponse(['success' => false, 'error' => 'Invalid location'], 400);
         }
 
         $order = json_decode((string)$this->request->post('order', '[]'), true);
         if (!is_array($order)) {
-            $this->jsonResponse(['success' => false, 'error' => 'Format de tri invalide'], 400);
+            $this->jsonResponse(['success' => false, 'error' => 'Invalid sort format'], 400);
         }
 
         if (!$this->menuService->saveOrder($location, $order)) {
-            $this->jsonResponse(['success' => false, 'error' => 'Erreur lors de la sauvegarde'], 500);
+            $this->jsonResponse(['success' => false, 'error' => 'Error while saving'], 500);
         }
 
         $this->jsonResponse([

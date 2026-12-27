@@ -128,13 +128,13 @@ class ApiManager
         }
 
         if ($matchedRoute === null) {
-            return ApiResponse::error('Route API introuvable.', 404, ['path' => $normalizedPath, 'method' => $httpMethod]);
+            return ApiResponse::error('API route not found.', 404, ['path' => $normalizedPath, 'method' => $httpMethod]);
         }
 
         // 1. Authentification (Session ou Bearer / X-API-Token)
         $authResult = $this->authenticate($headers, $explicitUser);
         if ($authResult['invalidToken']) {
-            return ApiResponse::error('Jeton API invalide ou révoqué.', 401);
+            return ApiResponse::error('Invalid or revoked API token.', 401);
         }
 
         /** @var ?User $user */
@@ -144,7 +144,7 @@ class ApiManager
         // 1b. Limitation de débit (Rate Limiting)
         $rateInfo = $this->checkRateLimit($matchedRoute, $user);
         if (!$rateInfo['allowed']) {
-            return ApiResponse::error('Trop de requêtes API (rate limit dépassé).', 429, ['retry_after' => $rateInfo['retry_after']]);
+            return ApiResponse::error('Too many API requests (rate limit exceeded).', 429, ['retry_after' => $rateInfo['retry_after']]);
         }
 
         // 2. Garde CSRF pour les requêtes mutantes authentifiées par session cookie
@@ -157,16 +157,16 @@ class ApiManager
                 ?? $_POST['_csrf']
                 ?? null;
             if (!Csrf::validate($csrfToken !== null ? (string) $csrfToken : null, false)) {
-                return ApiResponse::error('Jeton CSRF invalide ou manquant pour une session navigateur.', 403);
+                return ApiResponse::error('Invalid or missing CSRF token for a browser session.', 403);
             }
         }
 
         // 3. Garde RBAC/ABAC par route
         if ($matchedRoute->authRequired && $user === null) {
-            return ApiResponse::error('Authentification requise pour cette route API.', 401);
+            return ApiResponse::error('Authentication required for this API route.', 401);
         }
         if (!$this->authorizeRoute($matchedRoute, $user, $pathParams)) {
-            return ApiResponse::error('Permission insuffisante pour accéder à cette ressource API.', 403);
+            return ApiResponse::error('Insufficient permission to access this API resource.', 403);
         }
 
         // 4. Validation stricte des paramètres d'entrée
@@ -207,7 +207,7 @@ class ApiManager
 
             return ApiResponse::success($this->sanitizeOutputData($result, $matchedRoute->allowedOutputKeys), ['route' => $matchedRoute->name], 200);
         } catch (\Throwable $e) {
-            return ApiResponse::error('Erreur interne du serveur API.', 500, ['exception' => $e->getMessage()]);
+            return ApiResponse::error('Internal API server error.', 500, ['exception' => $e->getMessage()]);
         }
     }
 
@@ -419,7 +419,7 @@ class ApiManager
         foreach ($rules as $name => $rule) {
             $exists = array_key_exists($name, $params) && $params[$name] !== '' && $params[$name] !== null;
             if (!empty($rule['required']) && !$exists) {
-                $errors[] = ['field' => $name, 'message' => "Paramètre requis manquant : {$name}."];
+                $errors[] = ['field' => $name, 'message' => "Missing required parameter: {$name}."];
                 continue;
             }
             if (!$exists) {
@@ -428,16 +428,16 @@ class ApiManager
             $val = $params[$name];
             $type = $rule['type'] ?? 'string';
             if ($type === 'int' && filter_var($val, FILTER_VALIDATE_INT) === false) {
-                $errors[] = ['field' => $name, 'message' => "Le paramètre {$name} doit être un entier."];
+                $errors[] = ['field' => $name, 'message' => "The parameter {$name} must be an integer."];
             } elseif ($type === 'float' && !is_numeric($val)) {
-                $errors[] = ['field' => $name, 'message' => "Le paramètre {$name} doit être numérique."];
+                $errors[] = ['field' => $name, 'message' => "The parameter {$name} must be numeric."];
             } elseif ($type === 'email' && filter_var((string) $val, FILTER_VALIDATE_EMAIL) === false) {
-                $errors[] = ['field' => $name, 'message' => "Le paramètre {$name} doit être un email valide."];
+                $errors[] = ['field' => $name, 'message' => "The parameter {$name} must be a valid email address."];
             } elseif ($type === 'array' && !is_array($val)) {
-                $errors[] = ['field' => $name, 'message' => "Le paramètre {$name} doit être un tableau."];
+                $errors[] = ['field' => $name, 'message' => "The parameter {$name} must be an array."];
             }
             if (!empty($rule['in']) && is_array($rule['in']) && !in_array($val, $rule['in'], true)) {
-                $errors[] = ['field' => $name, 'message' => "Valeur non autorisée pour {$name}."];
+                $errors[] = ['field' => $name, 'message' => "Unauthorized value for {$name}."];
             }
         }
         return $errors;
@@ -539,7 +539,7 @@ class ApiManager
             'method' => 'GET',
             'pattern' => '/api/v1/routes',
             'permission' => 'public',
-            'description' => 'Liste auto-documentée des routes API enregistrées (cœur et plugins).',
+            'description' => 'Self-documented list of registered API routes (core and plugins).',
             'handler' => function (): ApiResponse {
                 $docs = array_map(static fn(ApiRoute $r): array => $r->toDocumentationArray(), $this->getRoutes());
                 return ApiResponse::success(['routes' => $docs], ['count' => count($docs), 'version' => 'v1']);
@@ -555,7 +555,7 @@ class ApiManager
                 'page' => ['type' => 'int'],
                 'per_page' => ['type' => 'int'],
             ],
-            'description' => 'Liste paginée et filtrable des entrées d\'un type de contenu activé.',
+            'description' => 'Paginated and filterable list of entries for an enabled content type.',
             'handler' => 'Core\Api\Controllers\RestApiController#apiListContent',
         ]);
 
@@ -564,7 +564,7 @@ class ApiManager
             'method' => 'GET',
             'pattern' => '/api/v1/content/[a:type]/[a:id]',
             'permission' => 'public',
-            'description' => 'Récupère une entrée d\'un type de contenu activé avec masquage des champs restreints.',
+            'description' => 'Retrieves an entry of an enabled content type, with restricted fields masked.',
             'handler' => 'Core\Api\Controllers\RestApiController#apiGetContent',
         ]);
 
@@ -574,7 +574,7 @@ class ApiManager
             'pattern' => '/api/v1/content/[a:type]',
             'permission' => 'auth',
             'csrfProtected' => true,
-            'description' => 'Crée une nouvelle entrée de contenu validée côté serveur.',
+            'description' => 'Create a new content entry that is validated on the server side.',
             'handler' => 'Core\Api\Controllers\RestApiController#apiCreateContent',
         ]);
 
@@ -584,7 +584,7 @@ class ApiManager
             'pattern' => '/api/v1/content/[a:type]/[a:id]',
             'permission' => 'auth',
             'csrfProtected' => true,
-            'description' => 'Met à jour complètement une entrée de contenu.',
+            'description' => 'Completely updates a content entry.',
             'handler' => 'Core\Api\Controllers\RestApiController#apiUpdateContent',
         ]);
 
@@ -594,7 +594,7 @@ class ApiManager
             'pattern' => '/api/v1/content/[a:type]/[a:id]',
             'permission' => 'auth',
             'csrfProtected' => true,
-            'description' => 'Met à jour partiellement une entrée de contenu.',
+            'description' => 'Partially updates a content entry.',
             'handler' => 'Core\Api\Controllers\RestApiController#apiPatchContent',
         ]);
 
@@ -604,7 +604,7 @@ class ApiManager
             'pattern' => '/api/v1/content/[a:type]/[a:id]',
             'permission' => 'auth',
             'csrfProtected' => true,
-            'description' => 'Supprime une entrée de contenu existante.',
+            'description' => 'Deletes an existing content entry.',
             'handler' => 'Core\Api\Controllers\RestApiController#apiDeleteContent',
         ]);
     }

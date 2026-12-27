@@ -805,7 +805,7 @@ class PageAdminController extends AdminController {
         if ($allowedTransition) {
             $pageItem->setStatus($requestedStatus);
         } elseif ($requestedStatus !== $currentStatus) {
-            Show::msg('Transition de workflow non autorisée avec vos droits actuels ; statut maintenu à « ' . $currentStatus . ' ».', 'warning');
+            Show::msg('Unauthorized workflow transition with your current permissions; status maintained at « ' . $currentStatus . ' ».', 'warning');
         }
 
         // Blocs éditoriaux structurés
@@ -816,7 +816,7 @@ class PageAdminController extends AdminController {
                 if ($validation['valid']) {
                     $pageItem->setBlocks($validation['blocks']);
                 } else {
-                    Show::msg('Blocs ignorés : ' . implode(' ; ', $validation['errors']), 'warning');
+                    Show::msg('Ignored blocks: ' . implode(' ; ', $validation['errors']), 'warning');
                 }
             }
         }
@@ -883,7 +883,7 @@ class PageAdminController extends AdminController {
                 if ($pageType !== null && !empty($pageType->getFields())) {
                     $cfRes = $ctm->saveTargetFields('page', (string) $pageItem->getId(), $_POST['custom_fields'], $this->user);
                     if (!$cfRes['success']) {
-                        Show::msg('Champs personnalisés : ' . implode(' ; ', $cfRes['errors']), 'warning');
+                        Show::msg('Custom fields: ' . implode(' ; ', $cfRes['errors']), 'warning');
                     }
                 }
             }
@@ -933,7 +933,7 @@ class PageAdminController extends AdminController {
         if ($res['success']) {
             Show::msg('Révision restaurée avec succès.', 'success');
         } else {
-            Show::msg($res['error'] ?: 'Impossible de restaurer la révision.', 'error');
+            Show::msg($res['error'] ?: 'Unable to restore the revision.', 'error');
         }
 
         if ($pageId !== '') {

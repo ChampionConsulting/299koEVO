@@ -49,7 +49,7 @@ class User extends JsonActiveRecord
             'password_hash' => 'string',
             'token' => 'string',
             'role' => 'string',
-            'group_id' => 'int',
+            'group_id' => 'string',
             'status' => 'string',
             'permissions' => 'text',
             'tokens' => 'text',
@@ -78,6 +78,9 @@ class User extends JsonActiveRecord
 
         if ($result) {
             UserSynchronizer::sync($this);
+            if (class_exists('\Core\Navigation\PolicyCache')) {
+                \Core\Navigation\PolicyCache::getInstance()->flush();
+            }
         }
 
         return $result;
@@ -90,6 +93,9 @@ class User extends JsonActiveRecord
 
         if ($result && $id) {
             UserSynchronizer::delete($id);
+            if (class_exists('\Core\Navigation\PolicyCache')) {
+                \Core\Navigation\PolicyCache::getInstance()->flush();
+            }
         }
 
         return $result;

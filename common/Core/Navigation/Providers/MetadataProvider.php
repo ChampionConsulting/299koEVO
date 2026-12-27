@@ -60,9 +60,9 @@ class MetadataProvider implements ConditionProviderInterface
             'label' => 'Métadonnées de ressource',
             'description' => 'Vérifie une valeur dans les métadonnées de la ressource (id, owner_id, status...)',
             'fields' => [
-                'key' => ['type' => 'text', 'label' => 'Clé (ex: owner_id)'],
-                'operator' => ['type' => 'select', 'label' => 'Opérateur', 'options' => ['=', '!=', 'equals_user_id', 'is_empty']],
-                'value' => ['type' => 'text', 'label' => 'Valeur attendue']
+                'key' => ['type' => 'text', 'label' => 'Key (e.g., owner_id)'],
+                'operator' => ['type' => 'select', 'label' => 'Operator', 'options' => ['=', '!=', 'equals_user_id', 'is_empty']],
+                'value' => ['type' => 'text', 'label' => 'Expected value']
             ]
         ];
     }

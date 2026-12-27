@@ -44,8 +44,26 @@ class SeoManager
                 $isHomepage = true;
                 $canonicalUrl = $siteUrl . '/';
             } else {
-                $pageService = new Page();
-                $canonicalUrl = $pageService->makeUrl($pageItem);
+                $aliasCanonical = '';
+                $aliasesFile = (defined('DATA_CORE_PAGE') ? DATA_CORE_PAGE : (ROOT . 'data/core/page/')) . 'aliases.json';
+                if (is_file($aliasesFile)) {
+                    $aliases = json_decode((string)file_get_contents($aliasesFile), true);
+                    if (is_array($aliases)) {
+                        $pid = (string)$pageItem->getId();
+                        foreach ($aliases as $aliasSlug => $targetId) {
+                            if ((string)$targetId === $pid && is_string($aliasSlug) && $aliasSlug !== '') {
+                                $aliasCanonical = $siteUrl . '/' . ltrim($aliasSlug, '/');
+                                break;
+                            }
+                        }
+                    }
+                }
+                if ($aliasCanonical !== '') {
+                    $canonicalUrl = $aliasCanonical;
+                } else {
+                    $pageService = new Page();
+                    $canonicalUrl = $pageService->makeUrl($pageItem);
+                }
             }
         } else {
             $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
@@ -62,8 +80,12 @@ class SeoManager
         if ($pageItem instanceof PageItem && class_exists('\Core\Translation\TranslationManager')) {
             $tm = \Core\Translation\TranslationManager::getInstance();
             $activeLoc = method_exists($core, 'getLocale') ? (string)$core->getLocale() : ($pageItem->getLocale() ?: $tm->getDefaultLocale());
-            $pageService = new Page();
-            $currentRelPath = str_replace($siteUrl, '', $pageService->makeUrl($pageItem));
+            if ($canonicalUrl !== '') {
+                $currentRelPath = str_replace($siteUrl, '', $canonicalUrl);
+            } else {
+                $pageService = new Page();
+                $currentRelPath = str_replace($siteUrl, '', $pageService->makeUrl($pageItem));
+            }
             $localizedUrl = $siteUrl . $tm->buildLocalizedUrl($currentRelPath ?: '/', $pageItem->getLocale() ?: $activeLoc);
             if (!empty($localizedUrl)) {
                 $canonicalUrl = $localizedUrl;
@@ -330,12 +352,11 @@ class SeoManager
         $postalCode = (string)$core->getConfigVal('sitePostalCode');
         $country = (string)$core->getConfigVal('siteCountry') ?: 'FR';
         if (!empty($city) || !empty($postalCode)) {
-            $organization['address'] = [
-                '@type' => 'PostalAddress',
-                'addressLocality' => $city ?: 'Bourges',
-                'postalCode' => $postalCode ?: '18000',
-                'addressCountry' => $country,
-            ];
+            $addr = ['@type' => 'PostalAddress'];
+            if (!empty($city)) $addr['addressLocality'] = $city;
+            if (!empty($postalCode)) $addr['postalCode'] = $postalCode;
+            if (!empty($country)) $addr['addressCountry'] = $country;
+            $organization['address'] = $addr;
         }
         $areaServed = (string)$core->getConfigVal('siteAreaServed');
         if (!empty($areaServed)) {

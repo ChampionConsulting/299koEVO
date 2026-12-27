@@ -85,7 +85,7 @@ class PermissionProvider implements ConditionProviderInterface
     {
         return [
             'label' => 'Permission RBAC',
-            'description' => 'Vérifie une permission attribuée à l\'utilisateur ou à son groupe',
+            'description' => 'Checks a permission assigned to the user or their group',
             'fields' => [
                 'value' => [
                     'type' => 'text',
@@ -93,13 +93,13 @@ class PermissionProvider implements ConditionProviderInterface
                     'placeholder' => 'content.publish, pages.edit...',
                 ],
                 'operator' => [
-                    'type' => 'select',
-                    'label' => 'Opérateur',
-                    'options' => [
-                        '=' => 'Possède la permission',
-                        'in' => 'Possède au moins une permission',
-                        'all' => 'Possède toutes les permissions',
-                        '!=' => 'Ne possède pas la permission',
+                    'type' => 'select', 
+					'label' => 'Operator', 
+					'options' => [ 
+					'=' => 'Has the permission', 
+					'in' => 'Has at least one permission',
+					'all' => 'Has all permissions', 
+					'!=' => 'Does not have the permission',
                     ],
                     'default' => '=',
                 ],

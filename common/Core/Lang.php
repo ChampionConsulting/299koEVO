@@ -32,9 +32,9 @@ class Lang {
     protected static $data = [];
     
     public static $availablesLocales = [
-        'fr' => 'Français',
         'en' => 'English',
-        'ru' => 'Russian'
+		'fr' => 'Français',          
+        'ru' => 'Russian',
     ];
     
     /**

@@ -7,11 +7,11 @@
 	<div class="table-responsive">
 		<table>
 			<thead>
-				<tr>
-					<th>Pseudo</th>
-					<th>Email</th>
-					<th>Date de demande</th>
-					<th>Actions</th>
+				<tr>  
+				<th>Username</th> 
+				<th>Email</th>   
+				<th>Request date</th> 
+				<th>Actions</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -28,11 +28,11 @@
 						</td>
 						<td>
 							<div role="group">
-								<a class="button small success" title="Approuver" href='{ ROUTER.generate("users-registration-approve", ["token" => reg.token]) }' onclick="return confirm('Approuver cette demande d\'inscription ?');">
-									<i class="fa-solid fa-check"></i> Approuver
+								<a class="button small success" title="Approve" href='{ ROUTER.generate("users-registration-approve", ["token" => reg.token]) }' onclick="return confirm('Approve this registration request?');">
+									<i class="fa-solid fa-check"></i> Approve
 								</a>
-								<a class="button small alert" title="Rejeter" href='{ ROUTER.generate("users-registration-reject", ["token" => reg.token]) }' onclick="return confirm('Rejeter cette demande d\'inscription ?');">
-									<i class="fa-solid fa-times"></i> Rejeter
+								<a class="button small alert" title="Dismiss" href='{ ROUTER.generate("users-registration-reject", ["token" => reg.token]) }' onclick="return confirm('Reject this registration request?');">
+									<i class="fa-solid fa-times"></i> Dismiss
 								</a>
 							</div>
 						</td>

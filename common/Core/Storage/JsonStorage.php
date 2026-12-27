@@ -293,10 +293,42 @@ class JsonStorage implements StorageInterface
             return self::$readCache[$this->filePath]['data'];
         }
 
+        // Phase 2: cache applicatif inter-requêtes (APCu ou .cache.php OPcache-friendly)
+        $apcuKey = '299ko_json_' . md5($this->filePath);
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            $cached = apcu_fetch($apcuKey, $hit);
+            if ($hit && is_array($cached) && ($cached['mtime'] ?? -1) === $mtime) {
+                self::$readCache[$this->filePath] = $cached;
+                return $cached['data'];
+            }
+        } elseif (defined('CACHE')) {
+            $tableCacheFile = CACHE . 'json_tables/' . md5($this->filePath) . '.cache.php';
+            if (is_file($tableCacheFile)) {
+                $cached = @include $tableCacheFile;
+                if (is_array($cached) && ($cached['mtime'] ?? -1) === $mtime && is_array($cached['data'] ?? null)) {
+                    self::$readCache[$this->filePath] = $cached;
+                    return $cached['data'];
+                }
+            }
+        }
+
         $content = @file_get_contents($this->filePath);
         $data = json_decode((string) $content, true);
         $rows = is_array($data) ? $data : [];
-        self::$readCache[$this->filePath] = ['mtime' => $mtime, 'data' => $rows];
+        $entry = ['mtime' => $mtime, 'data' => $rows];
+        self::$readCache[$this->filePath] = $entry;
+
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            @apcu_store($apcuKey, $entry, 300);
+        } elseif (defined('CACHE') && strlen((string) $content) <= 524288) {
+            $cacheDir = CACHE . 'json_tables';
+            if (!is_dir($cacheDir)) {
+                @mkdir($cacheDir, 0755, true);
+            }
+            $payload = "<?php\nreturn " . var_export($entry, true) . ";\n";
+            @file_put_contents($cacheDir . '/' . md5($this->filePath) . '.cache.php', $payload, LOCK_EX);
+        }
+
         return $rows;
     }
 
@@ -338,6 +370,12 @@ class JsonStorage implements StorageInterface
 
         // Backup rotation before writing
         $this->rotateBackups();
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            @apcu_delete('299ko_json_' . md5($this->filePath));
+        }
+        if (defined('CACHE')) {
+            @unlink(CACHE . 'json_tables/' . md5($this->filePath) . '.cache.php');
+        }
 
         $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $tmpFile = $this->filePath . '.' . uniqid() . '.tmp';

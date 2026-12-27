@@ -87,9 +87,9 @@
             themeIcon.textContent = (theme === 'dark') ? '🌙' : (theme === 'light') ? '☀️' : (effectiveDark ? '🌙' : '☀️');
         }
         if (themeLabel) {
-            themeLabel.textContent = (theme === 'dark') ? 'Sombre' : (theme === 'light') ? 'Clair' : 'Auto';
+            themeLabel.textContent = (theme === 'dark') ? 'Dark' : (theme === 'light') ? 'Light' : 'Auto';
         }
-        toggleBtn.setAttribute('title', 'Mode : ' + (theme === 'dark' ? 'Sombre' : (theme === 'light' ? 'Clair' : 'Auto')) + ' (Cliquer pour changer)');
+        toggleBtn.setAttribute('title', 'Mode : ' + (theme === 'dark' ? 'Dark' : (theme === 'light' ? 'Light' : 'Auto')) + ' (Click to change)');
     }
 
     // Sauvegarde la préférence et l'applique

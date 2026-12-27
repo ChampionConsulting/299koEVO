@@ -47,9 +47,9 @@ class RoleProvider implements ConditionProviderInterface
 
     public function getMetadata(): array
     {
-        return [
-            'label' => 'Rôle Utilisateur',
-            'description' => 'Vérifie les rôles de l\'utilisateur',
+        return [     
+		'label' => 'User Role', 
+		'description' => 'Checks the user\'s roles',
             'fields' => [
                 'value' => [
                     'type' => 'text',
@@ -57,12 +57,12 @@ class RoleProvider implements ConditionProviderInterface
                     'placeholder' => 'admin, member...'
                 ],
                 'operator' => [
-                    'type' => 'select',
-                    'label' => 'Opérateur',
-                    'options' => [
-                        '=' => 'Possède le rôle',
-                        '!=' => 'Ne possède pas le rôle',
-                        'in' => 'Possède l\'un des rôles'
+                    'type' => 'select',  
+					'label' => 'Operator',
+					'options' => [  
+					'=' => 'Has the role', 
+					'!=' => 'Does not have the role', 
+					'in' => 'Has one of the roles'
                     ],
                     'default' => '='
                 ]

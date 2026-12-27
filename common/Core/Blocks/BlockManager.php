@@ -316,7 +316,7 @@ class BlockManager
         // 1. Texte riche
         $this->registerBlock([
             'type' => 'text',
-            'label' => 'Texte enrichi',
+            'label' => 'Rich text',
             'icon' => 'fa-solid fa-align-left',
             'category' => 'text',
             'default_data' => ['heading' => '', 'content' => ''],
@@ -325,7 +325,7 @@ class BlockManager
                 $rawContent = (string) ($data['content'] ?? $data['html'] ?? '');
                 $cleanContent = Sanitizer::cleanHtml($rawContent);
                 if ($heading === '' && trim(strip_tags($cleanContent)) === '') {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['Le bloc texte ne peut pas être vide.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['The text block cannot be empty.']];
                 }
                 return ['valid' => true, 'data' => ['heading' => $heading, 'content' => $cleanContent], 'errors' => []];
             },
@@ -349,15 +349,15 @@ class BlockManager
             'validator' => function (array $data): array {
                 $src = trim((string) ($data['src'] ?? ''));
                 if (!$this->isSafeMediaOrUrl($src, true)) {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['Source image invalide ou schéma interdit.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['Invalid image source or prohibited pattern.']];
                 }
                 $ext = strtolower(pathinfo((string) (strtok($src, '?#') ?: $src), PATHINFO_EXTENSION));
                 if (in_array($ext, ['php', 'phtml', 'phar', 'sh', 'exe'], true)) {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['Extension de fichier interdite pour une image.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['File extension not permitted for an image.']];
                 }
                 $link = trim((string) ($data['link'] ?? ''));
                 if ($link !== '' && !$this->isSafeMediaOrUrl($link, true)) {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['Lien sur image invalide.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['Invalid image link.']];
                 }
                 return [
                     'valid' => true,
@@ -386,7 +386,7 @@ class BlockManager
         // 3. Galerie
         $this->registerBlock([
             'type' => 'gallery',
-            'label' => 'Galerie d’images',
+            'label' => 'Image Gallery',
             'icon' => 'fa-solid fa-images',
             'category' => 'media',
             'default_data' => ['items' => [], 'columns' => 3],
@@ -396,7 +396,7 @@ class BlockManager
                 $cleanItems = [];
                 foreach ($items as $item) {
                     if (!is_array($item) || !$this->isSafeMediaOrUrl((string) ($item['src'] ?? ''), true)) {
-                        return ['valid' => false, 'data' => $data, 'errors' => ['Un élément de galerie contient une URL invalide.']];
+                        return ['valid' => false, 'data' => $data, 'errors' => ['A gallery item contains an invalid URL.']];
                     }
                     $cleanItems[] = [
                         'src' => trim((string) $item['src']),
@@ -405,7 +405,7 @@ class BlockManager
                     ];
                 }
                 if (empty($cleanItems)) {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['La galerie doit contenir au moins une image.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['The gallery must contain at least one image.']];
                 }
                 return ['valid' => true, 'data' => ['items' => $cleanItems, 'columns' => $cols], 'errors' => []];
             },
@@ -428,14 +428,14 @@ class BlockManager
         // 4. Vidéo
         $this->registerBlock([
             'type' => 'video',
-            'label' => 'Vidéo',
+            'label' => 'Video',
             'icon' => 'fa-solid fa-film',
             'category' => 'media',
             'default_data' => ['url' => '', 'title' => ''],
             'validator' => function (array $data): array {
                 $url = trim((string) ($data['url'] ?? ''));
                 if (!$this->isSafeMediaOrUrl($url, true)) {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['URL vidéo invalide.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['Invalid video URL.']];
                 }
                 return [
                     'valid' => true,
@@ -459,7 +459,7 @@ class BlockManager
         // 5. Bouton / Appel à l'action
         $this->registerBlock([
             'type' => 'button',
-            'label' => 'Bouton d’action',
+            'label' => 'Action button',
             'icon' => 'fa-solid fa-square-arrow-up-right',
             'category' => 'action',
             'default_data' => ['label' => '', 'url' => '', 'variant' => 'primary', 'target' => '_self'],
@@ -467,10 +467,10 @@ class BlockManager
                 $label = trim((string) ($data['label'] ?? ''));
                 $url = trim((string) ($data['url'] ?? ''));
                 if ($label === '') {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['Le libellé du bouton est obligatoire.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['The button label is mandatory.']];
                 }
                 if (!$this->isSafeMediaOrUrl($url, true)) {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['URL de bouton invalide ou dangereuse.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['Invalid or dangerous button URL.']];
                 }
                 $variant = in_array($data['variant'] ?? 'primary', ['primary', 'secondary', 'outline'], true)
                     ? (string) $data['variant']
@@ -490,14 +490,14 @@ class BlockManager
         // 6. Colonnes
         $this->registerBlock([
             'type' => 'columns',
-            'label' => 'Colonnes',
+            'label' => 'Columns',
             'icon' => 'fa-solid fa-table-columns',
             'category' => 'layout',
             'default_data' => ['layout' => '2', 'columns' => [['content' => ''], ['content' => '']]],
             'validator' => function (array $data): array {
                 $columns = is_array($data['columns'] ?? null) ? $data['columns'] : [];
                 if (count($columns) < 1 || count($columns) > 4) {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['Un bloc colonnes accepte entre 1 et 4 colonnes.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['A column block accepts between 1 and 4 columns.']];
                 }
                 $cleanCols = [];
                 foreach ($columns as $col) {
@@ -534,14 +534,14 @@ class BlockManager
         // 7. Citation
         $this->registerBlock([
             'type' => 'quote',
-            'label' => 'Citation',
+            'label' => 'Quote',
             'icon' => 'fa-solid fa-quote-left',
             'category' => 'text',
             'default_data' => ['text' => '', 'author' => '', 'source' => ''],
             'validator' => static function (array $data): array {
                 $text = trim((string) ($data['text'] ?? ''));
                 if ($text === '') {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['Le texte de la citation est obligatoire.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['The text of the quotation is mandatory.']];
                 }
                 return [
                     'valid' => true,
@@ -571,7 +571,7 @@ class BlockManager
         // 8. Liste
         $this->registerBlock([
             'type' => 'list',
-            'label' => 'Liste à puces ou numérotée',
+            'label' => 'Bulleted or numbered list',
             'icon' => 'fa-solid fa-list',
             'category' => 'text',
             'default_data' => ['style' => 'unordered', 'items' => []],
@@ -586,7 +586,7 @@ class BlockManager
                     }
                 }
                 if (empty($items)) {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['La liste doit contenir au moins un élément.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['The list must contain at least one element.']];
                 }
                 return ['valid' => true, 'data' => ['style' => $style, 'items' => $items], 'errors' => []];
             },
@@ -603,14 +603,14 @@ class BlockManager
         // 9. Contenu de plugin intégré
         $this->registerBlock([
             'type' => 'plugin_content',
-            'label' => 'Contenu de plugin',
+            'label' => 'Plugin content',
             'icon' => 'fa-solid fa-plug',
             'category' => 'dynamic',
             'default_data' => ['plugin' => '', 'mode' => 'latest', 'item_id' => '', 'limit' => 5],
             'validator' => static function (array $data): array {
                 $plugin = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($data['plugin'] ?? ''));
                 if ($plugin === '') {
-                    return ['valid' => false, 'data' => $data, 'errors' => ['Le nom du plugin cible est obligatoire.']];
+                    return ['valid' => false, 'data' => $data, 'errors' => ['The target plugin name is required.']];
                 }
                 $limit = max(1, min(50, (int) ($data['limit'] ?? 5)));
                 $mode = in_array($data['mode'] ?? 'latest', ['latest', 'single', 'list'], true) ? (string) $data['mode'] : 'latest';

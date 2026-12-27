@@ -172,10 +172,27 @@ class Core
         } else {
             error_reporting(E_ERROR | E_PARSE);
         }
-        // Liste des thèmes
-        $temp = Util::scanDir(THEMES);
-        foreach ($temp['dir'] as $k => $v) {
-            $this->themes[$v] = Util::readJsonFile(THEMES . $v . '/infos.json', true);
+        // Liste des thèmes (avec cache compilé OPcache-friendly)
+        $themesCacheFile = CACHE . 'core_themes.cache.php';
+        $themesDirMtime = (int) @filemtime(THEMES);
+        $testModeActive = class_exists('\Core\Auth\AdminTestMode') && \Core\Auth\AdminTestMode::getInstance()->isActive();
+        $loadedFromCache = false;
+        if (!$testModeActive && is_file($themesCacheFile)) {
+            $cachedThemes = @include $themesCacheFile;
+            if (is_array($cachedThemes) && ($cachedThemes['dir_mtime'] ?? -1) === $themesDirMtime && is_array($cachedThemes['themes'] ?? null)) {
+                $this->themes = $cachedThemes['themes'];
+                $loadedFromCache = true;
+            }
+        }
+        if (!$loadedFromCache) {
+            $temp = Util::scanDir(THEMES);
+            foreach ($temp['dir'] as $k => $v) {
+                $this->themes[$v] = Util::readJsonFile(THEMES . $v . '/infos.json', true);
+            }
+            if (!$testModeActive && is_dir(CACHE)) {
+                $payload = "<?php\nreturn " . var_export(['dir_mtime' => $themesDirMtime, 'themes' => $this->themes], true) . ";\n";
+                @file_put_contents($themesCacheFile, $payload, LOCK_EX);
+            }
         }
         // On détermine le plugin que l'on doit executer suivant le mode (public ou admin)
 
@@ -496,12 +513,8 @@ class Core
      */
     public function isCoreModule(string $moduleName): bool
     {
-        $coreModules = [
-            'dashboard', 'page', 'content', 'menus', 'users',
-            'configmanager', 'filemanager', 'marketplace', 'pluginsmanager',
-            'api', 'monitor', 'storage', 'backups', 'logs', 'tasks', 'datainspector',
-        ];
-        return in_array(strtolower($moduleName), $coreModules, true);
+        $coreModules = ['dashboard', 'page', 'content', 'menus', 'users', 'configmanager', 'filemanager', 'marketplace', 'pluginsmanager'];
+    return in_array(strtolower($moduleName), $coreModules, true);
     }
 
     protected function determineLocale(): string
@@ -743,9 +756,9 @@ class Core
                             $logger = $this->getLogger();
                             if (is_string($function) && strpos($function, '::') !== false) {
                                 list($className, $methodName) = explode('::', $function, 2);
-                                $logger->log(\Core\Logger::LEVEL_ERROR, "Core::callHook('{$name}') - Hook #{$idx} méthode non callable: {$function} (classe existe: " . (class_exists($className) ? 'OUI' : 'NON') . ", méthode existe: " . (class_exists($className) && method_exists($className, $methodName) ? 'OUI' : 'NON') . ")");
+                                $logger->log(\Core\Logger::LEVEL_ERROR, "Core::callHook('{$name}') - Hook #{$idx} non-callable method:{$function} (classe existe: " . (class_exists($className) ? 'OUI' : 'NON') . ", méthode existe: " . (class_exists($className) && method_exists($className, $methodName) ? 'OUI' : 'NON') . ")");
                             } else {
-                                $logger->log(\Core\Logger::LEVEL_ERROR, "Core::callHook('{$name}') - Hook #{$idx} fonction non callable: " . (is_string($function) ? $function : gettype($function)));
+                                $logger->log(\Core\Logger::LEVEL_ERROR, "Core::callHook('{$name}') - Hook #{$idx} non-callable function: " . (is_string($function) ? $function : gettype($function)));
                             }
                         }
                         continue;
@@ -764,7 +777,7 @@ class Core
                     } else {
                         if ($name === 'before404' || $name === 'endFrontBody') {
                             $logger = $this->getLogger();
-                            $logger->log(\Core\Logger::LEVEL_ERROR, "Core::callHook('{$name}') - Hook #{$idx} non callable: " . (is_string($function) ? $function : gettype($function)) . " - function_exists: " . (is_string($function) && function_exists($function) ? 'OUI' : 'NON'));
+                            $logger->log(\Core\Logger::LEVEL_ERROR, "Core::callHook('{$name}') - Hook #{$idx} is not callable: " . (is_string($function) ? $function : gettype($function)) . " - function_exists: " . (is_string($function) && function_exists($function) ? 'OUI' : 'NON'));
                         }
                     }
                 }
@@ -966,10 +979,10 @@ class Core
 
         $this->renderErrorPage(
             '404',
-            '404 Not Found',
-            'ERREUR 404 • PAGE INTROUVABLE',
-            'Cette page est introuvable',
-            'Le contenu demandé n\'existe pas ou l\'adresse a été modifiée.',
+            '404 Not Found', 
+			'ERROR 404 • PAGE NOT FOUND',   
+			'This page cannot be found',      
+			'The requested content does not exist, or the address has been changed.',
             'fa-solid fa-compass',
             'danger'
         );
@@ -982,9 +995,9 @@ class Core
         $this->renderErrorPage(
             '403',
             '403 Forbidden',
-            'ACCÈS REFUSÉ • ERREUR 403',
-            'Accès non autorisé',
-            'Vous ne disposez pas des droits nécessaires pour consulter cette ressource.',
+			'ACCESS DENIED • ERROR 403',
+			'Unauthorized access',    
+			'You do not have the necessary permissions to view this resource.',
             'fa-solid fa-lock',
             'warning'
         );
@@ -996,10 +1009,10 @@ class Core
     {
         $this->renderErrorPage(
             '500',
-            '500 Internal Server Error',
-            'ERREUR TECHNIQUE • CODE 500',
-            'Une erreur technique est survenue',
-            'Le service rencontre un incident momentané. Vous allez être redirigé vers l\'accueil.',
+            '500 Internal Server Error', 
+			'TECHNICAL ERROR • CODE 500',  
+			'A technical error has occurred',    
+			'The service is experiencing a temporary issue. You will be redirected to the home page.',
             'fa-solid fa-screwdriver-wrench',
             'danger'
         );
@@ -1240,7 +1253,7 @@ class Core
             }
 
             if (!class_exists($controller)) {
-                $this->logger->log(Logger::LEVEL_ERROR, "Core::executeCallback - Classe contrôleur non trouvée: {$controller}");
+                $this->logger->log(Logger::LEVEL_ERROR, "Core::executeCallback - Controller class not found: {$controller}");
             }
 
             if (method_exists($controller, $action)) {

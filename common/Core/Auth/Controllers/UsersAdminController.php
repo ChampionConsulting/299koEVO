@@ -135,7 +135,7 @@ class UsersAdminController extends AdminController {
         // Supprimer la demande
         $registration->delete();
         
-        \Utils\Show::msg('Demande d\'inscription approuvée. L\'utilisateur a été créé et notifié par email.', 'success');
+        \Utils\Show::msg('Registration request approved. The user has been created and notified via email.', 'success');
         $this->core->redirect($this->router->generate('users-admin-home'));
         return null;
     }
@@ -167,7 +167,7 @@ class UsersAdminController extends AdminController {
         // Supprimer la demande
         $registration->delete();
         
-        \Utils\Show::msg('Demande d\'inscription rejetée et notification envoyée.', 'success');
+        \Utils\Show::msg('Registration request rejected and notification sent.', 'success');
         $this->core->redirect($this->router->generate('users-admin-home'));
         return null;
     }
@@ -180,16 +180,16 @@ class UsersAdminController extends AdminController {
         $from = $siteName . ' <no-reply@' . $domain . '>';
         $reply = $from;
         $to = $user->email;
-        $loginUrl = \Utils\Util::urlBuild($this->router->generate('login'));
-
-        $subject = "[{$siteName}] Votre compte a été validé !";
-        $msg = "Bonjour {$user->username()},\n\n"
-             . "Bonne nouvelle ! Votre demande d'inscription sur {$siteName} a été approuvée par un administrateur.\n\n"
-             . "Votre compte est désormais pleinement actif. Vous pouvez vous connecter dès maintenant en cliquant sur le lien ci-dessous :\n"
-             . "{$loginUrl}\n\n"
-             . "Bienvenue parmi nous !\n\n"
-             . "Cordialement,\n"
-             . "L'équipe {$siteName}";
+        $loginUrl = \Utils\Util::urlBuild($this->router->generate('login'));  
+		
+		$subject = "[{$siteName}] Your account has been validated!";   
+		$msg = "Hello {$user->username()},\n\n"                       
+		. "Good news! Your registration request for {$siteName} has been approved by an administrator.\n\n"   
+		. "Your account is now fully active. You can log in right away by clicking the link below:\n"    
+		. "{$loginUrl}\n\n"                                                                            
+		. "Welcome aboard!\n\n"                                                                       
+		. "Best regards,\n"   
+		. "The {$siteName} team";
 
         return \Utils\Util::sendEmail($from, $reply, $to, $subject, $msg);
     }
@@ -200,13 +200,13 @@ class UsersAdminController extends AdminController {
         $siteUrl = rtrim((string)($this->core->getConfigVal('siteUrl') ?: ''), '/');
         $domain = parse_url($siteUrl, PHP_URL_HOST) ?: 'localhost';
         $from = $siteName . ' <no-reply@' . $domain . '>';
-        $reply = $from;
-
-        $subject = "[{$siteName}] Information concernant votre demande d'inscription";
-        $msg = "Bonjour {$username},\n\n"
-             . "Nous vous informons que votre demande d'inscription sur le site {$siteName} n'a pas été retenue par l'équipe d'administration.\n\n"
-             . "Cordialement,\n"
-             . "L'équipe {$siteName}";
+        $reply = $from; 
+		
+		$subject = "[{$siteName}] Information regarding your registration request"; 
+		$msg = "Hello {$username},\n\n"   
+		. "We are writing to inform you that your registration request for the site {$siteName} has not been accepted by the administration team.\n\n"  
+		. "Best regards,\n"                                                                                  
+		. "The {$siteName} team";
 
         return \Utils\Util::sendEmail($from, $reply, $email, $subject, $msg);
     }

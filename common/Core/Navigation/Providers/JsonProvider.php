@@ -81,12 +81,12 @@ class JsonProvider implements ConditionProviderInterface
     public function getMetadata(): array
     {
         return [
-            'label' => 'Fichier JSON',
-            'description' => 'Vérifie une valeur dans un fichier de configuration JSON',
+            'label' => 'JSON file',
+            'description' => 'Checks a value in a JSON configuration file',
             'fields' => [
-                'file' => ['type' => 'text', 'label' => 'Fichier (relative à DATA)'],
-                'key' => ['type' => 'text', 'label' => 'Clé (ex: site.name)'],
-                'value' => ['type' => 'text', 'label' => 'Valeur attendue']
+                'file' => ['type' => 'text', 'label' => 'File (relative to DATA)'],
+                'key' => ['type' => 'text', 'label' => 'Key (e.g., site.name)'],
+                'value' => ['type' => 'text', 'label' => 'Expected value']
             ]
         ];
     }

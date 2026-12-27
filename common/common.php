@@ -10,13 +10,14 @@
  *
  * @package 299Ko https://github.com/299Ko/299ko
  */
-// Configuration de la durée de vie de la session AVANT session_start()
-// La valeur est lue depuis la configuration du CMS (configmanager)
-// Par défaut, PHP utilise session.gc_maxlifetime (souvent 1440 secondes = 24 minutes)
-// Note: Pour une persistance encore plus longue, utiliser "Se souvenir de moi" (60 jours)
+// Configure the session lifetime BEFORE calling session_start()
+// The value is read from the CMS configuration (configmanager)
+// By default, PHP uses session.gc_maxlifetime (typically 1440 seconds = 24 minutes)
+// Note: For longer-term persistence, use the "Remember me" feature (60 days)
 
-// Charger la configuration pour obtenir la durée de session
-// Utiliser ROOT et DS directement car DATA n'est pas encore défini à ce stade
+// Load the configuration to retrieve the session duration
+// Use ROOT and DS directly, as DATA is not yet defined at this stage
+
 $sessionLifetime = 604800; // Valeur par défaut : 7 jours (604800 secondes)
 
 if (defined('ROOT') && defined('DS')) {
@@ -30,10 +31,6 @@ if (defined('ROOT') && defined('DS')) {
         }
     }
 }
-
-
-
-
 
 ini_set('session.gc_maxlifetime', $sessionLifetime);
 ini_set('session.cookie_lifetime', $sessionLifetime);
@@ -114,7 +111,7 @@ foreach ($pluginsManager->getPlugins() as $plugin) {
 		// Charger le fichier PHP du plugin AVANT d'enregistrer les hooks pour que les fonctions soient définies
 		if ($plugin->getLibFile() !== false) {
 			$libFile = $plugin->getLibFile();
-			$core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "Chargement fichier plugin '{$plugin->getName()}': {$libFile} - existe: " . (file_exists($libFile) ? 'OUI' : 'NON') . ", ROOT défini: " . (defined('ROOT') ? 'OUI' : 'NON'));
+			$core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "Loading plugin file '{$plugin->getName()}': {$libFile} - existe: " . (file_exists($libFile) ? 'OUI' : 'NON') . ", ROOT défini: " . (defined('ROOT') ? 'OUI' : 'NON'));
 			if (file_exists($libFile)) {
 				// S'assurer que ROOT est défini avant de charger le fichier (car search.php vérifie ROOT)
 				if (!defined('ROOT')) {
@@ -122,23 +119,23 @@ foreach ($pluginsManager->getPlugins() as $plugin) {
 				}
 				$result = @include_once($libFile);
 				if ($result === false) {
-					$core->getLogger()->log(\Core\Logger::LEVEL_ERROR, "Erreur lors du chargement du fichier plugin '{$plugin->getName()}': {$libFile}");
+					$core->getLogger()->log(\Core\Logger::LEVEL_ERROR, "Error while loading the plugin file'{$plugin->getName()}': {$libFile}");
 				} else {
 					// Vérifier que les fonctions/classes sont bien définies après le chargement
 					if ($plugin->getName() === 'searchEVO') {
-						$core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "searchEVO: Fichier chargé - searchBefore404 existe: " . (function_exists('searchBefore404') ? 'OUI' : 'NON') . ", searchEndFrontBody existe: " . (function_exists('searchEndFrontBody') ? 'OUI' : 'NON'));
+						$core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "searchEVO: File loaded - searchBefore404 exists:" . (function_exists('searchBefore404') ? 'OUI' : 'NON') . ", searchEndFrontBody existe: " . (function_exists('searchEndFrontBody') ? 'OUI' : 'NON'));
 					}
 					// Pour lightstats, vérifier que la classe Hooks est chargée
 					if ($plugin->getName() === 'lightstats') {
-						$core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "lightstats: Fichier chargé - LightStats\\Hooks existe: " . (class_exists('\\LightStats\\Hooks') ? 'OUI' : 'NON') . ", addScript existe: " . (class_exists('\\LightStats\\Hooks') && method_exists('\\LightStats\\Hooks', 'addScript') ? 'OUI' : 'NON'));
+						$core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "lightstats: File loaded - LightStats\\Hooks existe: " . (class_exists('\\LightStats\\Hooks') ? 'OUI' : 'NON') . ", addScript existe: " . (class_exists('\\LightStats\\Hooks') && method_exists('\\LightStats\\Hooks', 'addScript') ? 'OUI' : 'NON'));
 					}
 				}
 			} else {
-				$core->getLogger()->log(\Core\Logger::LEVEL_ERROR, "Fichier plugin '{$plugin->getName()}' introuvable: {$libFile}");
+				$core->getLogger()->log(\Core\Logger::LEVEL_ERROR, "Plugin file '{$plugin->getName()}' not found: {$libFile}");
 			}
 		} else {
 			if ($plugin->getName() === 'searchEVO') {
-				$core->getLogger()->log(\Core\Logger::LEVEL_WARNING, "searchEVO: getLibFile() retourne false");
+				$core->getLogger()->log(\Core\Logger::LEVEL_WARNING, "searchEVO: getLibFile() returns false");
 			}
 		}
 		// Enregistrer les hooks après avoir chargé le fichier PHP
@@ -159,13 +156,13 @@ foreach ($pluginsManager->getPlugins() as $plugin) {
 					if (!$isCallable) {
 						$classExists = class_exists($className) || class_exists($normalizedClassName);
 						$methodExists = $classExists && method_exists($className, $methodName);
-						$core->getLogger()->log(\Core\Logger::LEVEL_WARNING, "Hook '{$name}' pour plugin '{$plugin->getName()}': méthode de classe '{$function}' non disponible (classe existe: " . ($classExists ? 'OUI' : 'NON') . ", méthode existe: " . ($methodExists ? 'OUI' : 'NON') . ")");
+						$core->getLogger()->log(\Core\Logger::LEVEL_WARNING, "Hook '{$name}' for plugin '{$plugin->getName()}': Class method '{$function}' not available (class exists:" . ($classExists ? 'OUI' : 'NON') . ", méthode existe: " . ($methodExists ? 'OUI' : 'NON') . ")");
 					}
 				} else {
 					// Fonction globale
 					$isCallable = function_exists($function);
 					if (!$isCallable) {
-						$core->getLogger()->log(\Core\Logger::LEVEL_WARNING, "Hook '{$name}' pour plugin '{$plugin->getName()}': fonction '{$function}' non définie (sera peut-être définie plus tard)");
+						$core->getLogger()->log(\Core\Logger::LEVEL_WARNING, "Hook '{$name}' for plugin '{$plugin->getName()}': function '{$function}' is not defined (it may be defined later)");
 					}
 				}
 			} else {

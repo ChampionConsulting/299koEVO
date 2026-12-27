@@ -18,7 +18,7 @@ class SystemMonitorAdminController extends AdminController
     {
         $response = new AdminResponse();
         $tpl = $response->createPluginTemplate('configmanager', 'monitor');
-        $response->setTitle('Monitoring Système & Télémétrie');
+        $response->setTitle('System Monitoring & Telemetry');
 
         $monitor = SystemMonitor::getInstance();
         $metrics = $monitor->getMetrics();
@@ -35,7 +35,7 @@ class SystemMonitorAdminController extends AdminController
     public function reset()
     {
         if (!Csrf::checkToken($_POST['token'] ?? '')) {
-            Show::msg('Jeton de sécurité CSRF expiré ou invalide.', 'error');
+            Show::msg('CSRF security token expired or invalid.', 'error');
             $this->core->redirect($this->router->generate('monitor-admin'));
             return;
         }
@@ -43,17 +43,16 @@ class SystemMonitorAdminController extends AdminController
         $monitor = SystemMonitor::getInstance();
         $monitor->reset();
 
-        Show::msg('Télémétrie et historique des métriques réinitialisés avec succès.', 'success');
+        Show::msg('Telemetry and metrics history successfully reset.', 'success');
         $this->core->redirect($this->router->generate('monitor-admin'));
     }
 
-    public function apiMetrics(): \Core\Responses\ApiResponse
+    public function apiMetrics()
     {
-        $resp = new \Core\Responses\ApiResponse();
-        $resp->httpCode = 200;
-        $resp->status = \Core\Responses\ApiResponse::STATUS_SUCCESS;
-        $resp->body = SystemMonitor::getInstance()->getMetrics();
-        return $resp;
+        header('Content-Type: application/json; charset=utf-8');
+        $monitor = SystemMonitor::getInstance();
+        echo json_encode($monitor->getMetrics(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        exit;
     }
 }
 

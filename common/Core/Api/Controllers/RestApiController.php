@@ -67,10 +67,10 @@ class RestApiController extends Controller
         $ctm = ContentTypeManager::getInstance();
         $typeDef = $ctm->get($typeId);
         if ($typeDef === null || empty($typeDef->config['rest_enabled'])) {
-            return ApiResponse::error("Type de contenu introuvable ou non exposé en API : {$typeId}", 404);
+            return ApiResponse::error("Content type not found or not exposed via API: {$typeId}", 404);
         }
         if (!$ctm->canPerform($typeId, 'view', $user)) {
-            return ApiResponse::error('Accès refusé à ce type de contenu.', $user === null ? 401 : 403);
+            return ApiResponse::error('Access to this type of content is denied.', $user === null ? 401 : 403);
         }
 
         $page = max(1, (int) ($query['page'] ?? 1));
@@ -111,11 +111,11 @@ class RestApiController extends Controller
         $ctm = ContentTypeManager::getInstance();
         $typeDef = $ctm->get($typeId);
         if ($typeDef === null || empty($typeDef->config['rest_enabled'])) {
-            return ApiResponse::error("Type de contenu introuvable ou non exposé en API : {$typeId}", 404);
+            return ApiResponse::error("Content type not found or not exposed via API: {$typeId}", 404);
         }
         $entry = $ctm->getEntry($typeId, $id, $user);
         if ($entry === null) {
-            return ApiResponse::error('Contenu introuvable ou accès refusé.', 404);
+            return ApiResponse::error('Content not found or access denied.', 404);
         }
 
         return ApiResponse::success($entry->toPublicArray($typeDef, $user, true), ['type' => $typeId], 200);
@@ -130,7 +130,7 @@ class RestApiController extends Controller
         $ctm = ContentTypeManager::getInstance();
         $typeDef = $ctm->get($typeId);
         if ($typeDef === null || empty($typeDef->config['rest_enabled'])) {
-            return ApiResponse::error("Type de contenu introuvable ou non exposé en API : {$typeId}", 404);
+            return ApiResponse::error("Content type not found or not exposed via API: {$typeId}", 404);
         }
 
         $res = $ctm->createEntry($typeId, $payload, $user, true);
@@ -160,13 +160,13 @@ class RestApiController extends Controller
         $ctm = ContentTypeManager::getInstance();
         $typeDef = $ctm->get($typeId);
         if ($typeDef === null || empty($typeDef->config['rest_enabled'])) {
-            return ApiResponse::error("Type de contenu introuvable ou non exposé en API : {$typeId}", 404);
+            return ApiResponse::error("Content type not found or not exposed via API: {$typeId}", 404);
         }
         if ($ctm->getEntry($typeId, $id, $user) === null) {
-            return ApiResponse::error('Contenu introuvable.', 404);
+            return ApiResponse::error('Content not found.', 404);
         }
         if (!$ctm->deleteEntry($typeId, $id, $user)) {
-            return ApiResponse::error('Permission insuffisante ou suppression impossible.', 403);
+            return ApiResponse::error('Insufficient permissions or unable to delete.', 403);
         }
 
         return ApiResponse::success(['deleted' => true, 'id' => $id], ['type' => $typeId], 200);
@@ -182,7 +182,7 @@ class RestApiController extends Controller
         $ctm = ContentTypeManager::getInstance();
         $typeDef = $ctm->get($typeId);
         if ($typeDef === null || empty($typeDef->config['rest_enabled'])) {
-            return ApiResponse::error("Type de contenu introuvable ou non exposé en API : {$typeId}", 404);
+            return ApiResponse::error("Content type not found or not exposed via API: {$typeId}", 404);
         }
 
         $res = $ctm->updateEntry($typeId, $id, $payload, $user, $partial, true);

@@ -69,14 +69,15 @@ class MarketPlaceRessource
         $this->authorWebsite = $origRessource->authorWebsite ?? '';
         $this->versionsUpdate = $origRessource->versionsUpdate ?? new stdClass();
         $this->isExclusive = !empty($origRessource->exclusive);
-        $this->exclusiveLabel = (string)($origRessource->exclusive_label ?? ($this->isExclusive ? 'Exclusivité privée' : ''));
+        $this->exclusiveLabel = (string)($origRessource->exclusive_label ?? ($this->isExclusive ? 'Exclusive private' : ''));
         $this->channel = (string)($origRessource->channel ?? ($this->isExclusive ? 'exclusive' : 'official'));
         $this->isCommunity = !empty($origRessource->is_community)
             || !empty($origRessource->community)
             || $this->channel === 'community'
             || (!empty($this->authorEmail)
                 && !preg_match('/@(flexcb\.fr|299ko\.com|nemstudio)/i', $this->authorEmail)
-                && strpos(strtolower($this->authorWebsite), '299ko.flexcb.fr') === false
+                && strpos(strtolower($this->authorWebsite), 'cms.championconsulting.com') === false
+				//&& strpos(strtolower($this->authorWebsite), '299ko.flexcb.fr') === false
                 && !$this->isExclusive);
         $this->isOfficial = !$this->isExclusive && !$this->isCommunity;
 
@@ -370,14 +371,14 @@ class MarketPlaceRessource
     public function getCategoryLabel(): string
     {
         $cat = $this->getCategory();
-        $labels = [
-            'content'  => 'Contenu',
-            'commerce' => 'Commerce & Dons',
-            'events'   => 'Événements & RDV',
-            'social'   => 'Social & Contact',
-            'media'    => 'Médias & Outils',
-            'system'   => 'Système & Sécurité',
-            'theme'    => 'Thème',
+        $labels = [    
+		'content' => 'Content', 
+		'commerce' => 'Commerce & Donations', 
+		'events' => 'Events & Appointments',  
+		'social' => 'Social & Contact', 
+		'media' => 'Media & Tools',  
+		'system' => 'System & Security', 
+		'theme' => 'Theme'
         ];
         return $labels[$cat] ?? 'Autre';
     }

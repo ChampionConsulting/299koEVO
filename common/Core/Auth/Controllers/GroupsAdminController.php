@@ -32,7 +32,8 @@ class GroupsAdminController extends AdminController
         // Count users per group & resolve permission labels
         foreach ($groups as $group) {
             $groupId = $group->attributes['id'] ?? null;
-            $group->userCount = $this->countUsersInGroup($groupId);
+            $groupSlug = $group->attributes['slug'] ?? null;
+            $group->userCount = $this->countUsersInGroup($groupId, $groupSlug);
             $labels = [];
             foreach ($group->getPermissions() as $perm) {
                 if ($perm === Permissions::ALL) {
@@ -93,6 +94,7 @@ class GroupsAdminController extends AdminController
         }
 
         $group = new Group();
+        $group->attributes['id'] = $this->nextGroupId();
         $group->attributes['name'] = $name;
         $group->attributes['slug'] = $slug;
         $group->attributes['permissions'] = $this->sanitizePermissions($permissions);
@@ -221,16 +223,33 @@ class GroupsAdminController extends AdminController
         return $slug ?: 'group-' . time();
     }
 
-    protected function countUsersInGroup(int|string|null $groupId): int
+    protected function nextGroupId(): int
+    {
+        $max = 0;
+        foreach ($this->core->auth()->getGroups() as $existing) {
+            $eid = $existing->attributes['id'] ?? null;
+            if (is_numeric($eid) && (int) $eid > $max) {
+                $max = (int) $eid;
+            }
+        }
+        return $max + 1;
+    }
+
+    protected function countUsersInGroup(int|string|null $groupId, ?string $groupSlug = null): int
     {
         if ($groupId === null || $groupId === '') {
             return 0;
         }
-        $target = (string) $groupId;
+        $targetId = (string) $groupId;
+        $targetSlug = $groupSlug !== null ? (string) $groupSlug : '';
         $count = 0;
         foreach (User::all() as $user) {
-            $userGroup = $user->attributes['group_id'] ?? null;
-            if ($userGroup !== null && (string) $userGroup === $target) {
+            $userGroup = $user->attributes['group_id'] ?? ($user->attributes['role'] ?? null);
+            if ($userGroup === null || $userGroup === '') {
+                continue;
+            }
+            $userGroupStr = (string) $userGroup;
+            if ($userGroupStr === $targetId || ($targetSlug !== '' && $userGroupStr === $targetSlug)) {
                 $count++;
             }
         }

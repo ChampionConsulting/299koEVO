@@ -131,7 +131,7 @@ abstract class Controller {
             die();
         }
 
-        Show::msg('Une erreur de sécurité est survenue, veuillez réessayer.', 'error');
+        Show::msg('A security error occurred; please try again.', 'error');
         $redirect = $_SERVER['HTTP_REFERER'] ?? $this->router->generate('home');
         $this->core->redirect($redirect);
     }

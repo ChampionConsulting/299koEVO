@@ -10,12 +10,12 @@
     <input type="hidden" name="id" value="{% if entry %}{{entry.getId()}}{% endif %}" />
     <input type="hidden" name="blocks_json" id="blocks_json" value="{{blocksJson|escape}}" />
 
-    <section class="content" style="margin-bottom:1rem;">
-        <header><h3>Informations principales</h3></header>
-        <p><label>Titre</label><br><input type="text" name="title" value="{% if entry %}{{entry.getTitle()}}{% endif %}" /></p>
-        <p><label>Slug URL</label><br><input type="text" name="slug" value="{% if entry %}{{entry.getSlug()}}{% endif %}" placeholder="Généré automatiquement si vide" /></p>
+    <section class="content" style="margin-bottom:1rem;"> 
+	<header><h3>Main information</h3></header>           
+	<p><label>Title</label><br><input type="text" name="title" value="{% if entry %}{{entry.getTitle()}}{% endif %}" /></p>  
+	<p><label>Slug URL</label><br><input type="text" name="slug" value="{% if entry %}{{entry.getSlug()}}{% endif %}" placeholder="Automatically generated if empty" /></p>
         <p>
-            <label>Statut éditorial</label><br>
+            <label>Editorial status</label><br>
             <select name="status" id="status">
                 {% for stKey, stLabel in availableStatuses %}
                     <option value="{{stKey}}" {% if stKey == currentStatus %}selected{% endif %}>{{stLabel}}</option>
@@ -23,41 +23,41 @@
             </select>
         </p>
         <p>
-            <label>Langue</label><br>
+            <label>Language</label><br>
             <select name="locale">
                 {% for loc in enabledLocales %}
                     <option value="{{loc}}" {% if loc == currentLocale %}selected{% endif %}>{{loc|upper}}</option>
                 {% endfor %}
             </select>
         </p>
-        <p><label>Groupe de traduction</label><br><input type="text" name="translation_group" value="{{translationGroup}}" placeholder="Identifiant de groupe optionnel" /></p>
+        <p><label>Translation Group</label><br><input type="text" name="translation_group" value="{{translationGroup}}" placeholder="Optional group identifier" /></p>
     </section>
 
     <section class="content" style="margin-bottom:1rem;">
-        <header><h3>Champs du type « {{typeDef.label}} »</h3></header>
+        <header><h3>Fields of the type « {{typeDef.label}} »</h3></header>
         {{fieldsHtml|raw}}
     </section>
 
     <section class="content" style="margin-bottom:1rem;">
         <header style="display:flex;justify-content:space-between;align-items:center;">
-            <h3>Constructeur visuel de blocs</h3>
+            <h3>Visual block builder </h3>
             <div style="display:flex;gap:.5rem;align-items:center;">
                 <select id="evo-add-block-type"></select>
-                <button type="button" class="button small primary" id="evo-add-block-btn">+ Ajouter un bloc</button>
+                <button type="button" class="button small primary" id="evo-add-block-btn">+ Add a block</button>
             </div>
         </header>
         <div id="evo-blocks-list" class="evo-blocks-editor"></div>
     </section>
 
-    <p><label>Note de révision</label><br><input type="text" name="revision_summary" placeholder="Résumé de la modification" /></p>
-    <p><button type="submit" class="button success">Enregistrer</button></p>
+    <p><label>Revision note </label><br><input type="text" name="revision_summary" placeholder="Summary of the change" /></p>
+    <p><button type="submit" class="button success">Save</button></p>
 </form>
 
 {% if entry && revisions %}
 <section class="content" style="margin-top:1.5rem;">
     <header><h3>Historique des révisions ({{revisions|length}})</h3></header>
-    <table>
-        <thead><tr><th>Version</th><th>Statut</th><th>Résumé</th><th>Date</th><th>Action</th></tr></thead>
+    <table>      
+	<thead><tr><th>Version</th><th>Status</th><th>Summary</th><th>Date</th><th>Action</th></tr></thead>
         <tbody>
             {% for rev in revisions %}
             <tr>
@@ -71,7 +71,7 @@
                         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
                         <input type="hidden" name="entry_id" value="{{entry.getId()}}" />
                         <input type="hidden" name="revision_id" value="{{rev.id}}" />
-                        <button type="submit" class="button small secondary">Restaurer</button>
+                        <button type="submit" class="button small secondary">Restore</button>
                     </form>
                 </td>
             </tr>
@@ -126,32 +126,32 @@
 
     function renderTypedFields(blk, body) {
         const d = blk.data = blk.data || {};
-        if (blk.type === 'text') {
-            body.appendChild(mkInput('Titre / Sous-titre', d.heading || '', v => { d.heading = v; sync(); }));
-            body.appendChild(mkInput('Contenu HTML / Texte', d.content || '', v => { d.content = v; sync(); }, true));
-        } else if (blk.type === 'image') {
-            body.appendChild(mkInput('URL ou chemin image (src)', d.src || '', v => { d.src = v; sync(); }));
-            body.appendChild(mkInput('Texte alternatif (alt)', d.alt || '', v => { d.alt = v; sync(); }));
-            body.appendChild(mkInput('Légende', d.caption || '', v => { d.caption = v; sync(); }));
-            body.appendChild(mkInput('Lien cible (optionnel)', d.link || '', v => { d.link = v; sync(); }));
-        } else if (blk.type === 'video') {
-            body.appendChild(mkInput('URL Vidéo (YouTube / Vimeo / MP4)', d.url || '', v => { d.url = v; sync(); }));
-            body.appendChild(mkInput('Titre', d.title || '', v => { d.title = v; sync(); }));
-        } else if (blk.type === 'button') {
-            body.appendChild(mkInput('Libellé du bouton', d.label || '', v => { d.label = v; sync(); }));
-            body.appendChild(mkInput('URL de destination', d.url || '', v => { d.url = v; sync(); }));
-            body.appendChild(mkInput('Variante CSS (primary, secondary...)', d.variant || 'primary', v => { d.variant = v; sync(); }));
-        } else if (blk.type === 'quote') {
-            body.appendChild(mkInput('Citation', d.text || '', v => { d.text = v; sync(); }, true));
-            body.appendChild(mkInput('Auteur', d.author || '', v => { d.author = v; sync(); }));
-            body.appendChild(mkInput('Source', d.source || '', v => { d.source = v; sync(); }));
-        } else if (blk.type === 'list') {
-            body.appendChild(mkInput('Style (unordered ou ordered)', d.style || 'unordered', v => { d.style = v; sync(); }));
-            body.appendChild(mkInput('Éléments (un par ligne)', Array.isArray(d.items) ? d.items.join('\n') : '', v => { d.items = v.split('\n').map(s => s.trim()).filter(Boolean); sync(); }, true));
-        } else if (blk.type === 'plugin_content') {
-            body.appendChild(mkInput('Slug du plugin cible (blog, agenda, docs...)', d.plugin || '', v => { d.plugin = v; sync(); }));
-            body.appendChild(mkInput('Mode (latest, list, single)', d.mode || 'latest', v => { d.mode = v; sync(); }));
-            body.appendChild(mkInput('Limite d’éléments', String(d.limit ?? 5), v => { d.limit = parseInt(v, 10) || 5; sync(); }));
+        if (blk.type === 'text') {  
+		body.appendChild(mkInput('Title / Subtitle', d.heading || '', v => { d.heading = v; sync(); }));
+		body.appendChild(mkInput('HTML Content / Text', d.content || '', v => { d.content = v; sync(); }, true)); 
+		} else if (blk.type === 'image') {   
+		body.appendChild(mkInput('URL or image path (src)', d.src || '', v => { d.src = v; sync(); })); 
+		body.appendChild(mkInput('Alt text (alt)', d.alt || '', v => { d.alt = v; sync(); }));        
+		body.appendChild(mkInput('Caption', d.caption || '', v => { d.caption = v; sync(); }));      
+		body.appendChild(mkInput('Target link (optional)', d.link || '', v => { d.link = v; sync(); })); 
+		} else if (blk.type === 'video') {                                                               
+		body.appendChild(mkInput('Video URL (YouTube / Vimeo / MP4)', d.url || '', v => { d.url = v; sync(); }));  
+		body.appendChild(mkInput('Title', d.title || '', v => { d.title = v; sync(); }));                      
+		} else if (blk.type === 'button') {                                                
+		body.appendChild(mkInput('Button label', d.label || '', v => { d.label = v; sync(); })); 
+		body.appendChild(mkInput('Destination URL', d.url || '', v => { d.url = v; sync(); }));  
+		body.appendChild(mkInput('CSS Variant (primary, secondary...)', d.variant || 'primary', v => { d.variant = v; sync(); })); 
+		} else if (blk.type === 'quote') {                                                                               
+		body.appendChild(mkInput('Citation', d.text || '', v => { d.text = v; sync(); }, true));                         
+		body.appendChild(mkInput('Author', d.author || '', v => { d.author = v; sync(); }));  
+		body.appendChild(mkInput('Source', d.source || '', v => { d.source = v; sync(); }));
+		} else if (blk.type === 'list') {                                                      
+		body.appendChild(mkInput('Style (unordered or ordered)', d.style || 'unordered', v => { d.style = v; sync(); }));   
+		body.appendChild(mkInput('Items (one per line)', Array.isArray(d.items) ? d.items.join('\n'): '', v => { d.items = v.split('\n').map(s => s.trim()).filter(Boolean); sync(); }, true)); 
+		} else if (blk.type === 'plugin_content') {  
+		body.appendChild(mkInput('Slug of the target plugin (blog, calendar, docs...)', d.plugin || '', v => { d.plugin = v; sync(); }));   
+		body.appendChild(mkInput('Mode (latest, list, single)', d.mode || 'latest', v => { d.mode = v; sync(); }));            
+		body.appendChild(mkInput('Item limit', String(d.limit ?? 5), v => { d.limit = parseInt(v, 10) || 5; sync(); }));
         } else {
             const area = document.createElement('textarea');
             area.rows = 4;
@@ -169,7 +169,7 @@
     function renderBlocks() {
         blocksList.innerHTML = '';
         if (blocks.length === 0) {
-            blocksList.innerHTML = '<p><small>Aucun bloc ajouté.</small></p>';
+            blocksList.innerHTML = '<p><small>No block added.</small></p>';
             sync();
             return;
         }

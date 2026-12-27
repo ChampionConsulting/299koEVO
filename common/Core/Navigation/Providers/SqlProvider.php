@@ -148,12 +148,12 @@ class SqlProvider implements ConditionProviderInterface
         $this->lastError = null;
         $table = $config['table'] ?? null;
         if (!$table) {
-            $this->lastError = "Table non spécifiée";
+            $this->lastError = "Table not specified";
             return false;
         }
 
         if (!$this->isTableAllowed($table)) {
-            $this->lastError = "Table '{$table}' non autorisée par la politique de sécurité";
+            $this->lastError = "Table '{$table}' not permitted by the security policy";
             Core::getInstance()->getLogger()->warning("SqlProvider: " . $this->lastError);
             return false;
         }
@@ -218,7 +218,7 @@ class SqlProvider implements ConditionProviderInterface
                 }
                 
                 if ($val === null && in_array($val, [':user_id', ':user_email', ':user_login', ':resource_id'])) {
-                    $this->lastError = "Variable {$val} non disponible dans le contexte actuel";
+                    $this->lastError = "Variable {$val} not available in the current context";
                     return false;
                 }
             }
@@ -230,7 +230,7 @@ class SqlProvider implements ConditionProviderInterface
                 } elseif ($op === '!=') {
                     $whereSql[] = "`{$col}` IS NOT NULL";
                 } else {
-                    $this->lastError = "Opérateur '{$op}' incompatible avec une valeur NULL (utilisez = ou !=)";
+                    $this->lastError = "Operator '{$op}' incompatible with a value NULL (utilisez = ou !=)";
                     return false;
                 }
             } else {
@@ -257,8 +257,8 @@ class SqlProvider implements ConditionProviderInterface
             if ($opRoot === 'exists') {
                 $res = $count > 0;
                 if (!$res) {
-                    $details = !empty($whereSql) ? " avec les filtres demandés" : "";
-                    $this->lastError = "Aucun enregistrement trouvé dans '{$table}'{$details}";
+                    $details = !empty($whereSql) ? " with the requested filters" : "";
+                    $this->lastError = "No records found in '{$table}'{$details}";
                 }
                 return $res;
             }
@@ -273,7 +273,7 @@ class SqlProvider implements ConditionProviderInterface
                 case '=': $res = $count == $threshold; break;
                 default: $res = $count > 0;
             }
-            if (!$res) $this->lastError = "Condition '{$opRoot} {$threshold}' non remplie (Compte actuel: {$count})";
+            if (!$res) $this->lastError = "Condition '{$opRoot} {$threshold}' Not filled (Current account: {$count})";
             return $res;
         } catch (\Throwable $e) {
             $this->lastError = "Erreur SQL : " . $e->getMessage();
@@ -361,8 +361,8 @@ class SqlProvider implements ConditionProviderInterface
     public function getMetadata(): array
     {
         return [
-            'label' => 'Base de données (SQL)',
-            'description' => 'Vérifie si une ligne existe en base. Pratique pour les droits de propriété.',
+            'label' => 'Database (SQL)',
+            'description' => 'Checks whether a row exists in the database. Useful for ownership rights.',
             'fields' => [
                 'table' => [
                     'type' => 'select', 
@@ -372,40 +372,39 @@ class SqlProvider implements ConditionProviderInterface
                 ],
                 'column' => [
                     'type' => 'select', 
-                    'label' => '2. Colonne', 
+                    'label' => '2. Column', 
                     'options' => [], // Sera rempli par l'UI via le rechargement
                     'dependsOn' => 'table'
                 ],
                 'val_operator' => [
-                    'type' => 'select',
-                    'label' => '3. Comparaison',
-                    'options' => [
-                        '=' => 'égal à',
-                        '!=' => 'différent de',
-                        '>' => 'supérieur à',
-                        'LIKE' => 'contient'
+                    'type' => 'select',  
+					'label' => '3. Comparison', 
+					'options' => [  
+					'=' => 'equal to', 
+					'!=' => 'not equal to',  
+					'>' => 'greater than',
+                    'LIKE' => 'contient'
                     ]
                 ],
                 'value' => [
-                    'type' => 'suggest', 
-                    'label' => '4. Valeur', 
-                    'placeholder' => 'ex: :user_id',
-                    'options' => [
-                        ':user_id' => 'ID utilisateur actuel',
-                        ':user_role' => 'Rôle utilisateur',
-                        '1' => '1 (Vrai / Actif)',
-                        '0' => '0 (Faux / Inactif)',
-                        'pending' => 'En attente (pending)',
-                        'approved' => 'Approuvé (approved)'
+                    'type' => 'suggest',
+					'label' => '4. Value', 
+					'placeholder' => 'e.g., :user_id',
+					'options' => [                    
+					':user_id' => 'Current user ID',   
+					':user_role' => 'User role',      
+					'1' => '1 (True / Active)', 
+					'0' => '0 (False / Inactive)',  
+					'pending' => 'Pending',   
+					'approved' => 'Approved'
                     ]
                 ],
                 'operator' => [
                     'type' => 'select',
-                    'label' => 'Résultat attendu',
-                    'options' => [
-                        'exists' => 'Au moins une ligne correspondante',
-                        '=' => 'Nombre de lignes égal à...',
-                    ]
+					'label' => 'Expected result',
+					'options' => [   
+					'exists' => 'At least one matching row',
+					'=' => 'Number of rows equal to...',                    ]
                 ],
                 'threshold' => ['type' => 'text', 'label' => 'Nombre exact (si utile)', 'placeholder' => '0']
             ]

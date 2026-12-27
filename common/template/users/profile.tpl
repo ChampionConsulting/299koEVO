@@ -1,19 +1,5 @@
     <div class="profile-tabs-nav" role="tablist">
         <button type="button" class="profile-tab-button active" role="tab" aria-selected="true" aria-controls="tab-profile" id="tab-button-profile" data-tab="profile">
-<<<<<<< Updated upstream
-            <i class="fa-solid fa-user"></i> <span>Profile</span>
-        </button>
-        {% IF hasStats %}
-        <button type="button" class="profile-tab-button" role="tab" aria-selected="false" aria-controls="tab-contributions" id="tab-button-contributions" data-tab="contributions">
-            <i class="fa-solid fa-chart-line"></i> <span>My contributions</span>
-        </button>
-        {% ENDIF %}
-        <a href="{{ ROUTER.generate("profile-edit") }}" class="profile-tab-button" role="tab">
-            <i class="fa-solid fa-edit"></i> <span>Edit</span>
-        </a>
-        <a href="{{ ROUTER.generate("profile-danger") }}" class="profile-tab-button profile-tab-danger" role="tab">
-             <i class="fa-solid fa-exclamation-triangle"></i> <span>Danger zone</span>
-=======
             <i class="fa-solid fa-user"></i> <span> {{Lang.profile-profile-tab-profile}} </span>
         </button>
         {% IF hasStats %}
@@ -26,20 +12,17 @@
         </a>
         <a href="{{ ROUTER.generate("profile-danger") }}" class="profile-tab-button profile-tab-danger" role="tab">
              <i class="fa-solid fa-exclamation-triangle"></i> <span> {{Lang.profile-profile-tab-danger-zone}} </span>
->>>>>>> Stashed changes
         </a>
         {% HOOK.user:profile-tabs(user) %}
     </div>
     
     <section class="user-profile">
-    <!-- Tab system -->
+    <!-- Système d'onglets -->
 
-<<<<<<< Updated upstream
-    <div class="profile-tabs"> 
-            <!-- Onglet Profil -->
-=======
+    <div class="profile-tabs">
+
+
             <!-- Profile picture -->
->>>>>>> Stashed changes
         <div class="profile-tab-content active" id="tab-profile" role="tabpanel" aria-labelledby="tab-button-profile">
             <div class="profile-header">
                 <div class="profile-avatar-section">
@@ -63,11 +46,7 @@
                     
                     <div class="profile-data-list">
                         <div class="profile-data-item">
-<<<<<<< Updated upstream
-                            <span class="data-label" title="Username"><i class="fa-solid fa-user"></i></span>
-=======
                             <span class="data-label" title="username"><i class="fa-solid fa-user"></i></span>
->>>>>>> Stashed changes
                             <span class="data-value">{{user.username}}</span>
                         </div>
                         <div class="profile-data-item">
@@ -77,11 +56,7 @@
                                 {% IF public_email %}
                                     <span class="badge success profile-badge">Public</span>
                                 {% ELSE %}
-<<<<<<< Updated upstream
-                                    <span class="badge secondary profile-badge"><i class="fa-solid fa-eye-slash"></i> Private</span>
-=======
                                     <span class="badge secondary profile-badge"><i class="fa-solid fa-eye-slash"></i>Private</span>
->>>>>>> Stashed changes
                                 {% ENDIF %}
                             </span>
                         </div>
@@ -110,15 +85,9 @@
                             <span class="toggle-slider"></span>
                         </label>
                         <div class="setting-info">
-<<<<<<< Updated upstream
-                            <span class="setting-label">Make my email public</span>
-                            <span class="setting-description">
-                                Allows other users to see your email address on your profile.
-=======
                             <span class="setting-label"> {{Lang.profile-email-public}} </span>
                             <span class="setting-description">
                                 {{Lang.profile-setting-public-email}} 
->>>>>>> Stashed changes
                             </span>
                         </div>
                     </div>
@@ -131,15 +100,9 @@
                             <span class="toggle-slider"></span>
                         </label>
                         <div class="setting-info">
-<<<<<<< Updated upstream
-                            <span class="setting-label">Dark Mode</span>
-                            <span class="setting-description">
-                                Toggles the site's appearance between light mode and dark mode.
-=======
                             <span class="setting-label">{{Lang.profile-setting-label}} </span>
                             <span class="setting-description">
                                {{Lang.profile-setting-description}}  
->>>>>>> Stashed changes
                             </span>
                         </div>
                     </div>
@@ -154,11 +117,7 @@
         <!-- Onglet Mes contributions -->
         <div class="profile-tab-content" id="tab-contributions" role="tabpanel" aria-labelledby="tab-button-contributions">
             <div class="profile-stats">
-<<<<<<< Updated upstream
-                <h2 class="profile-subsection-title">My statistics</h2>
-=======
                 <h2 class="profile-subsection-title">{{Lang.profile-subsection-title}} </h2>
->>>>>>> Stashed changes
                 
                 {% IF stats %}
                 <div class="profile-stats-grid">
@@ -175,19 +134,11 @@
                 {% ELSE %}
                 <div class="profile-empty-state">
                     <i class="fa-solid fa-chart-line profile-empty-icon"></i>
-<<<<<<< Updated upstream
-                    <p class="profile-empty-text">No statistics available at the moment.</p>
-                </div>
-                {% ENDIF %}
-
-                <h2 class="profile-subsection-title">Recent activities</h2>
-=======
                     <p class="profile-empty-text">{{Lang.profile-empty-stats-activity}}</p>
                 </div>
                 {% ENDIF %}
 
                 <h2 class="profile-subsection-title"> {{Lang.profile-subsection-recent-acttivity}} </h2>
->>>>>>> Stashed changes
                 
                 {% IF activities %}
                     {% FOR activityGroup IN activities %}
@@ -211,11 +162,7 @@
                     {% ENDFOR %}
                 {% ELSE %}
                     <div class="profile-empty-activity">
-<<<<<<< Updated upstream
-                        <p>No recent activity.</p>
-=======
                       <p>  {{Lang.profile-empty-activity}} </p>
->>>>>>> Stashed changes
                     </div>
                 {% ENDIF %}
             </div>
@@ -318,11 +265,7 @@
                             if (this.checked) {
                                 emailContainer.innerHTML = '{{user.email}} <span class="badge success profile-badge"> {{Lang.profile-badge-public}} </span>';
                             } else {
-<<<<<<< Updated upstream
-                                emailContainer.innerHTML = '{{user.email}} <span class="badge secondary profile-badge"><i class="fa-solid fa-eye-slash"></i> Private</span>';
-=======
                                 emailContainer.innerHTML = '{{user.email}} <span class="badge secondary profile-badge"><i class="fa-solid fa-eye-slash"></i> {{Lang.profile-badge-private}} </span>';
->>>>>>> Stashed changes
                             }
                         }
                     }
@@ -349,11 +292,7 @@
                 container.style.opacity = '1';
                 this.checked = !this.checked;
                 console.error('AJAX error:', error);
-<<<<<<< Updated upstream
-                alert('Erreur réseau ou serveur');
-=======
                 alert('Network or server error');
->>>>>>> Stashed changes
             });
         });
     });

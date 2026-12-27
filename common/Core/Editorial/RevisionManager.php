@@ -62,7 +62,7 @@ class RevisionManager
             'status' => $status,
             'author_id' => $actor ? (string) $actor->getId() : '',
             'author_name' => $actor ? ($actor->username() ?: $actor->getEmail()) : 'system',
-            'summary' => trim($summary) !== '' ? trim($summary) : "Révision v{$nextVersion}",
+            'summary' => trim($summary) !== '' ? trim($summary) : "Revision v{$nextVersion}",
             'checksum' => $checksum,
             'snapshot' => $canonical,
             'created_at' => date('Y-m-d H:i:s'),
@@ -162,12 +162,12 @@ class RevisionManager
     {
         $rev = $this->getRevision($revisionId);
         if ($rev === null) {
-            return ['success' => false, 'error' => 'Révision introuvable.', 'entity' => null];
+            return ['success' => false, 'error' => 'Revision not found.', 'entity' => null];
         }
 
         $user = $actor ?? UsersManager::getCurrentUser();
         if (!$this->canRestore($user)) {
-            return ['success' => false, 'error' => 'Permission insuffisante pour restaurer une révision.', 'entity' => null];
+            return ['success' => false, 'error' => 'Insufficient permission to restore a revision.', 'entity' => null];
         }
 
         $snap = $rev->getSnapshot();
@@ -178,7 +178,7 @@ class RevisionManager
             $pageService = class_exists('\Core\Core') ? Core::getInstance()->pages() : new Page();
             $pageItem = PageItem::findPK($entityId);
             if (!$pageItem instanceof PageItem) {
-                return ['success' => false, 'error' => 'Page cible introuvable.', 'entity' => null];
+                return ['success' => false, 'error' => 'Target page not found.', 'entity' => null];
             }
             if (array_key_exists('name', $snap)) {
                 $pageItem->setName((string) $snap['name']);
@@ -199,9 +199,9 @@ class RevisionManager
                 $pageItem->setBlocks(is_array($snap['blocks']) ? $snap['blocks'] : []);
             }
             if (!$pageService->save($pageItem)) {
-                return ['success' => false, 'error' => 'Échec lors de la sauvegarde de la page restaurée.', 'entity' => null];
+                return ['success' => false, 'error' => 'Failed to save the restored page.', 'entity' => null];
             }
-            $this->recordRevision('page', $entityId, $snap, $user, $pageItem->getStatus(), "Restauration de la révision v{$rev->getVersion()}");
+            $this->recordRevision('page', $entityId, $snap, $user, $pageItem->getStatus(), "Restoring the revision v{$rev->getVersion()}");
             return ['success' => true, 'error' => null, 'entity' => $pageItem];
         }
 
@@ -212,7 +212,7 @@ class RevisionManager
                 'slug' => $snap['slug'] ?? '',
                 'fields' => is_array($snap['fields'] ?? null) ? $snap['fields'] : [],
                 'blocks' => is_array($snap['blocks'] ?? null) ? $snap['blocks'] : [],
-                'revision_summary' => "Restauration de la révision v{$rev->getVersion()}",
+                'revision_summary' => "Restoring the revision v{$rev->getVersion()}",
             ], $user, false);
 
             return [
@@ -222,7 +222,7 @@ class RevisionManager
             ];
         }
 
-        return ['success' => false, 'error' => "Type d'entité non supporté pour la restauration : {$entityType}", 'entity' => null];
+        return ['success' => false, 'error' => "Entity type not supported for restoration: {$entityType}", 'entity' => null];
     }
 
     private function canRestore(?User $user): bool

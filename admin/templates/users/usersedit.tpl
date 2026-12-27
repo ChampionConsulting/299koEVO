@@ -36,7 +36,7 @@
 				{% endif %}
 			</p>
 			<p>
-				<label for="custom_badge">Badge Personnalisé (Optionnel)</label>
+				<label for="custom_badge">Personalized Badge (Optional)</label>
 				<input type="text" id="custom_badge" name="custom_badge" value="{{user.custom_badge}}" placeholder="ex: Partenaire, VIP..." />
 			</p>
 		</div>

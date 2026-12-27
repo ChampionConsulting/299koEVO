@@ -26,7 +26,7 @@ class PolicyValidator
         if (isset($policy['logic'])) {
             $conditions = $policy['conditions'] ?? [];
             if (!is_array($conditions)) {
-                throw new \InvalidArgumentException("{$path}: 'conditions' doit être un tableau");
+                throw new \InvalidArgumentException("{$path}: 'conditions' must be an array");
             }
             foreach ($conditions as $idx => $cond) {
                 self::validateItem($cond, "{$path}.conditions[{$idx}]");
@@ -36,34 +36,34 @@ class PolicyValidator
 
         $type = $policy['type'] ?? ($policy['provider'] ?? null);
         if (!$type) {
-            throw new \InvalidArgumentException("{$path}: Type de condition manquant");
+            throw new \InvalidArgumentException("{$path}: Missing condition type");
         }
 
         switch ($type) {
             case 'auth':
                 if (!isset($policy['value']) || !is_bool($policy['value'])) {
-                    throw new \InvalidArgumentException("{$path} (auth): 'value' doit être un booléen");
+                    throw new \InvalidArgumentException("{$path} (auth): 'value' must be a boolean");
                 }
                 break;
 
             case 'role':
                 if (!isset($policy['value']) || !is_string($policy['value'])) {
-                    throw new \InvalidArgumentException("{$path} (role): 'value' doit être une chaîne (ex: 'admin')");
+                    throw new \InvalidArgumentException("{$path} (role): 'value' must be a string (ex: 'admin')");
                 }
                 break;
 
             case 'sql':
                 if (empty($policy['table'])) {
-                    throw new \InvalidArgumentException("{$path} (sql): 'table' manquante");
+                    throw new \InvalidArgumentException("{$path} (sql): 'table' missing");
                 }
                 if (isset($policy['val_operator']) && !in_array($policy['val_operator'], self::$allowedOperators)) {
-                    throw new \InvalidArgumentException("{$path} (sql): Opérateur invalide '{$policy['val_operator']}'");
+                    throw new \InvalidArgumentException("{$path} (sql): Invalid operator '{$policy['val_operator']}'");
                 }
                 break;
 
             case 'json':
                 if (empty($policy['path'])) {
-                    throw new \InvalidArgumentException("{$path} (json): 'path' (clé JSON) manquante");
+                    throw new \InvalidArgumentException("{$path} (json): 'path' (JSON key) missing");
                 }
                 break;
         }

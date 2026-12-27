@@ -98,7 +98,7 @@ class WorkflowAdminController extends AdminController
         $trigger = trim($_POST['trigger'] ?? '');
 
         if (empty($name) || empty($trigger)) {
-            Show::msg('Le nom et l\'événement déclencheur sont obligatoires.', 'error');
+            Show::msg('The name and the triggering event are mandatory.', 'error');
             $this->core->redirect($this->router->generate('workflow-admin'));
             return;
         }
@@ -162,7 +162,7 @@ class WorkflowAdminController extends AdminController
         if ($manager->toggleWorkflow($id)) {
             Show::msg("Statut du workflow mis à jour.", 'success');
         } else {
-            Show::msg("Impossible de modifier le workflow : {$id}", 'error');
+            Show::msg("Cannot modify the workflow: {$id}", 'error');
         }
 
         $this->core->redirect($this->router->generate('workflow-admin'));
@@ -179,9 +179,9 @@ class WorkflowAdminController extends AdminController
         $id = $this->params['id'] ?? '';
         $manager = WorkflowManager::getInstance();
         if ($manager->deleteWorkflow($id)) {
-            Show::msg("Workflow supprimé avec succès.", 'success');
+            Show::msg("Error during deletion..", 'success');
         } else {
-            Show::msg("Erreur lors de la suppression.", 'error');
+            Show::msg("Error during deletion.", 'error');
         }
 
         $this->core->redirect($this->router->generate('workflow-admin'));
@@ -192,7 +192,7 @@ class WorkflowAdminController extends AdminController
         header('Content-Type: application/json; charset=utf-8');
 
         if (!Csrf::checkToken($_POST['token'] ?? '')) {
-            echo json_encode(['success' => false, 'error' => 'Jeton CSRF invalide']);
+            echo json_encode(['success' => false, 'error' => 'Invalid CSRF token']);
             exit;
         }
 
@@ -210,7 +210,7 @@ class WorkflowAdminController extends AdminController
         }
 
         if (!$workflow) {
-            echo json_encode(['success' => false, 'error' => 'Workflow introuvable']);
+            echo json_encode(['success' => false, 'error' => 'Workflow untraceable']);
             exit;
         }
 
@@ -238,7 +238,7 @@ class WorkflowAdminController extends AdminController
                 echo json_encode([
                     'success' => false,
                     'conditions_passed' => false,
-                    'message' => 'Les conditions du workflow n\'ont pas été satisfaites avec le payload de test.',
+                    'message' => 'The workflow conditions were not met with the test payload.',
                     'sample_payload' => $samplePayload,
                 ]);
                 exit;
@@ -270,7 +270,7 @@ class WorkflowAdminController extends AdminController
         $manager = WorkflowManager::getInstance();
         $manager->clearHistory();
 
-        Show::msg('Historique des exécutions purgé avec succès.', 'success');
+        Show::msg('Execution history successfully cleared.', 'success');
         $this->core->redirect($this->router->generate('workflow-admin'));
     }
 }

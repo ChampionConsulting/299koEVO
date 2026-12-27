@@ -19,26 +19,16 @@ defined('ROOT') or exit('Access denied!');
  */
 class Theme {
 
-    public string $slug = '';
-
-    public string $name = '';
-
+    public string $slug = ''; 
+    public string $name = ''; 
     public string $version = '';
-
     public string $authorEmail = '';
-
     public string $authorWebsite = '';
-
     public array $pics = [];
-
     public array $requiredPlugins = [];
-
     public string $folderName = '';
-
     public string $folderPath = '';
-
     public string $parentName = '';
-
     public ?Theme $parent;
 
     /**

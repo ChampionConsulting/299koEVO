@@ -99,8 +99,8 @@ class SettingsService
         self::$installBadgeDisplayed = true;
 
         $deleteUrl = Router::getInstance()->generate('configmanager-delete-install', ['token' => $user->token]);
-        $label = Lang::get('configmanager-install-badge') ?: 'install.php non supprimé';
-        $title = Lang::get('configmanager-install-badge-title') ?: "Le fichier install.php n'est pas supprimé — cliquez pour le supprimer";
+        $label = Lang::get('configmanager-install-badge') ?: 'install.php not deleted';
+        $title = Lang::get('configmanager-install-badge-title') ?: "The install.php file has not been deleted — click to delete it";
 
         echo '<a class="adm-install-badge" href="' . htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') . '" title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '">'
             . '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>'
@@ -137,15 +137,15 @@ class SettingsService
 
         if ($isPatch) {
             $shortCommit = substr((string) $nextVersion, 0, 7);
-            $label = 'Correctif ' . $shortCommit;
-            $title = 'Un correctif CMS est disponible (' . $shortCommit . '). Cliquez pour l\'appliquer.';
+            $label = 'Patch ' . $shortCommit;
+            $title = 'A CMS patch is available (' . $shortCommit . '). Click to apply.';
             echo '<a class="adm-install-badge adm-update-badge is-patch" href="' . htmlspecialchars($updateUrl, ENT_QUOTES, 'UTF-8') . '" title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '">'
                 . '<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>'
                 . '<span>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>'
                 . '</a>';
         } else {
-            $label = 'Màj v' . $nextVersion;
-            $title = 'Une nouvelle version ' . $nextVersion . ' est disponible. Cliquez pour mettre à jour.';
+            $label = 'Update v' . $nextVersion;
+            $title = 'A new version ' . $nextVersion . ' is available. Click to update.';
             echo '<a class="adm-install-badge adm-update-badge is-update" href="' . htmlspecialchars($updateUrl, ENT_QUOTES, 'UTF-8') . '" title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '">'
                 . '<i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i>'
                 . '<span>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>'
@@ -248,7 +248,7 @@ class SettingsService
 
         if ($isPatch) {
             $shortCommit = substr($nextVersion, 0, 7);
-            $msg = "<p><strong>[CORRECTIF / PATCH CMS DISPONIBLE]</strong> Un correctif de mise à jour pour le CMS est disponible (correctif <code>" . htmlspecialchars($shortCommit, ENT_QUOTES, 'UTF-8') . "</code>).</p>"
+            $msg = "<p><strong>[CMS PATCH AVAILABLE]</strong> A patch/update for the CMS is available (patch <code>" . htmlspecialchars($shortCommit, ENT_QUOTES, 'UTF-8') . "</code>).</p>"
                 . "<div style='text-align:center'><a class='button alert' href='" . htmlspecialchars($updateUrl, ENT_QUOTES, 'UTF-8') . "'>"
                 . "<i class='fa-solid fa-shield-halved'></i> Appliquer le correctif</a></div>";
         } else {
@@ -286,11 +286,11 @@ class SettingsService
             $isPatch = (bool) preg_match('/^[a-f0-9]{7,40}$/i', $nextVersion);
             $shortVersion = $isPatch ? substr($nextVersion, 0, 7) : $nextVersion;
             $title = $isPatch
-                ? "Correctif CMS disponible (" . $shortVersion . ")"
-                : "Nouvelle mise à jour CMS v" . $shortVersion;
-            $message = $isPatch
-                ? "Un correctif CMS est disponible. Cliquez pour l'appliquer."
-                : "La version v" . $shortVersion . " est disponible pour votre CMS.";
+                ? "CMS patch available (" . $shortVersion . ")"
+                : "New CMS updatev" . $shortVersion;
+            $message = $isPatch   
+				? "A CMS patch is available. Click to apply it." 
+				: "Version v" . $shortVersion . " is available for your CMS.";
 
             $users = UsersManager::getUsers();
             foreach ($users as $user) {
@@ -334,7 +334,7 @@ class SettingsService
         $cachedInfos['lastCheckUpdate'] = time();
         Util::writeJsonFile($this->cacheFile, $cachedInfos);
         if ($nextVersion) {
-            \Core\Core::getInstance()->getLogger()->info('Mise à jour trouvée : ' . $nextVersion . ($cachedInfos['isPatch'] ? ' (correctif/patch)' : ''));
+            \Core\Core::getInstance()->getLogger()->info('Update found: ' . $nextVersion . ($cachedInfos['isPatch'] ? ' (correctif/patch)' : ''));
         }
         return $nextVersion;
     }
@@ -405,7 +405,7 @@ class SettingsService
         $router->map('GET', '/admin/configmanager/update/[a:token]', 'Core\Settings\Controllers\ConfigManagerUpdateController#process', 'configmanager-update');
         $router->map('GET', '/admin/configmanager/update-manual/[a:token]', 'Core\Settings\Controllers\ConfigManagerUpdateController#processManual', 'configmanager-manual-update');
         $router->map('GET', '/admin/configmanager/check-update/[a:token]', 'Core\Settings\Controllers\ConfigManagerUpdateController#checkNow', 'configmanager-check-update');
-        $router->map('GET|HEAD', '/admin/api/check-updates', 'Core\Settings\Controllers\ConfigManagerUpdateController#checkUpdatesAsync', 'configmanager-api-check-updates');
+        $router->map('GET', '/admin/api/check-updates', 'Core\Settings\Controllers\ConfigManagerUpdateController#checkUpdatesAsync', 'configmanager-api-check-updates');
         $router->map('GET', '/admin/configmanager/delete-install/[a:token]', 'Core\Settings\Controllers\ConfigManagerAdminController#deleteInstall', 'configmanager-delete-install');
         $router->map('GET', '/admin/configmanager/backup[/?]', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#home', 'configmanager-backup');
         $router->map('GET', '/admin/backups[/?]', 'Core\Settings\Controllers\ConfigManagerBackupAdminController#home', 'configmanager-backups-alias');

@@ -184,7 +184,7 @@ body.login {
 }
 
 body.login #login.card {
-    max-width: 500px;
+    max-width: 750px;
     width: 100%;
     background: var(--evo-card-bg);
     color: var(--evo-text);

@@ -28,12 +28,12 @@ class AuthProvider implements ConditionProviderInterface
     public function getMetadata(): array
     {
         return [
-            'label' => 'Authentification',
-            'description' => 'Vérifie si l\'utilisateur est connecté',
+            'label' => 'Authentication',
+            'description' => 'Check if the user is logged in',
             'fields' => [
                 'value' => [
                     'type' => 'boolean',
-                    'label' => 'Doit être connecté',
+                    'label' => 'Must be connected',
                     'default' => true
                 ]
             ]

@@ -225,7 +225,7 @@ class Database implements SqlDriverInterface
             return $this->createConnection($name);
         } catch (PDOException $e) {
             // On enrichit l'erreur avec le nom de la connexion pour le debug
-            throw new PDOException("Connexion '$name' échouée : " . $e->getMessage(), (int)$e->getCode(), $e);
+            throw new PDOException("Connection '$name' failed: " . $e->getMessage(), (int)$e->getCode(), $e);
         }
     }
 
@@ -273,7 +273,7 @@ class Database implements SqlDriverInterface
             if (strpos(strtoupper($sql), 'INSERT INTO OFFERS') !== false) {
                 // On simule une ligne vide ou partielle pour que l'UI sache qu'il y a quelque chose
                 $testMode->addVolatileRow('offers', [
-                    'title' => 'Offre simulée (Mode Test)',
+                    'title' => 'Simulated offer (Test mode)',
                     'status' => 'approved',
                     'is_active' => 1,
                     'created_at' => date('Y-m-d H:i:s')

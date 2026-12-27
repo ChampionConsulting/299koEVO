@@ -471,13 +471,13 @@ class Show
         $currentPlugin = strtolower((string)$core->getPluginToCall());
         $pluginsManager = PluginsManager::getInstance();
 
-        $categoriesMeta = [
-            'contenu'    => ['label' => 'Contenu',      'icon' => 'fa-solid fa-pen-nib'],
-            'commerce'   => ['label' => 'Boutique',     'icon' => 'fa-solid fa-shop'],
-            'communaute' => ['label' => 'Communauté',   'icon' => 'fa-solid fa-comments'],
-            'stats'      => ['label' => 'Stats & SEO',  'icon' => 'fa-solid fa-chart-line'],
-            'outils'     => ['label' => 'Outils & Dév', 'icon' => 'fa-solid fa-toolbox'],
-            'systeme'    => ['label' => 'Système',      'icon' => 'fa-solid fa-sliders'],
+        $categoriesMeta = [  
+		'contenu'    => ['label' => 'Content',      'icon' => 'fa-solid fa-pen-nib'], 
+		'commerce'   => ['label' => 'Shop',         'icon' => 'fa-solid fa-shop'],    
+		'communaute' => ['label' => 'Community',    'icon' => 'fa-solid fa-comments'], 
+		'stats'      => ['label' => 'Stats & SEO',  'icon' => 'fa-solid fa-chart-line'],  
+		'outils'     => ['label' => 'Tools & Dev',  'icon' => 'fa-solid fa-toolbox'],     
+		'systeme'    => ['label' => 'System',       'icon' => 'fa-solid fa-sliders'],
         ];
 
         $categoryByModule = [
@@ -664,14 +664,14 @@ class Show
                 $badgeHtml = '<span class="adm-cat-badge" style="background:#ef4444; color:#fff;" title="' . $catBadgeTotal . ' élément(s) en attente">' . $catBadgeTotal . '</span>';
             } elseif ($catKey === 'systeme') {
                 if ($pluginsUpdatesCount > 0) {
-                    $badgeHtml = '<span class="adm-cat-badge" title="' . $pluginsUpdatesCount . ' plugin(s) à mettre à jour">MAJ plugins (' . $pluginsUpdatesCount . ')</span>';
+                    $badgeHtml = '<span class="adm-cat-badge" title="' . $pluginsUpdatesCount . ' plugin(s) to update">Update plugins (' . $pluginsUpdatesCount . ')</span>';
                 } elseif ($cmsHasUpdate) {
-                    $badgeHtml = '<span class="adm-cat-badge" title="Mise à jour du CMS disponible">MAJ CMS</span>';
+                    $badgeHtml = '<span class="adm-cat-badge" title="CMS update available">Update CMS</span>';
                 } elseif ($totalUpdatesCount > 0) {
-                    $badgeHtml = '<span class="adm-cat-badge" title="' . $totalUpdatesCount . ' mise(s) à jour disponible(s)">MAJ (' . $totalUpdatesCount . ')</span>';
+                    $badgeHtml = '<span class="adm-cat-badge" title="' . $totalUpdatesCount . ' update(s) available">Update (' . $totalUpdatesCount . ')</span>';
                 }
             } elseif ($catHasUpdate) {
-                $badgeHtml = '<span class="adm-cat-dot" title="Mise à jour disponible"></span>';
+                $badgeHtml = '<span class="adm-cat-dot" title="Update available"></span>';
             }
 
             $html .= '<li class="adm-nav-item adm-has-drop' . ($catActive ? ' is-active' : '') . '">';
@@ -688,7 +688,7 @@ class Show
                 $itemActive = ($currentPlugin === $it['slug']);
                 $href = $siteUrl . '/admin/' . $it['slug'];
                 $itemDot = !empty($it['hasUpdate'])
-                    ? '<span class="adm-update-dot" title="Mise à jour disponible">●</span>'
+                    ? '<span class="adm-update-dot" title="Update available">●</span>'
                     : '';
                 $itemBadge = !empty($it['badge'])
                     ? '<span class="adm-menu-badge">' . htmlspecialchars((string)$it['badge']) . '</span>'
@@ -745,7 +745,7 @@ class Show
         $html .= '</button>';
 
         $html .= '<ul class="adm-drop-menu adm-drop-menu-right">';
-        $html .= '<li><a href="' . htmlspecialchars($profileUrl) . '"><i class="fa-solid fa-user"></i><span>Mon profil</span></a></li>';
+        $html .= '<li><a href="' . htmlspecialchars($profileUrl) . '"><i class="fa-solid fa-user"></i><span>My profile</span></a></li>';
         $html .= '<li><a href="' . htmlspecialchars($siteUrl . '/admin/configmanager') . '"><i class="fa-solid fa-sliders"></i><span>Configuration</span></a></li>';
         $html .= '<li><a href="' . htmlspecialchars($siteUrl . '/admin/pluginsmanager') . '"><i class="fa-solid fa-plug"></i><span>Plugins</span></a></li>';
         $html .= '<li class="adm-drop-sep"><hr></li>';
@@ -882,7 +882,7 @@ class Show
 
         // -- Profil (Toujours présent) --
         $menuItems[] = [
-            'label' => 'Mon profil',
+            'label' => 'My profile',
             'url' => $router->generate('profile'),
             'icon' => 'fa-solid fa-user-gear',
             'order' => 10
@@ -970,7 +970,7 @@ class Show
 
         // 7. Générer le HTML
         $html = '<li class="nav-user-avatar-menu">';
-        $html .= '<a href="' . $router->generate('profile') . '" class="nav-avatar-link" aria-label="Menu utilisateur: ' . htmlspecialchars($currentUser->username()) . '">';
+        $html .= '<a href="' . $router->generate('profile') . '" class="nav-avatar-link" aria-label="User menu:' . htmlspecialchars($currentUser->username()) . '">';
         
         $html .= '<span class="nav-avatar-badge-wrap">';
         $html .= $core->callHook('user:avatar-overlay', '');
@@ -1054,7 +1054,7 @@ class Show
 
         $html = '<div class="' . $containerClass . '">
             <form action="' . $url . '" method="GET" class="header-search-form">
-                <input type="text" name="q" placeholder="Rechercher..." aria-label="Rechercher" autocomplete="off">
+                <input type="text" name="q" placeholder="Search..." aria-label="Search" autocomplete="off">
                 <button type="submit">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
@@ -1191,9 +1191,9 @@ class Show
         // TODO: utiliser les hook espace Pro
         /*
         if ($hasClaims || $isAdmin) {
-            $currentUri = $_SERVER['REQUEST_URI'] ?? '';
-            $isActive = (strpos($currentUri, '/business-dashboard') === 0 || strpos($currentUri, '/BusinessDashboard') === 0 || strpos($currentUri, '/poimanager/edit') === 0) ? ' active' : '';
-            return '<li class="nav-item-pro' . $isActive . '"><a class="nav-pro-badge' . $isActive . '" href="/business-dashboard" title="Accéder à votre Espace Pro &amp; Métriques"><i class="fa-solid fa-gauge-high"></i> <span>Espace Pro</span></a></li>';
+            $currentUri = $_SERVER['REQUEST_URI'] ?? '';  
+			$isActive = (strpos($currentUri, '/business-dashboard') === 0 || strpos($currentUri, '/BusinessDashboard') === 0 || strpos($currentUri, '/poimanager/edit') === 0) ? ' active' : ''; 
+			return '<li class="nav-item-pro' . $isActive . '"><a class="nav-pro-badge' . $isActive . '" href="/business-dashboard" title="Access your Pro Area &amp; Metrics"><i class="fa-solid fa-gauge-high"></i> <span>Pro Area</span></a></li>';
         }
         */
         return '';
@@ -1224,7 +1224,7 @@ class Show
         $sqlCount = method_exists($core, 'getQueryCount') ? $core->getQueryCount() : ($core->queryCount ?? 0);
         $sqlText = $sqlCount . ' requete' . ($sqlCount > 1 ? 's' : ($sqlCount === 0 ? 's' : '')) . ' sql';
 
-        return '<span class="evo-perf-badge" title="Mesure en direct 299koEVO">'
+        return '<span class="evo-perf-badge" title="Live measurement 299kJEVO">'
             . '[page générée en : ' . $durationMs . ' ms | ' . $memoryMb . 'Mo Ram | ' . $sqlText . ']'
             . '</span>';
     }

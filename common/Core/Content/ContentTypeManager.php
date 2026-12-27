@@ -319,7 +319,7 @@ class ContentTypeManager
             return [
                 'success' => false,
                 'entry' => null,
-                'errors' => ['permission' => "Permission insuffisante pour créer un contenu « {$type->label} »."],
+                'errors' => ['permission' => "Insufficient permission to create content « {$type->label} »."],
                 'httpCode' => $actor === null ? 401 : 403,
             ];
         }
@@ -328,10 +328,10 @@ class ContentTypeManager
         if (!empty($type->config['workflow']) && class_exists('\Core\Editorial\WorkflowManager')) {
             $wf = \Core\Editorial\WorkflowManager::getInstance();
             if (!$wf->isValidStatus($targetStatus)) {
-                return ['success' => false, 'entry' => null, 'errors' => ['status' => "Statut éditorial invalide : {$targetStatus}"], 'httpCode' => 422];
+                return ['success' => false, 'entry' => null, 'errors' => ['status' => "Invalid editorial status: {$targetStatus}"], 'httpCode' => 422];
             }
             if (!$wf->canSetInitialStatus($targetStatus, $actor, $type->permissions['publish'] ?? 'content.publish')) {
-                return ['success' => false, 'entry' => null, 'errors' => ['status' => "Vous n'êtes pas autorisé à publier directement avec le statut « {$targetStatus} »."], 'httpCode' => 403];
+                return ['success' => false, 'entry' => null, 'errors' => ['status' => "You are not authorized to publish directly with the status « {$targetStatus} »."], 'httpCode' => 403];
             }
         }
 
@@ -370,7 +370,7 @@ class ContentTypeManager
         $now = date('Y-m-d H:i:s');
         $locale = strtolower(trim((string) ($data['locale'] ?? Core::getInstance()->getConfigVal('siteLang') ?: 'fr')));
         if ($slug !== '' && $this->hasSlugCollision($typeId, $slug, $locale)) {
-            return ['success' => false, 'entry' => null, 'errors' => ['slug' => "Ce slug est déjà utilisé pour la langue « {$locale} »."], 'httpCode' => 422];
+            return ['success' => false, 'entry' => null, 'errors' => ['slug' => "This slug is already in use for the language « {$locale} »."], 'httpCode' => 422];
         }
         $entry = new ContentEntry([
             'content_type' => $typeId,
@@ -390,7 +390,7 @@ class ContentTypeManager
         Core::getInstance()->callHook('content:before-save', ['type' => $type, 'entry' => $entry, 'isNew' => true]);
 
         if (!$entry->save()) {
-            return ['success' => false, 'entry' => null, 'errors' => ['storage' => 'Erreur lors de l\'enregistrement.'], 'httpCode' => 500];
+            return ['success' => false, 'entry' => null, 'errors' => ['storage' => 'Error while saving.'], 'httpCode' => 500];
         }
 
         $this->afterSaveSideEffects($type, $entry, $actor, (string) ($data['revision_summary'] ?? 'Création'));
@@ -407,7 +407,7 @@ class ContentTypeManager
     {
         $type = $this->get($typeId);
         if ($type === null) {
-            return ['success' => false, 'entry' => null, 'errors' => ['content_type' => "Type inconnu : {$typeId}"], 'httpCode' => 404];
+            return ['success' => false, 'entry' => null, 'errors' => ['content_type' => "Unknown type: {$typeId}"], 'httpCode' => 404];
         }
 
         $entry = ContentEntry::findPK((string) $id);
@@ -421,7 +421,7 @@ class ContentTypeManager
                 'success' => false,
                 'forbidden' => true,
                 'entry' => null,
-                'errors' => ['permission' => "Permission insuffisante pour modifier ce contenu."],
+                'errors' => ['permission' => "Insufficient permission to modify this content."],
                 'httpCode' => $actor === null ? 401 : 403,
             ];
         }
@@ -435,7 +435,7 @@ class ContentTypeManager
                     'success' => false,
                     'forbidden' => true,
                     'entry' => null,
-                    'errors' => ['status' => "Transition de statut « {$currentStatus} » → « {$targetStatus} » non autorisée."],
+                    'errors' => ['status' => "Status transition « {$currentStatus} » → « {$targetStatus} » not authorized."],
                     'httpCode' => 403,
                 ];
             }
@@ -479,7 +479,7 @@ class ContentTypeManager
         if ((array_key_exists('slug', $data) || array_key_exists('locale', $data))
             && $nextSlug !== ''
             && $this->hasSlugCollision($typeId, $nextSlug, $nextLocale, $entry->getId())) {
-            return ['success' => false, 'entry' => null, 'errors' => ['slug' => "Ce slug est déjà utilisé pour la langue « {$nextLocale} »."], 'httpCode' => 422];
+            return ['success' => false, 'entry' => null, 'errors' => ['slug' => "This slug is already in use for the language “{$nextLocale}” »."], 'httpCode' => 422];
         }
 
         $entry->setFields($validation['values']);
@@ -500,7 +500,7 @@ class ContentTypeManager
         Core::getInstance()->callHook('content:before-save', ['type' => $type, 'entry' => $entry, 'isNew' => false]);
 
         if (!$entry->save()) {
-            return ['success' => false, 'entry' => null, 'errors' => ['storage' => 'Erreur lors de la mise à jour.'], 'httpCode' => 500];
+            return ['success' => false, 'entry' => null, 'errors' => ['storage' => 'Error during update.'], 'httpCode' => 500];
         }
 
         $this->afterSaveSideEffects($type, $entry, $actor, (string) ($data['revision_summary'] ?? 'Mise à jour'));
@@ -783,7 +783,7 @@ class ContentTypeManager
         $this->registerDefinition([
             'id' => 'page',
             'label' => 'Page',
-            'description' => 'Pages éditoriales natives du cœur.',
+            'description' => 'Editorial pages born from the heart.',
             'icon' => 'fa-regular fa-file-lines',
             'plugin' => 'core',
             'config' => [

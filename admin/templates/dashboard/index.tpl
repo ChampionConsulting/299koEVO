@@ -2,12 +2,12 @@
     <!-- Hero Header Dynamique -->
     <section class="adm-dash-hero">
         <div class="adm-dash-hero-content">
-            <span class="adm-dash-kicker"><i class="fa-solid fa-circle-check"></i> Centre de contrôle • {{siteName|default('Déclic')}}</span>
+            <span class="adm-dash-kicker"><i class="fa-solid fa-circle-check"></i> Control center• {{siteName|default('Déclic')}}</span>
             <h1 class="adm-dash-title">{{greeting}}, {{adminName}} !</h1>
-            <p class="adm-dash-sub">{{formattedDate}} • Vue d'ensemble du site et raccourcis d'administration.</p>
+            <p class="adm-dash-sub">{{formattedDate}} • Site overview and administration shortcuts.</p>
         </div>
         <div class="adm-dash-hero-actions">
-            <a href="{{siteUrl}}" target="_blank" class="adm-btn-site-preview" title="Ouvrir le site public dans un nouvel onglet">
+            <a href="{{siteUrl}}" target="_blank" class="adm-btn-site-preview" title="Open the public site in a new tab">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 <span>Voir le site</span>
             </a>
@@ -30,12 +30,12 @@
                 <i class="fa-solid fa-user-clock"></i>
             </div>
             <div>
-                <strong style="color:var(--text-color, #1e293b); font-size:1.05rem; display:block;">{{stats.pendingRegistrationsCount}} inscription(s) en attente d'approbation</strong>
-                <span style="font-size:0.875rem; color:var(--text-muted, #64748b);">De nouveaux utilisateurs se sont inscrits et attendent votre validation pour accéder à leur compte.</span>
+                <strong style="color:var(--text-color, #1e293b); font-size:1.05rem; display:block;">{{stats.pendingRegistrationsCount}} registration(s) awaiting approval</strong>
+                <span style="font-size:0.875rem; color:var(--text-muted, #64748b);">New users have registered and are awaiting your validation to access their accounts.</span>
             </div>
         </div>
         <a href="/admin/users" class="adm-btn adm-btn-sm" style="background:#ef4444; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:8px;">
-            <i class="fa-solid fa-user-check"></i> Traiter les demandes ({{stats.pendingRegistrationsCount}})
+            <i class="fa-solid fa-user-check"></i> Process requests ({{stats.pendingRegistrationsCount}})
         </a>
     </div>
     {% endif %}
@@ -45,32 +45,32 @@
         <a href="/admin/page" class="adm-kpi-card">
             <div class="kpi-icon kpi-blue"><i class="fa-regular fa-file-lines"></i></div>
             <div class="kpi-body">
-                <span class="kpi-label">Pages CMS</span>
+                <span class="kpi-label">Pages</span>
                 <strong class="kpi-val">{{stats.publishedPages|default(0)}}</strong>
-                <span class="kpi-sub">{{stats.draftPages|default(0)}} brouillon(s)</span>
+                <span class="kpi-sub">{{stats.draftPages|default(0)}} (drafts)</span>
             </div>
         </a>
 
         <a href="/admin/lightstats" class="adm-kpi-card">
             <div class="kpi-icon kpi-green"><i class="fa-solid fa-chart-line"></i></div>
             <div class="kpi-body">
-                <span class="kpi-label">Visiteurs Aujourd'hui</span>
+                <span class="kpi-label">Visitors Today</span>
                 <strong class="kpi-val">{{trafficStats.todayVisits|default(0)}}</strong>
-                <span class="kpi-sub">{{trafficStats.todayPageviews|default(0)}} page(s) vue(s)</span>
+                <span class="kpi-sub">{{trafficStats.todayPageviews|default(0)}} page view(s)</span>
             </div>
         </a>
 
         <a href="/admin/users" class="adm-kpi-card{% if stats.pendingRegistrationsCount > 0 %} is-alert{% endif %}">
             <div class="kpi-icon kpi-indigo"><i class="fa-solid fa-users"></i></div>
             <div class="kpi-body">
-                <span class="kpi-label">Utilisateurs</span>
+                <span class="kpi-label">Users</span>
                 <strong class="kpi-val">{{stats.usersCount|default(0)}}</strong>
                 {% if stats.pendingRegistrationsCount > 0 %}
                     <span class="kpi-sub text-danger font-weight-bold" style="color:#ef4444; font-weight:700;">
-                        <i class="fa-solid fa-clock"></i> {{stats.pendingRegistrationsCount}} en attente !
+                        <i class="fa-solid fa-clock"></i> {{stats.pendingRegistrationsCount}} on hold!
                     </span>
                 {% else %}
-                    <span class="kpi-sub">Comptes enregistrés</span>
+                    <span class="kpi-sub">Registered accounts</span>
                 {% endif %}
             </div>
         </a>
@@ -78,9 +78,9 @@
         <a href="/admin/pluginsmanager" class="adm-kpi-card">
             <div class="kpi-icon kpi-purple"><i class="fa-solid fa-puzzle-piece"></i></div>
             <div class="kpi-body">
-                <span class="kpi-label">Plugins & Extensions</span>
+                <span class="kpi-label">Plugins and Extensions</span>
                 <strong class="kpi-val">{{stats.activePlugins|default(0)}} / {{stats.totalPlugins|default(0)}}</strong>
-                <span class="kpi-sub">Modules installés</span>
+                <span class="kpi-sub">Installed modules</span>
             </div>
         </a>
 
@@ -105,18 +105,18 @@
                 <div class="adm-card-header">
                     <div class="adm-card-header-title">
                         <i class="fa-regular fa-file-lines"></i>
-                        <h3>Dernières pages éditées</h3>
+                        <h3>Recently edited pages</h3>
                     </div>
-                    <a href="/admin/page" class="adm-card-header-link">Voir toutes les pages →</a>
+                    <a href="/admin/page" class="adm-card-header-link">See all pages →</a>
                 </div>
                 <div class="adm-card-body">
                     {% if recentPages %}
                     <table class="adm-table-simple">
                         <thead>
-                            <tr>
-                                <th>Titre de la page</th>
-                                <th>Statut</th>
-                                <th style="text-align:right;">Actions</th>
+                            <tr>   
+							<th>Page title</th> 
+							<th>Status</th>      
+							<th style="text-align:right;">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -127,20 +127,20 @@
                                         <i class="fa-regular fa-file-code"></i>
                                         <span class="adm-page-title">{{p.name}}</span>
                                         {% if p.isHome %}
-                                            <span class="adm-badge adm-badge-gold"><i class="fa-solid fa-house"></i> Page d'accueil</span>
+                                            <span class="adm-badge adm-badge-gold"><i class="fa-solid fa-house"></i> Home page</span>
                                         {% endif %}
                                     </div>
                                 </td>
                                 <td>
                                     {% if p.isHidden %}
-                                        <span class="adm-badge adm-badge-muted">Brouillon</span>
+                                        <span class="adm-badge adm-badge-muted">Draft</span>
                                     {% else %}
-                                        <span class="adm-badge adm-badge-green">Publiée</span>
+                                        <span class="adm-badge adm-badge-green">Published</span>
                                     {% endif %}
                                 </td>
                                 <td style="text-align:right;">
-                                    <a href="/admin/page/edit/{{p.id}}" class="adm-table-btn" title="Modifier cette page">
-                                        <i class="fa-solid fa-pen-to-square"></i> Modifier
+                                    <a href="/admin/page/edit/{{p.id}}" class="adm-table-btn" title="Edit this page">
+                                        <i class="fa-solid fa-pen-to-square"></i> Edit
                                     </a>
                                 </td>
                             </tr>
@@ -148,7 +148,7 @@
                         </tbody>
                     </table>
                     {% else %}
-                    <p class="adm-empty-state">Aucune page CMS trouvée.</p>
+                    <p class="adm-empty-state">No CMS page found.</p>
                     {% endif %}
                 </div>
             </div>
@@ -159,9 +159,9 @@
                 <div class="adm-card-header">
                     <div class="adm-card-header-title">
                         <i class="fa-regular fa-envelope"></i>
-                        <h3>Derniers messages reçus</h3>
+                        <h3>Latest messages received </h3>
                     </div>
-                    <a href="/admin/contact" class="adm-card-header-link">Messagerie complète →</a>
+                    <a href="/admin/contact" class="adm-card-header-link">Full messaging system →</a>
                 </div>
                 <div class="adm-card-body">
                     <div class="adm-msg-list">
@@ -190,9 +190,9 @@
                 <div class="adm-card-header">
                     <div class="adm-card-header-title">
                         <i class="fa-solid fa-user-plus"></i>
-                        <h3>Derniers utilisateurs inscrits</h3>
+                        <h3>Latest registered users</h3>
                     </div>
-                    <a href="/admin/users" class="adm-card-header-link">Gérer les comptes →</a>
+                    <a href="/admin/users" class="adm-card-header-link">Manage accounts →</a>
                 </div>
                 <div class="adm-card-body">
                     <div class="adm-users-grid">
@@ -204,7 +204,7 @@
                             <div class="adm-user-info">
                                 <strong>{{u.username}}</strong>
                                 <span>{{u.email}}</span>
-                                <small class="adm-badge {% if u.role == 'Administrateur' %}adm-badge-gold{% else %}adm-badge-indigo{% endif %}">{{u.role}}</small>
+                                <small class="adm-badge {% if u.role == 'Administrator' %}adm-badge-gold{% else %}adm-badge-indigo{% endif %}">{{u.role}}</small>
                             </div>
                         </div>
                         {% endfor %}
@@ -222,7 +222,7 @@
                 <div class="adm-card-header">
                     <div class="adm-card-header-title">
                         <i class="fa-solid fa-cloud-sun"></i>
-                        <h3>Météo Locale en Direct</h3>
+                        <h3>Live Local Weather</h3>
                     </div>
                     <span class="adm-weather-city">{{weatherInfo.city}}</span>
                 </div>
@@ -230,8 +230,8 @@
                     <div class="adm-weather-main">
                         <span class="adm-weather-temp">{{weatherInfo.temp}}°C</span>
                         <div class="adm-weather-meta">
-                            <span><i class="fa-solid fa-droplet"></i> {{weatherInfo.humidity}}% humidité</span>
-                            <span><i class="fa-solid fa-wind"></i> {{weatherInfo.wind}} km/h vent</span>
+                            <span><i class="fa-solid fa-droplet"></i> {{weatherInfo.humidity}}% humidity</span>
+                            <span><i class="fa-solid fa-wind"></i> {{weatherInfo.wind}} wind speed in km/h</span>
                         </div>
                     </div>
                 </div>
@@ -243,37 +243,37 @@
                 <div class="adm-card-header">
                     <div class="adm-card-header-title">
                         <i class="fa-solid fa-shield-halved"></i>
-                        <h3>Santé du Système</h3>
+                        <h3>System Health</h3>
                     </div>
                 </div>
                 <div class="adm-card-body">
                     <ul class="adm-health-list">
                         <li class="adm-health-item">
-                            <span class="adm-health-label"><i class="fa-solid fa-lock" style="color:var(--evo-success);"></i> Sécurité SSL / HTTPS</span>
+                            <span class="adm-health-label"><i class="fa-solid fa-lock" style="color:var(--evo-success);"></i> SSL / HTTPS Security</span>
                             {% if systemHealth.https %}
-                                <span class="adm-badge adm-badge-green"><i class="fa-solid fa-check"></i> Actif</span>
+                                <span class="adm-badge adm-badge-green"><i class="fa-solid fa-check"></i> Active</span>
                             {% else %}
                                 <span class="adm-badge adm-badge-muted">Local / HTTP</span>
                             {% endif %}
                         </li>
                         <li class="adm-health-item">
-                            <span class="adm-health-label"><i class="fa-solid fa-database"></i> Moteur Stockage</span>
+                            <span class="adm-health-label"><i class="fa-solid fa-database"></i> Storage Engine</span>
                             <strong>{{storageDriver}}</strong>
                         </li>
                         <li class="adm-health-item">
-                            <span class="adm-health-label"><i class="fa-solid fa-palette"></i> Thème Actif</span>
+                            <span class="adm-health-label"><i class="fa-solid fa-palette"></i> Active Theme</span>
                             <strong>{{systemHealth.activeTheme}}</strong>
                         </li>
                         <li class="adm-health-item">
-                            <span class="adm-health-label"><i class="fa-solid fa-hard-drive"></i> Cache Système</span>
+                            <span class="adm-health-label"><i class="fa-solid fa-hard-drive"></i> System Cache</span>
                             <strong>{{systemHealth.cacheSizeMb}} Mo</strong>
                         </li>
                         <li class="adm-health-item">
-                            <span class="adm-health-label"><i class="fa-solid fa-user-check"></i> Inscriptions publiques</span>
+                            <span class="adm-health-label"><i class="fa-solid fa-user-check"></i> Public registrations</span>
                             {% if systemHealth.registration %}
-                                <span class="adm-badge adm-badge-green">Ouvertes</span>
+                                <span class="adm-badge adm-badge-green">Open</span>
                             {% else %}
-                                <span class="adm-badge adm-badge-muted">Fermées</span>
+                                <span class="adm-badge adm-badge-muted">Closed</span>
                             {% endif %}
                         </li>
                     </ul>
@@ -285,36 +285,36 @@
                 <div class="adm-card-header">
                     <div class="adm-card-header-title">
                         <i class="fa-solid fa-bolt"></i>
-                        <h3>Actions Rapides</h3>
+                        <h3>Quick Actions</h3>
                     </div>
                 </div>
                 <div class="adm-card-body adm-side-actions">
                     <a href="/admin/page/new" class="adm-action-row">
                         <i class="fa-solid fa-file-circle-plus"></i>
                         <div>
-                            <strong>Créer une page</strong>
-                            <small>Rédiger et publier un nouveau contenu</small>
+                            <strong>Create a page</strong>
+                            <small>Write and publish new content</small>
                         </div>
                     </a>
                     <a href="/admin/menus" class="adm-action-row">
                         <i class="fa-solid fa-bars-staggered"></i>
                         <div>
-                            <strong>Organiser les menus</strong>
-                            <small>Personnaliser l'arborescence du site</small>
+                            <strong>Organize menus</strong>
+                            <small>Customize the site structuree</small>
                         </div>
                     </a>
                     <a href="/admin/filemanager" class="adm-action-row">
                         <i class="fa-solid fa-images"></i>
                         <div>
-                            <strong>Médiathèque</strong>
-                            <small>Gérer photos, logos et documents</small>
+                            <strong>Media Library</strong>
+                            <small>Manage photos, logos, and documents</small>
                         </div>
                     </a>
                     <a href="/admin/configmanager" class="adm-action-row">
                         <i class="fa-solid fa-sliders"></i>
                         <div>
-                            <strong>Paramètres généraux</strong>
-                            <small>SEO, titre, logo et maintenance</small>
+                            <strong>General settings</strong>
+                            <small>SEO, title, logo, and maintenance</small>
                         </div>
                     </a>
                 </div>
@@ -335,5 +335,6 @@
         <span><i class="fa-solid fa-code-branch"></i> 299koEVO v{{cmsVersion}}</span>
         <span><i class="fa-brands fa-php"></i> PHP {{phpVersion}}</span>
         <span><i class="fa-solid fa-server"></i> {{storageDriver}}</span>
+        <span><i class="fa-solid fa-shield"></i> Modular & Layered CSS Architecture</span>
     </div>
 </div>

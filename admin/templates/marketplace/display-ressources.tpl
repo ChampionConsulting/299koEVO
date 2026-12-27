@@ -3,26 +3,27 @@
     <div class="market-search-wrapper">
         <div class="market-search-box">
             <i class="fa-solid fa-magnifying-glass market-search-icon"></i>
-            <input type="text" class="market-search-input" placeholder="Rechercher par mot-clé, nom, description..." autocomplete="off">
-            <button type="button" class="market-search-clear" title="Effacer la recherche" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
+            <input type="text" class="market-search-input" placeholder="Search by keyword, name, description..." autocomplete="off">
+            <button type="button" class="market-search-clear" title="Clear search" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="market-counter-bar">
             <span class="market-counter-text"><strong class="market-count-num">{{ ressourcesCount }}</strong> ressource(s)</span>
         </div>
     </div>
     
-    <div class="market-categories-bar">
-        <button type="button" class="market-cat-pill active" data-cat="all"><i class="fa-solid fa-layer-group"></i> <span>Tous</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill" data-cat="content"><i class="fa-solid fa-feather-pointed"></i> <span>Contenu</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill" data-cat="commerce"><i class="fa-solid fa-credit-card"></i> <span>Commerce & Dons</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill" data-cat="events"><i class="fa-solid fa-calendar-days"></i> <span>Événements & RDV</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill" data-cat="social"><i class="fa-solid fa-comments"></i> <span>Social & Contact</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill" data-cat="media"><i class="fa-solid fa-photo-film"></i> <span>Médias & Outils</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill" data-cat="system"><i class="fa-solid fa-shield-halved"></i> <span>Système</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill market-cat-official" data-cat="official"><i class="fa-solid fa-shield-halved"></i> <span>Officiels</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill market-cat-community" data-cat="community"><i class="fa-solid fa-users"></i> <span>Communauté</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill market-cat-updates" data-cat="updates"><i class="fa-solid fa-rotate"></i> <span>Mises à jour</span> <span class="pill-count"></span></button>
-        <button type="button" class="market-cat-pill market-cat-exclusive" data-cat="exclusive" style="display:none;"><i class="fa-solid fa-crown"></i> <span>Mes exclusivités</span> <span class="pill-count"></span></button>
+    <div class="market-categories-bar">  
+	<button type="button" class="market-cat-pill active" data-cat="all"><i class="fa-solid fa-layer-group"></i> <span>All</span> <span class="pill-count"></span></button>   
+	<button type="button" class="market-cat-pill" data-cat="content"><i class="fa-solid fa-feather-pointed"></i> <span>Content</span> <span class="pill-count"></span></button> 
+	<button type="button" class="market-cat-pill" data-cat="commerce"><i class="fa-solid fa-credit-card"></i> <span>Commerce & Donations</span> <span class="pill-count"></span></button> 
+	<button type="button" class="market-cat-pill" data-cat="events"><i class="fa-solid fa-calendar-days"></i> <span>Events & Meetings</span> <span class="pill-count"></span></button> 
+	<button type="button" class="market-cat-pill" data-cat="social"><i class="fa-solid fa-comments"></i> <span>Social & Contact</span> <span class="pill-count"></span></button>    
+	<button type="button" class="market-cat-pill" data-cat="media"><i class="fa-solid fa-photo-film"></i> <span>Media & Tools</span> <span class="pill-count"></span></button>    
+	<button type="button" class="market-cat-pill" data-cat="system"><i class="fa-solid fa-shield-halved"></i> <span>System</span> <span class="pill-count"></span></button>      
+	<button type="button" class="market-cat-pill market-cat-official" data-cat="official"><i class="fa-solid fa-shield-halved"></i> <span>Officials</span> <span class="pill-count"></span></button>  
+	<button type="button" class="market-cat-pill market-cat-community" data-cat="community"><i class="fa-solid fa-users"></i> <span>Community</span> <span class="pill-count"></span></button>  
+	<button type="button" class="market-cat-pill market-cat-updates" data-cat="updates"><i class="fa-solid fa-rotate"></i> <span>Updates</span> <span class="pill-count"></span></button>  
+	<button type="button" class="market-cat-pill market-cat-exclusive" data-cat="exclusive" style="display:none;"><i class="fa-solid fa-crown"></i> <span>My exclusives</span> 
+	<span class="pill-count"></span></button>
     </div>
 </div>
 {% endif %}
@@ -36,7 +37,7 @@
                  data-category="{{ressource.getCategory()}}"
                  data-name="{{ressource.name}}"
                  data-desc="{{ressource.description}}"
-                 data-channel="{% if ressource.isExclusive %}exclusive{% elseif ressource.isCommunity() %}community{% else %}official{% endif %}"
+                 data-channel="{% if ressource.isExclusive %}exclusive{% elseif ressource.isCommunity() % }community {% else %} official {% endif %}"
                  data-exclusive="{% if ressource.isExclusive %}1{% else %}0{% endif %}">
                 
                 <!-- En-tête de carte : Catégorie + Statut d'installation -->
@@ -46,32 +47,32 @@
                     </span>
                     <div class="market-card-badges">
                         {% if ressource.isExclusive %}
-                            <span class="market-badge-exclusive" title="{{ressource.exclusiveLabel|default('Exclusivité privée associée à votre jeton')}}">
-                                <i class="fa-solid fa-crown"></i> Exclusif
+                            <span class="market-badge-exclusive" title="{{ressource.exclusiveLabel|default('Private exclusivity associated with your token')}}">
+                                <i class="fa-solid fa-crown"></i> Exclusive
                             </span>
                         {% elseif ressource.isCommunity() %}
-                            <span class="market-badge-community" title="Extension issue de la communauté 299ko - Revue par PluginInspector">
-                                <i class="fa-solid fa-users"></i> Communauté
+                            <span class="market-badge-community" title="Community-contributed extension 299KB - Reviewed by PluginInspector">
+                                <i class="fa-solid fa-users"></i> Community
                             </span>
                         {% else %}
-                            <span class="market-badge-official" title="Extension officielle certifiée 299ko">
-                                <i class="fa-solid fa-shield-halved"></i> Officiel
+                            <span class="market-badge-official" title="Official certified extension 299KB">
+                                <i class="fa-solid fa-shield-halved"></i> Official
                             </span>
                         {% endif %}
                         {% if ressource.updateNeeded() %}
                             {% if ressource.isSecurityPatch() %}
-                                <span class="market-badge-patch" title="Correctif de sécurité disponible">
-                                    <i class="fa-solid fa-shield-halved"></i> Correctif
+                                <span class="market-badge-patch" title="Security patch available">
+                                    <i class="fa-solid fa-shield-halved"></i> Patch
                                 </span>
                             {% else %}
-                                <span class="market-badge-update" title="Nouvelle version v{{ressource.lastVersion}} disponible">
-                                    <i class="fa-solid fa-arrows-rotate"></i> v{{ressource.lastVersion}}
+                                <span class="market-badge-update" title="New version v{{ressource.lastVersion}} disponible">
+                                    <i class="fa-solid fa-arrows-rotate"></i> v {{ressource.lastVersion}}
                                 </span>
                             {% endif %}
                         {% else %}
                             {% if ressource.isInstalled %}
-                                <span class="market-badge-installed" title="Ressource installée">
-                                    <i class="fa-solid fa-check"></i> Installé
+                                <span class="market-badge-installed" title="Installed resource">
+                                    <i class="fa-solid fa-check"></i> Installed
                                 </span>
                             {% endif %}
                         {% endif %}
@@ -125,11 +126,11 @@
                                     <span class="version-update-box">
                                         <span class="ver-current">v{{ressource.version}}</span>
                                         <i class="fa-solid fa-arrow-right ver-arrow"></i>
-                                        <span class="ver-latest">v{{ressource.lastVersion}}</span>
+                                        <span class="ver-latest">v {{ressource.lastVersion}}</span>
                                     </span>
                                 {% else %}
                                     <span class="ver-pill">v{{ressource.version}}</span>
-                                    <span class="badge-uptodate"><i class="fa-solid fa-check"></i> À jour</span>
+                                    <span class="badge-uptodate"><i class="fa-solid fa-check"></i> Up to date </span>
                                 {% endif %}
                             {% else %}
                                 <span class="ver-pill">v{{ressource.lastVersion}}</span>
@@ -139,7 +140,7 @@
                         {% if ressource.authorWebsite %}
                             <div class="market-tech-item">
                                 <i class="fa-solid fa-globe"></i>
-                                <a href="{{ressource.authorWebsite}}" target="_blank" rel="noopener" class="tech-link">Site officiel</a>
+                                <a href="{{ressource.authorWebsite}}" target="_blank" rel="noopener" class="tech-link">Official website</a>
                             </div>
                         {% endif %}
                     </div>
@@ -160,8 +161,8 @@
                                     </div>
                                 {% endif %}
                             {% elseif ressource.getMissingRequiredPlugins() %}
-                                <button type="button" disabled class="button market-btn-disabled market-btn-block" style="background:#f59e0b;color:#1e293b;border-color:#d97706;cursor:not-allowed;font-weight:600;" title="Nécessite l'installation préalable de : {{ressource.getMissingRequiredPlugins()|join(', ')}}">
-                                    <i class="fa-solid fa-lock"></i> Requis : {{ressource.getMissingRequiredPlugins()|join(', ')}}
+                                <button type="button" disabled class="button market-btn-disabled market-btn-block" style="background:#f59e0b;color:#1e293b;border-color:#d97706;cursor:not-allowed;font-weight:600;" title="Requires prior installation of:{{ressource.getMissingRequiredPlugins()|join(', ')}}">
+                                    <i class="fa-solid fa-lock"></i> Required: {{ressource.getMissingRequiredPlugins()|join(', ')}}
                                 </button>
                             {% else %}
                                 {% if ressource.isCommunity() %}
@@ -187,14 +188,14 @@
                     {% if ressource.isInstalled %}
                         <div class="market-footer-actions">
                             {% if ressource.type == 'plugin' %}
-                                <a href="{ ROUTER.generate("marketplace-uninstall-ressource", ["type" => ressource.type, "slug" => ressource.slug, "token" => token]) }" onclick="if (!confirm('{{Lang.marketplace.uninstall_keep_data_confirm}}')) return false;" class="market-btn-uninstall" title="Désinstaller le code en conservant les données">
+                                <a href="{ ROUTER.generate("marketplace-uninstall-ressource", ["type" => ressource.type, "slug" => ressource.slug, "token" => token]) }" onclick="if (!confirm('{{Lang.marketplace.uninstall_keep_data_confirm}}')) return false;" class="market-btn-uninstall" title="Uninstall the code while retaining the data">
                                     <i class="fa-solid fa-power-off"></i> {{Lang.marketplace.uninstall_keep_data}}
                                 </a>
-                                <a href="{ ROUTER.generate("marketplace-uninstall-ressource", ["type" => ressource.type, "slug" => ressource.slug, "token" => token]) }?purge=1" onclick="if (!confirm('{{Lang.marketplace.uninstall_purge_data_confirm}}')) return false;" class="market-btn-purge" title="Supprimer définitivement le code et les données">
+                                <a href="{ ROUTER.generate("marketplace-uninstall-ressource", ["type" => ressource.type, "slug" => ressource.slug, "token" => token]) }?purge=1" onclick="if (!confirm('{{Lang.marketplace.uninstall_purge_data_confirm}}')) return false;" class="market-btn-purge" title="Permanently delete the code and data">
                                     <i class="fa-solid fa-trash-can"></i> {{Lang.marketplace.uninstall_purge_data}}
                                 </a>
                             {% else %}
-                                <a href="{ ROUTER.generate("marketplace-uninstall-ressource", ["type" => ressource.type, "slug" => ressource.slug, "token" => token]) }" onclick="if (!confirm('{{Lang.marketplace.uninstall_confirm}}')) return false;" class="market-btn-purge" title="Supprimer le thème">
+                                <a href="{ ROUTER.generate("marketplace-uninstall-ressource", ["type" => ressource.type, "slug" => ressource.slug, "token" => token]) }" onclick="if (!confirm('{{Lang.marketplace.uninstall_confirm}}')) return false;" class="market-btn-purge" title="Delete the theme">
                                     <i class="fa-solid fa-trash-can"></i> {{Lang.delete}}
                                 </a>
                             {% endif %}
@@ -209,9 +210,9 @@
 {% if showToolbar %}
 <div class="market-empty-state" style="display:none;">
     <div class="market-empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-    <h3>Aucun résultat trouvé</h3>
-    <p>Aucune ressource ne correspond à votre recherche ou catégorie sélectionnée.</p>
-    <button type="button" class="button small market-reset-btn"><i class="fa-solid fa-rotate-left"></i> Réinitialiser les filtres</button>
+	<h3>No results found</h3> 
+	<p>No resources match your search or selected category.</p>
+    <button type="button" class="button small market-reset-btn"><i class="fa-solid fa-rotate-left"></i> Reset filters</button>
 </div>
 {% endif %}
 
@@ -221,18 +222,18 @@
         <div class="market-modal-icon">
             <i class="fa-solid fa-users"></i>
         </div>
-        <h3 id="commModalTitle" class="market-modal-title">Extension de la Communauté</h3>
+        <h3 id="commModalTitle" class="market-modal-title">Expansion of the Community</h3>
         <p class="market-modal-desc">
-            Vous vous apprêtez à installer <strong id="commModalName">l'extension</strong> (<span id="commModalType">module</span>), développée par <strong id="commModalAuthor">un tiers</strong>.
+            You are about to install <strong id="commModalName">the extension</strong> (<span id="commModalType">module</span>), developed by <strong id="commModalAuthor">a third party</strong>.
         </p>
         <div class="market-modal-notice">
             <i class="fa-solid fa-shield-halved"></i>
-            <span>Cette extension a été analysée avec succès par <strong>PluginInspector</strong> et respecte les normes d'intégrité de 299ko EVO.</span>
+            <span>This extension has been successfully analyzed by <strong>PluginInspector</strong> and complies with 299ko EVO integrity standards.</span>
         </div>
         <div class="market-modal-actions">
-            <button type="button" id="commModalCancel" class="button">Annuler</button>
+            <button type="button" id="commModalCancel" class="button">Cancel</button>
             <a href="#" id="commModalConfirm" class="button primary">
-                <i class="fa-solid fa-download"></i> Confirmer l'installation
+                <i class="fa-solid fa-download"></i> Confirm installation
             </a>
         </div>
     </div>

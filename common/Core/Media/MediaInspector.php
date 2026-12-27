@@ -148,7 +148,7 @@ class MediaInspector
             $realPath = realpath($fullPath);
             $realUpload = realpath($this->uploadDir);
             if (!$realPath || !$realUpload || !str_starts_with($realPath, $realUpload)) {
-                $errors[] = "Tentative d'accès non autorisé : {$relPath}";
+                $errors[] = "Attempted unauthorized access: {$relPath}";
                 continue;
             }
 
@@ -156,7 +156,7 @@ class MediaInspector
                 $deletedCount++;
                 $freedBytes += $file['size'];
             } else {
-                $errors[] = "Impossible de supprimer : {$relPath}";
+                $errors[] = "Cannot delete: {$relPath}";
             }
         }
 
@@ -182,7 +182,7 @@ class MediaInspector
                 'converted_count' => 0,
                 'bytes_saved' => 0,
                 'saved_formatted' => '0 o',
-                'errors' => ["L'extension PHP GD avec support WebP n'est pas installée sur ce serveur."],
+                'errors' => ["The PHP GD extension with WebP support is not installed on this server."],
             ];
         }
 
@@ -222,7 +222,7 @@ class MediaInspector
                     @unlink($sourcePath);
                 }
             } else {
-                $errors[] = "Échec de conversion WebP pour : {$relPath}";
+                $errors[] = "WebP conversion failed for: {$relPath}";
             }
         }
 
@@ -327,7 +327,7 @@ class MediaInspector
                 foreach ($pages as $p) {
                     $pageName = $p['name'] ?? 'Page';
                     $pageId = $p['id'] ?? 0;
-                    $label = "Page : {$pageName} (#{$pageId})";
+                    $label = "Page: {$pageName} (#{$pageId})";
 
                     // Scanner le contenu HTML
                     if (!empty($p['content'])) {
@@ -355,7 +355,7 @@ class MediaInspector
                 foreach ($posts as $post) {
                     $title = $post['name'] ?? 'Article';
                     $id = $post['id'] ?? 0;
-                    $label = "Article Blog : {$title} (#{$id})";
+                    $label = "Blog Post: {$title} (#{$id})";
 
                     if (!empty($post['img'])) {
                         $this->registerReference((string) $post['img'], $label, $references);
@@ -383,7 +383,7 @@ class MediaInspector
             if (is_array($items)) {
                 foreach ($items as $item) {
                     $title = $item['name'] ?? 'Photo';
-                    $label = "Galerie : {$title}";
+                    $label = "Gallery: {$title}";
 
                     if (!empty($item['img'])) {
                         $this->registerReference((string) $item['img'], $label, $references);
@@ -408,7 +408,7 @@ class MediaInspector
             if (is_array($annonces)) {
                 foreach ($annonces as $a) {
                     $title = $a['title'] ?? 'Annonce';
-                    $label = "Petite Annonce : {$title}";
+                    $label = "Classified Ad: {$title}";
 
                     if (!empty($a['images']) && is_array($a['images'])) {
                         foreach ($a['images'] as $img) {

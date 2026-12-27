@@ -368,14 +368,6 @@ class PageItem extends \Core\Storage\JsonActiveRecord implements ResourceInterfa
         return $this->attributes['name'] ?? '';
     }
 
-    public function getSlug(): string
-    {
-        if (!empty($this->attributes['slug'])) {
-            return (string) $this->attributes['slug'];
-        }
-        return $this->getIsHomepage() ? '' : Util::strToUrl((string) $this->getName());
-    }
-
     public function getPosition()
     {
         return $this->attributes['position'] ?? 0;
@@ -499,22 +491,12 @@ class PageItem extends \Core\Storage\JsonActiveRecord implements ResourceInterfa
 
     public function getMetaDescriptionTag()
     {
-        return $this->attributes['metaDescriptionTag'] ?? $this->attributes['meta_description_tag'] ?? $this->attributes['metaDescription'] ?? '';
-    }
-
-    public function getMetaDescription(): string
-    {
-        return (string) $this->getMetaDescriptionTag();
+        return $this->attributes['metaDescriptionTag'] ?? $this->attributes['meta_description_tag'] ?? '';
     }
 
     public function getMetaTitleTag()
     {
-        return $this->attributes['metaTitleTag'] ?? $this->attributes['meta_title_tag'] ?? $this->attributes['metaTitle'] ?? '';
-    }
-
-    public function getMetaTitle(): string
-    {
-        return (string) $this->getMetaTitleTag();
+        return $this->attributes['metaTitleTag'] ?? $this->attributes['meta_title_tag'] ?? '';
     }
 
     public function getTarget()

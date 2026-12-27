@@ -58,10 +58,10 @@ class ConfigManagerBackup extends Zip
             return 'Safety Rollback Core CMS';
         }
         return match ($this->type) {
-            'data' => 'Données uniquement (data/)',
-            'code' => 'Code CMS uniquement',
-            'pre-update' => 'Safety Rollback (Pré-Mise à jour)',
-            default => 'Sauvegarde Complète'
+            'data' => 'Data only (data/)',
+            'code' => 'CMS code only',
+            'pre-update' => 'Safety Rollback (Pre-update)',
+            default => 'Full Backup'
         };
     }
 

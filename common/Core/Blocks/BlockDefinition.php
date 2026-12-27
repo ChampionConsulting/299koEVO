@@ -25,7 +25,7 @@ class BlockDefinition implements BlockInterface
     {
         $type = strtolower(trim((string) ($config['type'] ?? $config['id'] ?? '')));
         if ($type === '') {
-            throw new \InvalidArgumentException('Un bloc doit posséder un identifiant de type.');
+            throw new \InvalidArgumentException('A block must have a type identifier.');
         }
 
         $this->type = $type;

@@ -83,12 +83,12 @@ class CliApplication
 
     private function registerCoreCommands(): void
     {
-        $this->registerCommand('help', 'Affiche la liste des commandes CLI disponibles', function (): int {
+        $this->registerCommand('help', 'Displays the list of available CLI commands', function (): int {
             $this->printHelp();
             return 0;
         });
 
-        $this->registerCommand('system:info', 'Affiche la version CMS, PHP, stockage et statistiques système', function (array $flags): int {
+        $this->registerCommand('system:info', 'Displays the CMS version, PHP version, storage, and system statistics', function (array $flags): int {
             $core = Core::getInstance();
             $db = Database::getInstance();
             $cfg = $db->getFullConfig();
@@ -119,7 +119,7 @@ class CliApplication
             return 0;
         });
 
-        $this->registerCommand('plugin:list', 'Liste les plugins présents et leur état d\'activation', function (array $flags): int {
+        $this->registerCommand('plugin:list', 'List the installed plugins and their activation status ', function (array $flags): int {
             $pm = PluginsManager::getInstance();
             $rows = [];
             foreach ($pm->getPlugins() as $plugin) {
@@ -143,7 +143,7 @@ class CliApplication
             return 0;
         });
 
-        $this->registerCommand('storage:check', 'Vérifie la configuration et connectivité JSON/SQLite/MySQL', function (array $flags): int {
+        $this->registerCommand('storage:check', 'Check the JSON/SQLite/MySQL configuration and connectivity', function (array $flags): int {
             $db = Database::getInstance();
             $cfg = $db->getFullConfig();
             $driver = (string) ($cfg['database']['driver'] ?? 'json');
@@ -167,7 +167,7 @@ class CliApplication
                 }
             } else {
                 $report['pdo_ok'] = true;
-                $report['details'] = 'Stockage JSON natif actif.';
+                $report['details'] = 'Native JSON storage enabled.';
             }
 
             if (!empty($flags['json'])) {
@@ -183,7 +183,7 @@ class CliApplication
             return $report['data_dir_writable'] && $report['pdo_ok'] ? 0 : 1;
         });
 
-        $this->registerCommand('cache:clear', 'Vide le cache applicatif dans CACHE (--dry-run pour simuler)', function (array $flags): int {
+        $this->registerCommand('cache:clear', 'Clears the application cache in CACHE (--dry-run to simulate)', function (array $flags): int {
             $cacheDir = rtrim(CACHE, DIRECTORY_SEPARATOR);
             $dryRun = !empty($flags['dry-run']);
             $removed = 0;
@@ -206,11 +206,11 @@ class CliApplication
                 }
             }
 
-            echo ($dryRun ? '[DRY-RUN] ' : '') . "Cache nettoyé : {$removed} fichier(s) ciblé(s) dans {$cacheDir}.\n";
+            echo ($dryRun ? '[DRY-RUN] ' : '') . "Cache cleared: {$removed} target file(s) in {$cacheDir}.\n";
             return 0;
         });
 
-        $this->registerCommand('routes:list', 'Liste les routes REST enregistrées et les routes HTTP cœur', function (array $flags): int {
+        $this->registerCommand('routes:list', 'List of registered REST routes and core HTTP routes', function (array $flags): int {
             $apiRoutes = array_map(static fn($r): array => $r->toDocumentationArray(), ApiManager::getInstance()->getRoutes());
             $httpRoutes = Router::getInstance()->getRoutes();
 
@@ -228,7 +228,7 @@ class CliApplication
             return 0;
         });
 
-        $this->registerCommand('test:run', 'Exécute la suite de tests automatisés du projet', function (): int {
+        $this->registerCommand('test:run', 'Run the project\'s automated test suite', function (): int {
             $runner = ROOT . 'tests' . DIRECTORY_SEPARATOR . 'run.php';
             if (!is_file($runner)) {
                 fwrite(STDERR, "Suite de tests introuvable : {$runner}\n");
@@ -239,7 +239,7 @@ class CliApplication
             return (int) $exitCode;
         });
 
-        $this->registerCommand('task:run', 'Exécute les tâches en attente de la file d\'ordonnancement (TaskScheduler)', function (array $flags): int {
+        $this->registerCommand('task:run', 'Executes pending tasks from the scheduling queue (TaskScheduler)', function (array $flags): int {
             $limit = isset($flags['limit']) ? (int) $flags['limit'] : 10;
             $duration = isset($flags['duration']) ? (int) $flags['duration'] : 30;
             $scheduler = \Core\Tasks\TaskScheduler::getInstance();
@@ -251,7 +251,7 @@ class CliApplication
             }
 
             echo sprintf("=== TaskScheduler : Exécution terminée ===\n");
-            echo sprintf("  Tâches traitées : %d (Succès : %d, Échecs : %d)\n", $result['processed'], $result['success'], $result['failed']);
+            echo sprintf(" Tasks processed: %d (Successes: %d, Failures: %d)\n", $result['processed'], $result['success'], $result['failed']);
             if (!empty($result['tasks'])) {
                 foreach ($result['tasks'] as $t) {
                     $st = $t['status'] === 'completed' ? 'OK' : 'FAIL';
@@ -261,7 +261,7 @@ class CliApplication
             return $result['failed'] > 0 ? 2 : 0;
         });
 
-        $this->registerCommand('task:list', 'Affiche l\'état de la file d\'attente et des statistiques TaskScheduler', function (array $flags): int {
+        $this->registerCommand('task:list', 'Displays the status of the queue and TaskScheduler statistics', function (array $flags): int {
             $scheduler = \Core\Tasks\TaskScheduler::getInstance();
             $stats = $scheduler->getStats();
             $tasks = $scheduler->listTasks($flags['status'] ?? null);
@@ -272,11 +272,11 @@ class CliApplication
             }
 
             echo "=== TaskScheduler : État de la file d'attente ===\n";
-            echo sprintf("  En attente : %d | En cours : %d | En échec : %d | Historique : %d\n", $stats['pending'], $stats['processing'], $stats['failed'], $stats['history_count']);
-            echo sprintf("  Dernière exécution : %s\n\n", $stats['last_run'] ? date('Y-m-d H:i:s', $stats['last_run']) : 'Aucune');
+            echo sprintf("  Pending: %d | In progress: %d | Failed: %d | History:%d\n", $stats['pending'], $stats['processing'], $stats['failed'], $stats['history_count']);
+            echo sprintf("  Last execution: %s\n\n", $stats['last_run'] ? date('Y-m-d H:i:s', $stats['last_run']) : 'Aucune');
 
             if (empty($tasks)) {
-                echo "  Aucune tâche dans la file active.\n";
+                echo "  No tasks in the active queue.\n";
             } else {
                 echo sprintf("  %-20s %-28s %-12s %-10s %s\n", 'ID', 'HANDLER', 'STATUT', 'PRIORITÉ', 'EXÉCUTION');
                 foreach ($tasks as $t) {
@@ -287,22 +287,21 @@ class CliApplication
             return 0;
         });
 
-        $this->registerCommand('data:inspect', 'Contrôle l\'intégrité des données JSON et des références croisées', function (array $flags): int {
+        $this->registerCommand('data:inspect', 'Check the integrity of JSON data and cross-references', function (array $flags): int {
             $inspector = \Core\Data\DataInspector::getInstance();
             $report = $inspector->audit();
 
             if (isset($flags['json'])) {
                 echo json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
                 return $report['score'] < 70 ? 1 : 0;
-            }
-
-            echo sprintf("=== DataInspector : Rapport d'intégrité (Score : %d/100) ===\n", $report['score']);
-            echo sprintf("  Statut général : %s\n", strtoupper($report['status']));
-            echo sprintf("  Fichiers JSON vérifiés : %d (Valides : %d)\n", $report['stats']['json_files_checked'], $report['stats']['json_files_valid']);
-            echo sprintf("  Liens de menu orphelins : %d\n", $report['stats']['orphan_menu_items']);
-            echo sprintf("  Références catégories orphelines : %d\n", $report['stats']['orphan_category_refs']);
-            echo sprintf("  Commentaires orphelins : %d\n", $report['stats']['orphan_comments']);
-            echo sprintf("  Cohérence SQL : %s\n\n", $report['stats']['sql_integrity']);
+            }  
+			echo sprintf("=== DataInspector: Integrity Report (Score: %d/100) ===\n", $report['score']); 
+			echo sprintf("Overall status: %s\n", strtoupper($report['status']));   
+			echo sprintf("JSON files checked: %d (Valid: %d)\n", $report['stats']['json_files_checked'], $report['stats']['json_files_valid']); 
+			echo sprintf("Orphan menu items: %d\n", $report['stats']['orphan_menu_items']);
+			echo sprintf("Orphan category references: %d\n", $report['stats']['orphan_category_refs']);  
+			echo sprintf("Orphan comments: %d\n", $report['stats']['orphan_comments']);  
+			echo sprintf("SQL consistency: %s\n\n", $report['stats']['sql_integrity']);
 
             if (!empty($report['issues']['critical'])) {
                 echo "  [CRITIQUE]\n";
@@ -323,12 +322,12 @@ class CliApplication
                 }
             }
             if (empty($report['issues']['critical']) && empty($report['issues']['warning'])) {
-                echo "  ✓ Aucune anomalie critique détectée. Système sain.\n";
+                echo "  ✓ No critical anomalies detected. System healthy.\n";
             }
             return 0;
         });
 
-        $this->registerCommand('data:repair', 'Répare automatiquement les données orphelines et liens rompus', function (array $flags): int {
+        $this->registerCommand('data:repair', 'Automatically repairs orphaned data and broken links', function (array $flags): int {
             $inspector = \Core\Data\DataInspector::getInstance();
             $result = $inspector->repair();
 
@@ -342,14 +341,14 @@ class CliApplication
             foreach ($result['actions'] as $act) {
                 echo "   ✓ {$act}\n";
             }
-            echo sprintf("  Nouveau score d'intégrité : %d/100 (Statut : %s)\n", $result['new_audit']['score'], $result['new_audit']['status']);
+            echo sprintf("  New integrity score: %d/100 (Status: %s)\n", $result['new_audit']['score'], $result['new_audit']['status']);
             return 0;
         });
     }
 
     private function printHelp(): void
     {
-        echo "299koEVO CLI — Utilisation : php cli.php <commande> [--json] [--data-dir=/chemin]\n\n";
+        echo "DaedalusEVO CLI — Utilisation : php cli.php <commande> [--json] [--data-dir=/chemin]\n\n";
         echo "Commandes disponibles :\n";
         foreach ($this->commands as $name => $meta) {
             echo sprintf("  %-18s %s\n", $name, $meta['desc']);

@@ -11,13 +11,13 @@
             <li>
                 <i class="fa-solid fa-puzzle-piece"></i> {{Lang.marketplace.plugins}}
                 {% if stats.plugins_updates > 0 %}
-                    <span class="market-tab-badge" title="{{stats.plugins_updates}} mise(s) à jour disponible(s)">{{stats.plugins_updates}}</span>
+                    <span class="market-tab-badge" title="{{stats.plugins_updates}} update(s) available">{{stats.plugins_updates}}</span>
                 {% endif %}
             </li>
             <li>
                 <i class="fa-solid fa-panorama"></i> {{Lang.marketplace.themes}}
                 {% if stats.themes_updates > 0 %}
-                    <span class="market-tab-badge" title="{{stats.themes_updates}} mise(s) à jour disponible(s)">{{stats.themes_updates}}</span>
+                    <span class="market-tab-badge" title="{{stats.themes_updates}} update(s) available">{{stats.themes_updates}}</span>
                 {% endif %}
             </li>
         </ul>

@@ -156,6 +156,14 @@ class Plugin {
         return $this->config;
     }
 
+    public function getInfos() {
+        return $this->infos;
+    }
+
+    public function getInitConfig() {
+        return $this->initConfig;
+    }
+
     public function getInfoVal($val) {
         return $this->infos[$val] ?? false;
     }

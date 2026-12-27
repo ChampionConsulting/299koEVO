@@ -1,25 +1,25 @@
 <section class="module-card">
     <header>
-        <i class="fa-solid fa-database"></i> {{Lang.configmanager-storage-title|default('Gestion du Stockage Agnostique')}}
+        <i class="fa-solid fa-database"></i> {{Lang.configmanager-storage-title|default('Storage Management')}}
     </header>
 
     <div class="storage-intro">
-        <p>Gérez ici la flexibilité de vos données et vos infrastructures de bases de données.</p>
+        <p>Manage the flexibility of your data and your database infrastructures here.</p>
     </div>
 
     <div class="tabs-container" data-tab-key="storage">
         <ul class="tabs-header">
             <li class="default-tab" data-tab="connections">
-                <i class="fa-solid fa-server"></i> Connexions SQL Disponibles
+                <i class="fa-solid fa-server"></i> Available SQL Connections
             </li>
             <li data-tab="components">
-                <i class="fa-solid fa-layer-group"></i> Gestion par Composant
+                <i class="fa-solid fa-layer-group"></i> Component-Based Management
             </li>
             <li data-tab="info">
-                <i class="fa-solid fa-circle-info"></i> Informations
+                <i class="fa-solid fa-circle-info"></i> Information
             </li>
             <li data-tab="audit">
-                <i class="fa-solid fa-stethoscope"></i> Intégrité & Audit
+                <i class="fa-solid fa-stethoscope"></i> Integrity & Audit
                 {% if auditData.score < 90 %}
                     <span class="badge badge-warning" style="margin-left: 6px; font-size: 0.75rem;">{{ auditData.score }}/100</span>
                 {% else %}
@@ -32,12 +32,12 @@
             <!-- TAB 1 : Connexions SQL -->
             <li class="tab">
                 <div class="storage-section">
-                    <h3><i class="fa-solid fa-server"></i> Connexions SQL Disponibles</h3>
-                    <p class="section-desc">Configurez vos accès aux bases de données externes (MySQL) ou locales (SQLite).</p>
+                    <h3><i class="fa-solid fa-server"></i> Available SQL Connections </h3>
+                    <p class="section-desc">Configure your access to external (MySQL) or local (SQLite) databases.</p>
 
         <div class="connection-tabs">
             <div class="tab-btn active" data-target="default">
-                Défaut ({% if dbConfig.driver %}{{dbConfig.driver}}{% else %}Non configuré{% endif %})
+                Default ({% if dbConfig.driver %}{{dbConfig.driver}}{% else %}Not configuréd {% endif %})
                 {% if connectionStatuses.default %}
                     <span class="status-dot {{ connectionStatuses.default.success ? 'status-online' : 'status-offline' }}" title="{{ connectionStatuses.default.message }}"></span>
                 {% endif %}
@@ -50,18 +50,18 @@
                 {% endif %}
             </div>
             {% endfor %}
-            <div class="tab-btn btn-add-conn" data-target="add"><i class="fa-solid fa-plus"></i> Ajouter</div>
+            <div class="tab-btn btn-add-conn" data-target="add"><i class="fa-solid fa-plus"></i> Add</div>
         </div>
 
         <!-- Panel Default -->
         <div id="panel-default" class="connection-panel active">
             {% if connectionStatuses.default and not connectionStatuses.default.success %}
             <div class="msg error" style="margin-bottom: 1rem;">
-                <i class="fa-solid fa-triangle-exclamation"></i> <strong>Erreur de connexion :</strong> {{ connectionStatuses.default.message }}
+                <i class="fa-solid fa-triangle-exclamation"></i> <strong>Connection error: </strong> {{ connectionStatuses.default.message }}
             </div>
             {% elseif connectionStatuses.default %}
             <div class="msg success" style="margin-bottom: 1rem;">
-                <i class="fa-solid fa-circle-check"></i> <strong>Connexion établie avec succès.</strong>
+                <i class="fa-solid fa-circle-check"></i> <strong>Connection successfully established.</strong>
             </div>
             {% endif %}
             <form method="post" action="{{saveDatabaseUrl}}">
@@ -78,33 +78,33 @@
                             </select>
                         </div>
                         <div class="form-group db-fields-mysql" style="{% if dbConfig.driver != 'mysql' %}display:none{% endif %}">
-                            <label>Hôte</label>
+                            <label>Host </label>
                             <input type="text" name="database[host]" value="{{dbConfig.host|default('localhost')}}">
                         </div>
                     </div>
                     <div class="db-fields-mysql" style="{% if dbConfig.driver != 'mysql' %}display:none{% endif %}">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Base de données</label>
+                                <label>Database</label>
                                 <input type="text" name="database[dbname]" value="{{dbConfig.dbname}}">
                             </div>
                             <div class="form-group">
-                                <label>Utilisateur</label>
+                                <label>Username</label>
                                 <input type="text" name="database[user]" value="{{dbConfig.user}}">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Mot de passe</label>
-                            <input type="password" name="database[password]" placeholder="Laisser vide pour ne pas modifier">
+                            <label>Password</label>
+                            <input type="password" name="database[password]" placeholder="Leave blank to make no changes">
                         </div>
                     </div>
                     <div class="db-fields-sqlite" style="{% if dbConfig.driver != 'sqlite' %}display:none{% endif %}">
                         <div class="form-group">
-                            <label>Chemin du fichier (.sqlite)</label>
+                            <label>File path (.sqlite)</label>
                             <input type="text" name="database[path]" value="{{dbConfig.path}}" placeholder="ex: data/storage/custom.sqlite">
                         </div>
                     </div>
-                    <button type="submit" class="button primary">Mettre à jour la connexion par défaut</button>
+                    <button type="submit" class="button primary">Update the default connection</button>
                 </div>
             </form>
         </div>
@@ -115,8 +115,8 @@
                 {{SHOW.tokenField}}
                 <div class="db-config-grid">
                     <div class="form-group">
-                        <label>Identifiant unique de la connexion (ex: <strong>secondary</strong>)</label>
-                        <input type="text" name="db_name" placeholder="Nom interne sans espaces" required>
+                        <label>Unique connection identifier (e.g., <strong>secondary</strong>)</label>
+                        <input type="text" name="db_name" placeholder="Internal name without spaces" required>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
@@ -127,28 +127,28 @@
                             </select>
                         </div>
                         <div class="form-group db-fields-mysql">
-                            <label>Hôte</label>
+                            <label>Host</label>
                             <input type="text" name="database[host]" value="localhost">
                         </div>
                     </div>
                     <div class="db-fields-mysql">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Base de données</label>
+                                <label>Database</label>
                                 <input type="text" name="database[dbname]">
                             </div>
                             <div class="form-group">
-                                <label>Utilisateur</label>
+                                <label>Username</label>
                                 <input type="text" name="database[user]">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Mot de passe</label>
+                            <label>Password</label>
                             <input type="password" name="database[password]">
                         </div>
                     </div>
                     <!-- SQLite est géré automatiquement par plugin, pas besoin de le créer manuellement ici -->
-                    <button type="submit" class="button success">Ajouter cette connexion SQL</button>
+                    <button type="submit" class="button success">Add this SQL connection</button>
                 </div>
             </form>
         </div>
@@ -157,11 +157,11 @@
         <div id="panel-{{name|replace(':', '-')}}" class="connection-panel">
             {% if connectionStatuses[name] and not connectionStatuses[name].success %}
             <div class="msg error" style="margin-bottom: 1rem;">
-                <i class="fa-solid fa-triangle-exclamation"></i> <strong>Erreur de connexion ({{name}}) :</strong> {{ connectionStatuses[name].message }}
+                <i class="fa-solid fa-triangle-exclamation"></i> <strong>Connection error ({{name}}) :</strong> {{ connectionStatuses[name].message }}
             </div>
             {% elseif connectionStatuses[name] %}
             <div class="msg success" style="margin-bottom: 1rem;">
-                <i class="fa-solid fa-circle-check"></i> <strong>Connexion '{{name}}' établie avec succès.</strong>
+                <i class="fa-solid fa-circle-check"></i> <strong>Connexion '{{name}}' successfully established.</strong>
             </div>
             {% endif %}
             <form method="post" action="{{saveDatabaseUrl}}">
@@ -178,24 +178,24 @@
                             </select>
                         </div>
                         <div class="form-group db-fields-mysql" style="{% if db.driver != 'mysql' %}display:none{% endif %}">
-                            <label>Hôte</label>
+                            <label>Host </label>
                             <input type="text" name="database[host]" value="{{db.host|default('localhost')}}">
                         </div>
                     </div>
                     <div class="db-fields-mysql" style="{% if db.driver != 'mysql' %}display:none{% endif %}">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Base de données</label>
+                                <label>Database </label>
                                 <input type="text" name="database[dbname]" value="{{db.dbname}}">
                             </div>
                             <div class="form-group">
-                                <label>Utilisateur</label>
+                                <label>Username</label>
                                 <input type="text" name="database[user]" value="{{db.user}}">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Mot de passe</label>
-                            <input type="password" name="database[password]" placeholder="Laisser vide pour ne pas modifier">
+                            <label>Password</label>
+                            <input type="password" name="database[password]" placeholder="Leave blank to make no changes">
                         </div>
                     </div>
                     <div class="db-fields-sqlite" style="{% if db.driver != 'sqlite' %}display:none{% endif %}">
@@ -205,8 +205,8 @@
                         </div>
                     </div>
                     <div style="display: flex; gap: 10px;">
-                        <button type="submit" class="button primary">Mettre à jour {{name}}</button>
-                        <button type="submit" name="delete_conn" value="1" class="button outline danger" onclick="return confirm('Supprimer cette connexion ?')">Supprimer</button>
+                        <button type="submit" class="button primary">Update {{name}}</button>
+                        <button type="submit" name="delete_conn" value="1" class="button outline danger" onclick="return confirm('Delete this connection?')">Delete</button>
                     </div>
                 </div>
             </form>
@@ -218,8 +218,8 @@
             <!-- TAB 2 : Gestion par Composant -->
             <li class="tab">
                 <div class="storage-section">
-                    <h3><i class="fa-solid fa-layer-group"></i> Gestion par Composant</h3>
-                    <p class="section-desc">Définissez le type de stockage et la base de données cible pour chaque module.</p>
+                    <h3><i class="fa-solid fa-layer-group"></i> Component-Based Management</h3>
+                    <p class="section-desc">Define the storage type and the target database for each module.</p>
 
         <form method="post" action="{{saveUrl}}">
             {{SHOW.tokenField}}
@@ -227,11 +227,11 @@
             <div class="table-container">
                 <table class="storage-table">
                     <thead>
-                        <tr>
-                            <th>Composant</th>
-                            <th>État Actuel</th>
-                            <th>Cible de Stockage</th>
-                            <th>Actions de Migration</th>
+                        <tr>  
+						<th>Component</th>
+						<th>Current State</th> 
+						<th>Storage Target</th> 
+						<th>Migration Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -252,13 +252,13 @@
                             <td>
                                 <select name="storage[{{key}}]" class="storage-selector">
                                     {% if model.supports_json %}
-                                    <optgroup label="Fichiers">
+                                    <optgroup label="Files">
                                         <option value="json" {% if current == 'json' %}selected{% endif %}>JSON (local)</option>
                                     </optgroup>
                                     {% endif %}
 
                                     {% if model.valid_connections %}
-                                    <optgroup label="Bases de Données">
+                                    <optgroup label="Databases">
                                         {% for connId, connLabel in model.valid_connections %}
                                             <option value="{{connId}}" {% if current == connId %}selected{% endif %}>{{connLabel}}</option>
                                         {% endfor %}
@@ -280,64 +280,64 @@
 
             <div class="config-actions">
                 <button type="submit" class="button success large">
-                    <i class="fa-solid fa-floppy-disk"></i> Enregistrer les affectations de stockage
+                    <i class="fa-solid fa-floppy-disk"></i> Save storage assignments
                 </button>
             </div>
         </form>
     </div>
 
     <div class="storage-help">
-        <h3><i class="fa-solid fa-circle-info"></i> Guide Multi-Driver</h3>
+        <h3><i class="fa-solid fa-circle-info"></i> Multi-Driver Guide</h3>
         <div class="help-grid">
             <div class="help-item">
-                <strong>Granularité</strong>
-                <p>Vous pouvez faire cohabiter MySQL pour vos utilisateurs et SQLite pour vos sondages.</p>
+                <strong>Granularity</strong>
+                <p>You can have MySQL and SQLite coexist—using MySQL for your users and SQLite for your polls.</p>
             </div>
             <div class="help-item">
-                <strong>Connexions</strong>
-                <p>Créez d'abord vos connexions SQL, puis assignez-les aux composants souhaités.</p>
+                <strong>Connections</strong>
+                <p>First, create your SQL connections, then assign them to the desired components.</p>
             </div>
         </div>
-        <p class="help-warning"><strong>Attention :</strong> Assurez-vous que le driver SQL cible est bien configuré (testez la connexion) avant de migrer des données sensibles.</p>
+        <p class="help-warning"><strong>Attention:</strong> Ensure that the target SQL driver is correctly configured (test the connection) before migrating sensitive data.</p>
                 </div>
             </li>
 
             <!-- TAB 3 : Informations -->
             <li class="tab">
-                <div class="storage-section" style="margin-bottom: 1.5rem;">
-                    <h3><i class="fa-solid fa-circle-info"></i> Comment fonctionne le Stockage</h3>
-                    <p class="section-desc">Le CMS peut stocker ses entités (Utilisateurs, Pages, Menus, Galerie, Redirections SEO…) soit dans des <strong>fichiers JSON locaux</strong> (<code>data/</code>), soit dans une <strong>base SQL</strong> (<strong>SQLite</strong>, <strong>MySQL</strong> ou <strong>PostgreSQL</strong>) configurée dans <code>data/env.json</code>.</p>
+                <div class="storage-section" style="margin-bottom: 1.5rem;">  
+				<h3><i class="fa-solid fa-circle-info"></i> How Storage Works</h3>  
+				<p class="section-desc">The CMS can store its entities (Users, Pages, Menus, Gallery, SEO redirects, etc.) either in <strong>local JSON files</strong> (<code>data/</code>) or in an <strong>SQL database</strong> (<strong>SQLite</strong>, <strong>MySQL</strong>, or <strong>PostgreSQL</strong>) configured in <code>data/env.json</code>.</p>
 
                     <div class="help-grid" style="margin-bottom: 1.5rem;">
                         <div class="storage-help">
-                            <h4><i class="fa-solid fa-database"></i> 1. Connexions SQL</h4>
-                            <p>La connexion <strong>Défaut</strong> est la base principale du site. Vous pouvez aussi déclarer des connexions secondaires nommées si vous voulez isoler un module sur une autre base.</p>
-                        </div>
-                        <div class="storage-help">
-                            <h4><i class="fa-solid fa-layer-group"></i> 2. Affectation par composant</h4>
-                            <p>Chaque composant possède sa propre cible : <code>JSON (local)</code> ou <code>Défaut (sql)</code>. C'est ici que vous choisissez quel composant lit/écrit dans JSON ou dans votre base SQL.</p>
-                        </div>
-                        <div class="storage-help">
-                            <h4><i class="fa-solid fa-arrows-rotate"></i> 3. Migration sécurisée</h4>
-                            <p>Lorsque vous changez la cible d'un composant dans le tableau, un bouton <strong>Migrer</strong> apparaît pour copier les enregistrements existants vers la nouvelle cible avant d'enregistrer.</p>
+                            <h4><i class="fa-solid fa-database"></i> 1. SQL Connections</h4> 
+							<p>The <strong>Default</strong> connection serves as the site's primary database. You can also define named secondary connections if you wish to isolate a specific module on a different database.</p>   
+							</div>   
+							<div class="storage-help">  
+							<h4><i class="fa-solid fa-layer-group"></i> 2. Assignment by component</h4>  
+							<p>Each component has its own target: <code>JSON (local)</code> or <code>Default (SQL)</code>. This is where you choose which component reads from or writes to either the JSON file or your SQL database.</p>  
+							</div>  
+							<div class="storage-help">  
+							<h4><i class="fa-solid fa-arrows-rotate"></i> 3. Secure migration</h4>  
+							<p>When you change a component's target in the table, a <strong>Migrate</strong> button appears, allowing you to copy existing records to the new target before saving your changes.</p>
                         </div>
                     </div>
 
-                    <h3><i class="fa-solid fa-book"></i> Exemples concrets de paramétrage</h3>
+                    <h3><i class="fa-solid fa-book"></i> Concrete examples of configuration</h3>
                     <div class="help-grid">
-                        <div class="db-config-grid">
-                            <strong style="display: block; margin-bottom: 6px; color: #0f172a;">Exemple A — Site standard autonome (Recommandé)</strong>
-                            <ul style="margin: 0 0 0 18px; line-height: 1.6; font-size: 0.9rem;">
-                                <li><strong>Connexion Défaut :</strong> Driver <code>SQLite</code>, chemin <code>/home/.../data/database.sqlite</code> (aucun serveur MySQL externe nécessaire).</li>
-                                <li><strong>Composants principaux :</strong> <code>User</code>, <code>PageItem</code>, <code>MenuItem</code>, <code>ContactMessage</code>, <code>GalerieItem</code>, <code>Redirect</code> sur <code>Défaut (SQL)</code>.</li>
-                                <li><strong>Stockage par défaut :</strong> <code>JSON</code> pour les petits réglages et caches légers.</li>
+                        <div class="db-config-grid">  
+						<strong style="display: block; margin-bottom: 6px; color: #0f172a;">Example A — Standard standalone site (Recommended)</strong>  
+						<ul style="margin: 0 0 0 18px; line-height: 1.6; font-size: 0.9rem;">                                                           
+						<li><strong>Default connection:</strong> <code>SQLite</code> driver, path <code>/home/.../data/database.sqlite</code> (no external MySQL server required).</li> 
+						<li><strong>Core components:</strong> <code>User</code>, <code>PageItem</code>, <code>MenuItem</code>, <code>ContactMessage</code>, <code>GalerieItem</code>, <code>Redirect</code> using <code>Default (SQL)</code>.</li>  
+						<li><strong>Default storage:</strong> <code>JSON</code> for minor settings and lightweight caches.</li>
                             </ul>
                         </div>
-                        <div class="db-config-grid">
-                            <strong style="display: block; margin-bottom: 6px; color: #0f172a;">Exemple B — Site à fort trafic (MySQL dédié)</strong>
-                            <ul style="margin: 0 0 0 18px; line-height: 1.6; font-size: 0.9rem;">
-                                <li><strong>Connexion Défaut :</strong> Driver <code>MySQL</code> (<code>localhost</code>, base dédiée, utilisateur &amp; mot de passe).</li>
-                                <li><strong>Procédure :</strong> 1) Enregistrer la connexion MySQL et vérifier le voyant vert, 2) Cliquer sur <em>Migrer</em> pour chaque composant souhaité dans l'onglet <em>Gestion par Composant</em>, 3) Enregistrer les affectations.</li>
+                        <div class="db-config-grid"> 
+						<strong style="display: block; margin-bottom: 6px; color: #0f172a;">Example B — High-traffic site (dedicated MySQL)</strong>
+						<ul style="margin: 0 0 0 18px; line-height: 1.6; font-size: 0.9rem;">                                                  
+						<li><strong>Default Connection:</strong> <code>MySQL</code> driver (<code>localhost</code>, dedicated database, username &amp; password).</li> 
+						<li><strong>Procedure:</strong> 1) Register the MySQL connection and verify the green indicator light; 2) Click <em>Migrate</em> for each desired component under the <em>Component Management</em> tab; 3) Save the assignments.</li>
                             </ul>
                         </div>
                     </div>
@@ -347,8 +347,8 @@
             <!-- TAB 4 : Intégrité & Audit (DataInspector) -->
             <li class="tab">
                 <div class="storage-section">
-                    <h3><i class="fa-solid fa-stethoscope"></i> DataInspector : Audit d'intégrité & Réparation</h3>
-                    <p class="section-desc">Vérification de la santé des fichiers de données, des références croisées et détection des données orphelines.</p>
+                    <h3><i class="fa-solid fa-stethoscope"></i> DataInspector: Integrity Audit & Repair</h3>
+                    <p class="section-desc">Checking the integrity of data files and cross-references, and detecting orphaned data.</p>
 
                     <!-- Score Card -->
                     <div class="db-config-grid" style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
@@ -360,15 +360,15 @@
                             <div>
                                 <h4 style="margin: 0 0 4px 0; font-size: 1.1rem;">
                                     {% if auditData.status == 'healthy' %}
-                                        <i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Données saines et intègres
+                                        <i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Sound and intact data
                                     {% elseif auditData.status == 'warning' %}
-                                        <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Anomalies mineures détectées
+                                        <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Minor anomalies detected
                                     {% else %}
-                                        <i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Anomalies critiques requérant réparation
+                                        <i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Critical anomalies requiring repair
                                     {% endif %}
                                 </h4>
                                 <p style="margin: 0; font-size: 0.88rem; color: #64748b;">
-                                    Dernière analyse : {{ auditData.stats.scanned_at|default('À l\'instant') }}
+                                    Dernière analyse : {{ auditData.stats.scanned_at|default('Just now') }}
                                 </p>
                             </div>
                         </div>
@@ -376,7 +376,7 @@
                         <form method="post" action="{{ repairUrl }}" style="margin: 0;">
                             {{ SHOW.tokenField }}
                             <button type="submit" class="button {% if auditData.score < 100 %}primary{% else %}secondary{% endif %}" style="display: inline-flex; align-items: center; gap: 8px;">
-                                <i class="fa-solid fa-wrench"></i> Exécuter la réparation automatique
+                                <i class="fa-solid fa-wrench"></i> Run automatic repair
                             </button>
                         </form>
                     </div>
@@ -384,36 +384,36 @@
                     <!-- Métriques détaillées -->
                     <div class="help-grid" style="margin-bottom: 1.5rem;">
                         <div class="storage-help">
-                            <h4><i class="fa-solid fa-file-code"></i> Fichiers JSON</h4>
-                            <p><strong>{{ auditData.stats.json_files_valid }} / {{ auditData.stats.json_files_checked }}</strong> fichiers valides et lisibles.</p>
+                            <h4><i class="fa-solid fa-file-code"></i> JSON files</h4>
+                            <p><strong>{{ auditData.stats.json_files_valid }} / {{ auditData.stats.json_files_checked }}</strong> valid and readable files.</p>
                         </div>
                         <div class="storage-help">
-                            <h4><i class="fa-solid fa-fingerprint"></i> Clés & Identifiants</h4>
-                            <p><strong>{{ auditData.stats.duplicate_ids_found|default(0) }}</strong> doublon(s) d'identifiant.</p>
+                            <h4><i class="fa-solid fa-fingerprint"></i> Keys & Credentials</h4>
+                            <p><strong>{{ auditData.stats.duplicate_ids_found|default(0) }}</strong> duplicate identifier(s).</p>
                         </div>
                         <div class="storage-help">
                             <h4><i class="fa-solid fa-link"></i> Navigation & Menus</h4>
-                            <p><strong>{{ auditData.stats.orphan_menu_items }}</strong> lien(s) rompu(s) détecté(s).</p>
+                            <p><strong>{{ auditData.stats.orphan_menu_items }}</strong> Broken link(s) detected.</p>
                         </div>
                         <div class="storage-help">
-                            <h4><i class="fa-solid fa-folder-tree"></i> Catégories du Blog</h4>
-                            <p><strong>{{ auditData.stats.orphan_category_refs }}</strong> référence(s) orpheline(s).</p>
+                            <h4><i class="fa-solid fa-folder-tree"></i> Blog Categories</h4>
+                            <p><strong>{{ auditData.stats.orphan_category_refs }}</strong> orphan reference(s).</p>
                         </div>
                         <div class="storage-help">
-                            <h4><i class="fa-solid fa-comments"></i> Commentaires</h4>
-                            <p><strong>{{ auditData.stats.orphan_comments }}</strong> commentaire(s) orphelin(s).</p>
+                            <h4><i class="fa-solid fa-comments"></i> Comments</h4>
+                            <p><strong>{{ auditData.stats.orphan_comments }}</strong> Orphaned comment(s). </p>
                         </div>
                         <div class="storage-help">
-                            <h4><i class="fa-solid fa-arrows-rotate"></i> Synchro JSON ⇄ SQL</h4>
+                            <h4><i class="fa-solid fa-arrows-rotate"></i> JSON ⇄ SQL Sync</h4>
                             <p>
                                 {% if auditData.stats.sql_integrity == 'connected' %}
                                     {% if auditData.stats.cross_storage_synced %}
-                                        <span style="color: #10b981; font-weight: bold;"><i class="fa-solid fa-check"></i> 100% synchronisé</span>
+                                        <span style="color: #10b981; font-weight: bold;"><i class="fa-solid fa-check"></i> 100% synchronized</span>
                                     {% else %}
-                                        <span style="color: #f59e0b; font-weight: bold;"><i class="fa-solid fa-triangle-exclamation"></i> Écarts détectés</span>
+                                        <span style="color: #f59e0b; font-weight: bold;"><i class="fa-solid fa-triangle-exclamation"></i> Discrepancies detected</span>
                                     {% endif %}
                                 {% else %}
-                                    <span style="color: #64748b;">Moteur SQL inactif</span>
+                                    <span style="color: #64748b;">SQL engine inactive</span>
                                 {% endif %}
                             </p>
                         </div>
@@ -423,7 +423,7 @@
                     {% if auditData.stats.cross_storage_diffs|length > 0 %}
                         <div class="db-config-grid" style="margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--cb-border, #e2e8f0); border-radius: 8px; background: var(--cb-bg-alt, #f8fafc);">
                             <h4 style="margin: 0 0 0.75rem 0; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
-                                <i class="fa-solid fa-scale-balanced" style="color: #6366f1;"></i> Comparateur d'intégrité croisée (Flat-File JSON vs Base SQL)
+                                <i class="fa-solid fa-scale-balanced" style="color: #6366f1;"></i> Cross-Integrity Comparator (Flat-File JSON vs. SQL Database)
                             </h4>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
                                 {% for modelName, diff in auditData.stats.cross_storage_diffs %}
@@ -433,7 +433,7 @@
                                             JSON: <strong>{{ diff.json }}</strong> | SQL: <strong>{{ diff.sql }}</strong>
                                         </div>
                                         <div style="font-size: 0.78rem; margin-top: 4px; font-weight: bold; color: {% if diff.synced %}#10b981{% else %}#f59e0b{% endif %};">
-                                            {% if diff.synced %}<i class="fa-solid fa-check"></i> Parfaitement synchronisé{% else %}<i class="fa-solid fa-triangle-exclamation"></i> Désynchronisé (écart de {{ diff.json - diff.sql }}){% endif %}
+                                            {% if diff.synced %}<i class="fa-solid fa-check"></i> Perfectly synchronized {% else %}<i class="fa-solid fa-triangle-exclamation"></i> Out of sync (gap of{{ diff.json - diff.sql }}){% endif %}
                                         </div>
                                     </div>
                                 {% endfor %}
@@ -444,11 +444,11 @@
                     <!-- Liste des anomalies -->
                     {% if auditData.issues.critical|length > 0 or auditData.issues.warning|length > 0 or auditData.issues.info|length > 0 %}
                         <div class="issues-container" style="margin-top: 1.5rem;">
-                            <h4 style="margin-bottom: 0.75rem;"><i class="fa-solid fa-triangle-exclamation"></i> Détail des anomalies</h4>
+                            <h4 style="margin-bottom: 0.75rem;"><i class="fa-solid fa-triangle-exclamation"></i> Details of the anomalies</h4>
                             
                             {% if auditData.issues.critical|length > 0 %}
                                 <div class="msg error" style="margin-bottom: 1rem;">
-                                    <strong>Anomalies critiques :</strong>
+                                    <strong>Critical anomalies:</strong>
                                     <ul style="margin: 0.5rem 0 0 1.25rem;">
                                         {% for item in auditData.issues.critical %}
                                             <li>{{ item.message|default(item) }}</li>
@@ -459,7 +459,7 @@
 
                             {% if auditData.issues.warning|length > 0 %}
                                 <div class="msg warning" style="margin-bottom: 1rem;">
-                                    <strong>Avertissements :</strong>
+                                    <strong>Warnings:</strong>
                                     <ul style="margin: 0.5rem 0 0 1.25rem;">
                                         {% for item in auditData.issues.warning %}
                                             <li>{{ item.message|default(item) }}</li>
@@ -470,7 +470,7 @@
 
                             {% if auditData.issues.info|length > 0 %}
                                 <div class="msg info" style="margin-bottom: 1rem;">
-                                    <strong>Informations :</strong>
+                                    <strong>Information:</strong>
                                     <ul style="margin: 0.5rem 0 0 1.25rem;">
                                         {% for item in auditData.issues.info %}
                                             <li>{{ item.message|default(item) }}</li>
@@ -481,7 +481,7 @@
                         </div>
                     {% else %}
                         <div class="msg success">
-                            <i class="fa-solid fa-shield-check"></i> <strong>Parfait !</strong> Aucun fichier corrompu ni référence orpheline. L'intégrité globale de votre base et de vos fichiers plats est optimale.
+                            <i class="fa-solid fa-shield-check"></i> <strong>Perfect!</strong> No corrupted files or orphaned references. The overall integrity of your database and flat files is optimal.
                         </div>
                     {% endif %}
                 </div>
@@ -638,7 +638,7 @@ document.querySelectorAll('.storage-selector').forEach(select => {
             // On simplifie pour l'UI de migration (json <-> sql)
             // Mais le code PHP saura utiliser le bon nom de connexion
             const targetLabel = targetId.toUpperCase();
-            btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Vers ${targetLabel}`;
+            btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Towards ${targetLabel}`;
         }
     });
     // Init
@@ -654,11 +654,11 @@ document.querySelectorAll('.btn-migrate').forEach(button => {
         const sourceId = this.dataset.sourceId;
         const statusDiv = row.querySelector('.migration-status');
         
-        if (!confirm(`Migrer "${model}" de ${sourceId.toUpperCase()} vers ${targetId.toUpperCase()} ?`)) return;
+        if (!confirm(`Migrate "${model}" from ${sourceId.toUpperCase()} to ${targetId.toUpperCase()}?`)) return;
 
         this.disabled = true;
         this.classList.add('migration-loading');
-        statusDiv.textContent = 'En cours...';
+        statusDiv.textContent = 'In progress...';
         statusDiv.className = 'migration-status';
 
         try {
@@ -674,7 +674,7 @@ document.querySelectorAll('.btn-migrate').forEach(button => {
             const result = await response.json();
             
             if (result.success) {
-                statusDiv.textContent = `Terminé (${result.count} entrées)`;
+                statusDiv.textContent = `Finished (${result.count} entrées)`;
                 statusDiv.classList.add('success');
                 // Fake refresh
                 const badge = row.querySelector('.badge');
@@ -683,11 +683,11 @@ document.querySelectorAll('.btn-migrate').forEach(button => {
                 badge.className = `badge badge-${targetId === 'json' ? 'json' : 'sql'}`;
                 row.querySelector('.storage-selector').dispatchEvent(new Event('change'));
             } else {
-                statusDiv.textContent = 'Erreur migration';
+                statusDiv.textContent = 'Migration error';
                 statusDiv.classList.add('error');
             }
         } catch (e) {
-            statusDiv.textContent = 'Erreur critique';
+            statusDiv.textContent = 'Critical error';
             statusDiv.classList.add('error');
         } finally {
             this.disabled = false;

@@ -113,7 +113,7 @@ class PageController extends PublicController
         }
         
         $response = new PublicResponse();
-        $response->setTitle('Mentions Légales');
+        $response->setTitle('Legal Notice');
         
         $siteName = $this->core->getConfigVal('siteName') ?: 'Déclic';
         $siteUrl = $this->core->getConfigVal('siteUrl') ?: '';
@@ -207,18 +207,17 @@ class PageController extends PublicController
         if (!$this->pageItem instanceof PageItem || $this->pageItem->targetIs() !== 'page') {
             $this->core->error404();
         }
-        $GLOBALS['pageItem'] = $this->pageItem;
         $action = (isset($_POST['unlock'])) ? 'unlock' : '';
         $url = $this->page->makeUrl($this->pageItem);
         if ($action === 'unlock') {
             usleep(350000);
 
             if (!\Core\Security\Csrf::validate($_POST['_csrf'] ?? null, false)) {
-                \Utils\Show::msg(\Core\Lang::get('core-not-authorized') ?: 'Action non autorisée.', 'error');
+                \Utils\Show::msg(\Core\Lang::get('core-not-authorized') ?: 'Action not authorized.', 'error');
             } elseif (isset($_POST['password']) && $this->page->unlock($this->pageItem, (string) $_POST['password'])) {
                 \Utils\Show::msg('Page déverrouillée.', 'success');
             } else {
-                \Utils\Show::msg('Mot de passe incorrect.', 'error');
+                \Utils\Show::msg('Incorrect password.', 'error');
             }
             header('location:' . $url);
             die();
@@ -284,10 +283,6 @@ class PageController extends PublicController
             $tpl = $response->createPluginTemplate('page', 'read');
         }
 
-        // Réappliquer les métas SEO spécifiques de la page (metaTitleTag, mainTitle, metaDescriptionTag)
-        // après setTitle() afin que le nom court du menu ("Accueil") n'écrase jamais le metaTitle SEO.
-        $this->setPageMetas();
-
         $tpl->set('page', $this->page);
         $tpl->set('pageItem', $this->pageItem);
         $tpl->set('sendUrl', $url);
@@ -313,8 +308,8 @@ class PageController extends PublicController
             if ($this->pageItem->getMetaDescriptionTag())
                 $this->core->setMetaDescription($this->pageItem->getMetaDescriptionTag());
         } else {
-            $this->core->setTitleTag('Accès restreint');
-            $this->core->setMainTitle('Accès restreint');
+            $this->core->setTitleTag('Restricted access');
+            $this->core->setMainTitle('Restricted access');
         }
     }
 }

@@ -13,7 +13,7 @@
         </div>
         <div class="admin-actions-bar page-edit-actions">
             <a class="button" href="{ ROUTER.generate("page-admin-home") }">
-                <i class="fa-solid fa-arrow-left"></i> Retour aux pages
+                <i class="fa-solid fa-arrow-left"></i> Back to pages
             </a>
             <button type="submit" class="button primary">
                 <i class="fa-solid fa-save"></i> {{Lang.submit}}
@@ -31,15 +31,15 @@
             </li>
             <li data-tab="seo">
                 <i class="fa-solid fa-magnifying-glass"></i> {{Lang.page.seo-heading}}
-            </li>
-            <li data-tab="blocks">
-                <i class="fa-solid fa-cubes"></i> Blocs &amp; Champs
-            </li>
-            <li data-tab="revisions">
-                <i class="fa-solid fa-clock-rotate-left"></i> Révisions &amp; Langue
-            </li>
-            <li data-tab="access">
-                <i class="fa-solid fa-flask"></i> Conditions d'accès <span class="adm-badge-exp">Expérimental</span>
+            </li> 
+			<li data-tab="blocks">
+			<i class="fa-solid fa-cubes"></i> Blocks &amp; Fields 
+			</li>                                    
+			<li data-tab="revisions">                 
+			<i class="fa-solid fa-clock-rotate-left"></i> Revisions &amp; Language  
+			</li>        
+			<li data-tab="access">   
+			<i class="fa-solid fa-flask"></i> Access conditions <span class="adm-badge-exp">Experimental</span>
             </li>
         </ul>
 
@@ -78,7 +78,7 @@
                 <section id="section-settings" class="content">
                     <header><h3>{{Lang.core-settings}}</h3></header>
                     <p>
-                        <label for="status">Statut éditorial (Workflow)</label><br>
+                        <label for="status">Editorial Status (Workflow)</label><br>
                         <select name="status" id="status">
                             {% for stKey, stLabel in workflowStatuses %}
                                 <option value="{{stKey}}" {% if currentStatus == stKey %}selected{% endif %}>{{stLabel}}</option>
@@ -91,22 +91,22 @@
                         <label for="isHomepage">{{Lang.page.homepage}}</label>
                     </p>
                     {% if not pageItem.getId() %}
-                    <p class="page-edit-auto-menu">
-                        <input type="checkbox" name="addToMainMenu" id="addToMainMenu" value="1" checked />
-                        <label for="addToMainMenu"><strong>Ajouter automatiquement un lien dans le menu principal</strong></label><br>
-                        <small>Vous pourrez ensuite le déplacer ou le retirer depuis <a href="/admin/menus">Menus</a>.</small>
+                    <p class="page-edit-auto-menu"> 
+					<input type="checkbox" name="addToMainMenu" id="addToMainMenu" value="1" checked /> 
+					<label for="addToMainMenu"><strong>Automatically add a link to the main menu</strong></label><br>  
+					<small>You can subsequently move or remove it via <a href="/admin/menus">Menus</a>.</small>
                     </p>
                     {% endif %}
 
                     <p>
                         <label for="legalType">Type de page légale (Préréglage)</label><br>
                         <select name="legalType" id="legalType">
-                            <option value="none" {% if pageItem.getLegalType() == 'none' %}selected{% endif %}>-- Aucun --</option>
-                            <option value="cgu" {% if pageItem.getLegalType() == 'cgu' %}selected{% endif %}>CGU (Conditions Générales d'Utilisation)</option>
-                            <option value="cgv" {% if pageItem.getLegalType() == 'cgv' %}selected{% endif %}>CGV (Conditions Générales de Vente)</option>
-                            <option value="privacy" {% if pageItem.getLegalType() == 'privacy' %}selected{% endif %}>Politique de Confidentialité</option>
-                        </select>
-                        <button type="button" id="applyPreset" class="button small page-edit-preset-btn">Appliquer le préréglage</button>
+						<option value="none" {% if pageItem.getLegalType() == 'none' %}selected{% endif %}>-- None --</option>
+						<option value="cgu" {% if pageItem.getLegalType() == 'cgu' %}selected{% endif %}>Terms of Use (General Terms and Conditions of Use)</option> 
+						<option value="cgv" {% if pageItem.getLegalType() == 'cgv' %}selected{% endif %}>Terms of Sale (General Terms and Conditions of Sale)</option> 
+						<option value="privacy" {% if pageItem.getLegalType() == 'privacy' %}selected{% endif %}>Privacy Policy</option> 
+						</select> 
+						<button type="button" id="applyPreset" class="button small page-edit-preset-btn">Apply preset</button>
                     </p>
 
                     <p>
@@ -147,19 +147,19 @@
 
             <!-- Tab 3b: Composition de blocs & Champs personnalisés -->
             <li class="tab">
-                <section id="section-blocks" class="content">
-                    <header><h3>Compositeur de blocs</h3></header>
-                    <p><small>Les blocs structurés s'ajoutent après le contenu principal de la page sans casser l'éditeur historique.</small></p>
-                    <input type="hidden" name="blocks_json" id="blocks_json" value="{{blocksJson|escape}}" />
-                    <div style="display:flex;gap:.5rem;margin-bottom:.75rem;align-items:center;">
-                        <select id="evo-add-block-type"></select>
-                        <button type="button" class="button small primary" id="evo-add-block-btn">+ Ajouter un bloc</button>
+                <section id="section-blocks" class="content"> 
+				<header><h3>Block Composer</h3></header> 
+				<p><small>Structured blocks can be added after the main page content without disrupting the legacy editor.</small></p> 
+				<input type="hidden" name="blocks_json" id="blocks_json" value="{{blocksJson|escape}}" />                             
+				<div style="display:flex;gap:.5rem;margin-bottom:.75rem;align-items:center;">  
+				<select id="evo-add-block-type"></select>                                        
+				<button type="button" class="button small primary" id="evo-add-block-btn">+ Add a block</button>
                     </div>
                     <div id="evo-blocks-list" class="evo-blocks-editor"></div>
                 </section>
                 {% if hasCustomFields %}
                 <section id="section-custom-fields" class="content">
-                    <header><h3>Champs personnalisés de la page</h3></header>
+                    <header><h3>Page custom fields </h3></header>
                     {{customFieldsHtml|raw}}
                 </section>
                 {% endif %}
@@ -170,9 +170,9 @@
                 <section id="section-multilingual" class="content">
                     <header><h3>Langue &amp; Groupe de traduction</h3></header>
                     <p>
-                        <label for="page_locale">Langue de la page</label><br>
+                        <label for="page_locale">Page language</label><br>
                         <select name="locale" id="page_locale">
-                            <option value="">-- Par défaut --</option>
+                            <option value="">-- By default --</option>
                             {% for loc in enabledLocales %}
                                 <option value="{{loc}}" {% if pageItem.getLocale() == loc %}selected{% endif %}>{{loc}}</option>
                             {% endfor %}
@@ -180,15 +180,15 @@
                     </p>
                     <p>
                         <label for="translation_group">Identifiant du groupe de traduction</label><br>
-                        <input type="text" name="translation_group" id="translation_group" value="{{pageItem.getTranslationGroup()}}" placeholder="Généré automatiquement si vide" />
+                        <input type="text" name="translation_group" id="translation_group" value="{{pageItem.getTranslationGroup()}}" placeholder="Automatically generated if empty" />
                     </p>
                 </section>
                 <section id="section-revisions" class="content">
                     <header><h3>Historique des révisions</h3></header>
                     {% if pageRevisions %}
                         <table class="table">
-                            <thead>
-                                <tr><th>Version</th><th>Date</th><th>Auteur</th><th>Statut</th><th>Résumé</th><th>Action</th></tr>
+                            <thead>  
+							<tr><th>Version</th><th>Date</th><th>Author</th><th>Status</th><th>Summary</th><th>Action</th></tr>
                             </thead>
                             <tbody>
                                 {% for rev in pageRevisions %}
@@ -204,7 +204,7 @@
                                                 name="revision_id"
                                                 value="{{rev.id}}"
                                                 class="button small warning"
-                                                onclick="document.getElementById('evo-restore-page-id').disabled=false;return confirm('Restaurer la révision v{{rev.version}} ?');">
+                                                onclick="document.getElementById('evo-restore-page-id').disabled=false;return confirm('Restore the revisionv{{rev.version}} ?');">
                                                 Restaurer
                                             </button>
                                         </td>
@@ -225,19 +225,19 @@
                     <header>
                         <h3>
                             Conditions d'accès à la page
-                            <span class="adm-badge-exp">Fonctionnalité expérimentale</span>
+                            <span class="adm-badge-exp">Experimental feature</span>
                         </h3>
                     </header>
                     <p class="page-edit-exp-note">
-                        <i class="fa-solid fa-flask" aria-hidden="true"></i>
-                        <strong>Fonctionnalité expérimentale :</strong> l'éditeur de conditions et la politique d'accès dynamique sont en cours de test. Vérifiez bien l'accès avec le bouton <em>Test Policy</em> ; en cas de doute, utilisez plutôt le statut brouillon ou le mot de passe dans l'onglet <em>Paramètres</em>.
+                        <i class="fa-solid fa-flask" aria-hidden="true"></i> 
+						<strong>Experimental feature:</strong> The conditions editor and dynamic access policy are currently being tested. Be sure to verify access using the <em>Test Policy</em> button; if in doubt, use the draft status or a password via the <em>Settings</em> tab instead..
                     </p>
                     <div id="conditions-container">
                         <input type="hidden" name="conditions" id="conditions" value="{{pageItem.getConditions()|json_encode}}" />
                         <div id="conditions-list" class="page-conditions-list"></div>
-                        <div class="page-conditions-actions">
-                            <button type="button" class="button small secondary" id="add-condition-btn">+ Ajouter une condition</button>
-                            <button type="button" class="button small warning" id="test-conditions-btn">Test Policy (Dry-run)</button>
+                        <div class="page-conditions-actions"> 
+						<button type="button" class="button small secondary" id="add-condition-btn">+ Add condition</button> 
+						<button type="button" class="button small warning" id="test-conditions-btn">Test Policy (Dry-run)</button>
                         </div>
                         <div id="test-result" class="page-test-result"></div>
                     </div>
@@ -248,7 +248,7 @@
 
     <div class="page-edit-footer">
         <a class="button" href="{ ROUTER.generate("page-admin-home") }">
-            <i class="fa-solid fa-arrow-left"></i> Retour
+            <i class="fa-solid fa-arrow-left"></i> Back
         </a>
         <button type="submit" class="button primary">
             <i class="fa-solid fa-save"></i> {{Lang.submit}}
@@ -276,29 +276,29 @@ document.addEventListener('DOMContentLoaded', function() {
         applyPresetBtn.addEventListener('click', function() {
             const type = document.getElementById('legalType').value;
             if (type === 'none') {
-                alert('Veuillez sélectionner un type de page légale.');
+                alert('Please select a type of legal page.');
                 return;
             }
-            if (!confirm('Cela remplacera le titre et le contenu actuel. Continuer ?')) {
+            if (!confirm('This will replace the current title and content. Continue?')) {
                 return;
             }
             const presets = {
-                'cgu': {
-                    'name': 'CGU',
-                    'mainTitle': 'Conditions Générales d\'Utilisation',
-                    'content': '<h2>1. Objet</h2><p>Les présentes CGU ont pour objet de définir les modalités de mise à disposition du site...</p>'
-                },
-                'cgv': {
-                    'name': 'CGV',
-                    'mainTitle': 'Conditions Générales de Vente',
-                    'content': '<h2>1. Objet</h2><p>Les présentes CGV définissent les conditions applicables aux ventes conclues entre...</p>'
-                },
-                'privacy': {
-                    'name': 'Confidentialité',
-                    'mainTitle': 'Politique de Confidentialité',
-                    'content': '<h2>Collecte des données</h2><p>Nous collectons les données suivantes : Nom, Prénom, Email...</p>'
-                }
-            };
+                'cgu': {   
+				'name': 'Terms of Use',
+				'mainTitle': 'General Terms of Use', 
+				'content': '<h2>1. Purpose</h2><p>These Terms of Use define the conditions under which the site is made available...</p>'  
+				}, 
+				'cgv': { 
+				'name': 'Terms of Sale', 
+				'mainTitle': 'General Terms of Sale',  
+				'content': '<h2>1. Purpose</h2><p>These Terms of Sale define the conditions applicable to sales concluded between...</p>' 
+				}, 
+				'privacy': {  
+				'name': 'Privacy',   
+				'mainTitle': 'Privacy Policy',   
+				'content': '<h2>Data collection</h2><p>We collect the following data: Last name, First name, Email...</p>' 
+				} 
+			};
             if (presets[type]) {
                 document.getElementById('name').value = presets[type].name;
                 document.getElementById('mainTitle').value = presets[type].mainTitle;
@@ -347,7 +347,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function render() {
         listContainer.innerHTML = '';
         if (conditions.length === 0) {
-            listContainer.innerHTML = '<div class="page-conditions-empty">Aucune condition (Page accessible publiquement)</div>';
+            listContainer.innerHTML = '<div class="page-conditions-empty">No conditions (Page publicly accessible)</div>';
         }
 
         conditions.forEach((cond, index) => {
@@ -389,7 +389,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         input = document.createElement('select');
                         const fillOptions = (opts) => {
                             const currentVal = cond[fname];
-                            input.innerHTML = '<option value="">-- Sélectionner --</option>';
+                            input.innerHTML = '<option value="">-- Select --</option>';
                             Object.keys(opts).forEach(okey => {
                                 const opt = document.createElement('option');
                                 opt.value = okey;
@@ -413,7 +413,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     } else if (field.type === 'boolean') {
                         input = document.createElement('select');
-                        input.innerHTML = '<option value="1">Oui</option><option value="0">Non</option>';
+                        input.innerHTML = '<option value="1">Yes</option><option value="0">No</option>';
                         input.value = (cond[fname] === true || cond[fname] === "1") ? "1" : "0";
                     } else {
                         input = document.createElement('input');
@@ -468,7 +468,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     testBtn.onclick = async () => {
         testResult.className = 'page-test-result is-visible';
-        testResult.textContent = 'Évaluation en cours...';
+        testResult.textContent = 'Evaluation in progress...';
         try {
             const formData = new FormData();
             formData.append('conditions', JSON.stringify(conditions));
@@ -478,17 +478,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 body: formData
             });
             const data = await response.json();
-            if (data.allowed) {
-                testResult.className = 'page-test-result is-visible is-allowed';
-                testResult.innerHTML = `<strong>Accès Autorisé</strong> pour votre rôle actuel (<code>${data.user_role}</code>).`;
-            } else {
-                testResult.className = 'page-test-result is-visible is-denied';
-                testResult.innerHTML = `<strong>Accès Refusé</strong> pour votre rôle actuel (<code>${data.user_role}</code>).`;
-            }
-        } catch (e) {
-            testResult.className = 'page-test-result is-visible is-error';
-            testResult.textContent = "Erreur lors du test.";
-        }
+            if (data.allowed) {  
+			testResult.className = 'page-test-result is-visible is-allowed';  
+			testResult.innerHTML = `<strong>Access Granted</strong> for your current role (<code>${data.user_role}</code>).`;  
+			} else { 
+			testResult.className = 'page-test-result is-visible is-denied';  
+			testResult.innerHTML = `<strong>Access Denied</strong> for your current role (<code>${data.user_role}</code>).`;   
+			}  
+			} catch (e) {        
+			testResult.className = 'page-test-result is-visible is-error';  
+			testResult.textContent = "Error during the test.";  
+		}
     };
 
     fetchMetadata();
@@ -556,34 +556,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function renderTypedFields(blk, body) {
         const d = blk.data = blk.data || {};
-        if (blk.type === 'text') {
-            body.appendChild(mkInput('Titre / Sous-titre', d.heading || '', v => { d.heading = v; sync(); }));
-            body.appendChild(mkInput('Contenu HTML / Texte', d.content || '', v => { d.content = v; sync(); }, true));
-        } else if (blk.type === 'image') {
-            body.appendChild(mkInput('URL ou chemin image (src)', d.src || '', v => { d.src = v; sync(); }));
-            body.appendChild(mkInput('Texte alternatif (alt)', d.alt || '', v => { d.alt = v; sync(); }));
-            body.appendChild(mkInput('Légende', d.caption || '', v => { d.caption = v; sync(); }));
-            body.appendChild(mkInput('Lien cible (optionnel)', d.link || '', v => { d.link = v; sync(); }));
-        } else if (blk.type === 'gallery') {
-            const existing = Array.isArray(d.images)
-                ? d.images.map(img => typeof img === 'string' ? img : (img.src || '')).filter(Boolean).join('\n')
-                : '';
-            body.appendChild(mkInput('Images (une URL/chemin par ligne)', existing, v => {
-                d.images = v.split('\n').map(s => s.trim()).filter(Boolean).map(src => ({ src, alt: '' }));
-                sync();
-            }, true));
-            body.appendChild(mkInput('Colonnes', String(d.columns ?? 3), v => { d.columns = parseInt(v, 10) || 3; sync(); }));
-        } else if (blk.type === 'video') {
-            body.appendChild(mkInput('URL Vidéo (YouTube / Vimeo / MP4)', d.url || '', v => { d.url = v; sync(); }));
-            body.appendChild(mkInput('Titre', d.title || '', v => { d.title = v; sync(); }));
-        } else if (blk.type === 'button') {
-            body.appendChild(mkInput('Libellé du bouton', d.label || '', v => { d.label = v; sync(); }));
-            body.appendChild(mkInput('URL de destination', d.url || '', v => { d.url = v; sync(); }));
-            body.appendChild(mkInput('Variante CSS (primary, secondary...)', d.variant || 'primary', v => { d.variant = v; sync(); }));
+        if (blk.type === 'text') {         
+		body.appendChild(mkInput('Title / Subtitle', d.heading || '', v => { d.heading = v; sync(); })); 
+		body.appendChild(mkInput('HTML Content / Text', d.content || '', v => { d.content = v; sync(); }, true)); 
+		
+		} else if (blk.type === 'image') { 
+		body.appendChild(mkInput('URL or image path (src)', d.src || '', v => { d.src = v; sync(); })); 
+		body.appendChild(mkInput('Alt text (alt)', d.alt || '', v => { d.alt = v; sync(); }));        
+		body.appendChild(mkInput('Caption', d.caption || '', v => { d.caption = v; sync(); }));      
+		body.appendChild(mkInput('Target link (optional)', d.link || '', v => { d.link = v; sync(); }));   
+		} else if (blk.type === 'gallery') { 
+		const existing = Array.isArray(d.images)   
+		? d.images.map(img => typeof img === 'string' ? img: (img.src || '')).filter(Boolean).join('\n') :'';  		
+		body.appendChild(mkInput('Images (one URL/path per line)', existing, v => {  
+		d.images = v.split('\n').map(s => s.trim()).filter(Boolean).map(src => ({ src, alt: '' })); 
+		sync(); 
+		}, true));   
+		body.appendChild(mkInput('Columns', String(d.columns ?? 3), v => { d.columns = parseInt(v, 10) || 3; sync(); })); 
+		} else if (blk.type === 'video') {  
+		body.appendChild(mkInput('Video URL (YouTube / Vimeo / MP4)', d.url || '', v => { d.url = v; sync(); })); 
+		body.appendChild(mkInput('Title', d.title || '', v => { d.title = v; sync(); })); 
+		} else if (blk.type === 'button') {                                            
+		body.appendChild(mkInput('Button label', d.label || '', v => { d.label = v; sync(); }));  
+		body.appendChild(mkInput('Destination URL', d.url || '', v => { d.url = v; sync(); }));  
+		body.appendChild(mkInput('CSS Variant (primary, secondary...)', d.variant || 'primary', v => { d.variant = v; sync(); }));
         } else if (blk.type === 'columns') {
             const cols = Array.isArray(d.columns) ? d.columns : ['', ''];
             d.columns = cols;
-            body.appendChild(mkInput('Nombre de colonnes (2 ou 3)', String(cols.length || 2), v => {
+            body.appendChild(mkInput('Number of columns (2 ou 3)', String(cols.length || 2), v => {
                 const n = Math.max(1, Math.min(4, parseInt(v, 10) || 2));
                 while (d.columns.length < n) d.columns.push('');
                 if (d.columns.length > n) d.columns = d.columns.slice(0, n);
@@ -633,7 +633,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderBlocks() {
         blocksList.innerHTML = '';
         if (blocks.length === 0) {
-            blocksList.innerHTML = '<p class="evo-blocks-empty">Aucun bloc ajouté pour l\'instant.</p>';
+            blocksList.innerHTML = '<p class="evo-blocks-empty">No blocks added yet.</p>';
             sync();
             return;
         }

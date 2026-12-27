@@ -298,8 +298,8 @@ class ExtensionsService
         }
 
         $marketUrl = Router::getInstance()->generate('admin-marketplace');
-        $label = $count === 1 ? 'MAJ plugin (1)' : ('MAJ plugins (' . $count . ')');
-        $title = $count . ' mise(s) à jour de plugin(s) disponible(s). Cliquez pour ouvrir le Marketplace.';
+        $label = $count === 1 ? 'Plugin update (1)' : ('Plugin update(' . $count . ')');
+        $title = $count . ' Plugin update(s) available. Click to open the Marketplace.';
 
         echo '<a class="adm-install-badge adm-update-badge is-plugin-update" href="' . htmlspecialchars($marketUrl, ENT_QUOTES, 'UTF-8') . '" title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '">'
             . '<i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>'

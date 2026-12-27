@@ -6,17 +6,16 @@
                 <div class="item-icon"><i class="{{ node.icon }}"></i></div>
                 <strong style="flex-grow: 1;">{{ node.label }}</strong>
                 
-                <div class="item-url">{{ node.url }}</div>
-                
-                {% IF node.badge == 'page' %}
-                    <span class="item-type badge-page">Page</span>
-                {% ELSEIF node.badge == 'folder' %}
-                    <span class="item-type badge-folder">Dossier</span>
-                {% ELSEIF node.badge == 'link' %}
-                    <span class="item-type badge-link">Lien</span>
-                {% ELSEIF node.badge == 'plugin' %}
-                    <span class="item-type badge-plugin">Plugin</span>
-                {% ENDIF %}
+                <div class="item-url">{{ node.url }}</div>       
+				{% IF node.badge == 'page' %} 
+				<span class="item-type badge-page">Page</span> 
+				{% ELSEIF node.badge == 'folder' %}           
+				<span class="item-type badge-folder">Folder</span> 
+				{% ELSEIF node.badge == 'link' %}                 
+				<span class="item-type badge-link">Link</span>  
+				{% ELSEIF node.badge == 'plugin' %}            
+				<span class="item-type badge-plugin">Plugin</span>  
+				{% ENDIF %}
             </div>
             <div class="children-container">
                 {% IF node.children %}

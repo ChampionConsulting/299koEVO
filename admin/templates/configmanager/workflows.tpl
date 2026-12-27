@@ -1,14 +1,14 @@
 <section class="content">
     <div id="content_title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
         <div>
-            <h2><i class="fa-solid fa-network-wired"></i> Orchestrateur de Workflows (No-Code)</h2>
+            <h2><i class="fa-solid fa-network-wired"></i> Workflow Orchestrator (No-Code)</h2>
             <p style="margin: 4px 0 0 0; color: var(--cb-text-muted, #64748b); font-size: 0.95rem;">
-                Automatisez les passerelles entre vos plugins et services tiers (Webhooks, e-mails, alertes) sans une ligne de code.
+                Automate the connections between your plugins and third-party services (webhooks, emails, alerts) without a single line of code.
             </p>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
             <a href="{{ createUrl }}" class="button primary" style="display: inline-flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-plus"></i> Créer un Workflow
+                <i class="fa-solid fa-plus"></i> Create a Workflow
             </a>
         </div>
     </div>
@@ -17,10 +17,10 @@
     <div class="tabs-container">
         <ul class="tabs-header">
             <li class="default-tab">
-                <i class="fa-solid fa-sliders"></i> Règles Actives ({{ workflows|length }})
+                <i class="fa-solid fa-sliders"></i> Active Rules ({{ workflows|length }})
             </li>
             <li>
-                <i class="fa-solid fa-clock-rotate-left"></i> Journal d'Exécution ({{ history|length }})
+                <i class="fa-solid fa-clock-rotate-left"></i> Execution Log ({{ history|length }})
             </li>
         </ul>
 
@@ -32,15 +32,15 @@
                         <div class="table-responsive">
                             <table class="workflow-table">
                                 <thead>
-                                    <tr>
-                                        <th style="width: 50px; text-align: center;">État</th>
-                                        <th>Nom du Workflow</th>
-                                        <th>Événement Déclencheur</th>
-                                        <th>Actions</th>
-                                        <th style="text-align: center;">Mode</th>
-                                        <th style="text-align: center;">Exécutions</th>
-                                        <th style="text-align: right;">Dernier Lancement</th>
-                                        <th style="text-align: right;">Options</th>
+                                    <tr> 
+									<th style="width: 50px; text-align: center;">Status</th>  
+									<th>Workflow Name</th>                             
+									<th>Trigger Event</th>                            
+									<th>Actions</th>                                  
+									<th style="text-align: center;">Mode</th>     
+									<th style="text-align: center;">Executions</th> 
+									<th style="text-align: right;">Last Run</th> 
+									<th style="text-align: right;">Options</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -49,7 +49,7 @@
                                             <td style="text-align: center;">
                                                 <form method="post" action="{{ ROUTER.generate('workflow-admin-toggle', {'id': wf.id}) }}" style="margin: 0; display: inline;">
                                                     {{ SHOW.tokenField }}
-                                                    <button type="submit" class="wf-status-btn {% if wf.is_enabled %}is-enabled{% else %}is-disabled{% endif %}" title="{% if wf.is_enabled %}Actif (Cliquer pour désactiver){% else %}En pause (Cliquer pour activer){% endif %}">
+                                                    <button type="submit" class="wf-status-btn {% if wf.is_enabled %}is-enabled{% else %}is-disabled{% endif %}" title="{% if wf.is_enabled %}Active (Click to deactivate){% else %}Paused (Click to activate){% endif %}">
                                                         <i class="fa-solid {% if wf.is_enabled %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i>
                                                     </button>
                                                 </form>
@@ -84,11 +84,11 @@
                                             </td>
                                             <td style="text-align: center;">
                                                 {% if wf.is_async %}
-                                                    <span class="badge badge-async" title="Exécution asynchrone via TaskScheduler">
-                                                        <i class="fa-solid fa-hourglass-start"></i> Différé (Async)
+                                                    <span class="badge badge-async" title="Asynchronous execution via TaskScheduler">
+                                                        <i class="fa-solid fa-hourglass-start"></i> Asynchronous (Async)
                                                     </span>
                                                 {% else %}
-                                                    <span class="badge badge-sync" title="Exécution immédiate bloquante">
+                                                    <span class="badge badge-sync" title="Immediate, blocking execution">
                                                         <i class="fa-solid fa-forward"></i> Direct
                                                     </span>
                                                 {% endif %}
@@ -103,15 +103,15 @@
                                                 {% endif %}
                                             </td>
                                             <td style="text-align: right; font-size: 0.82rem; color: var(--cb-text-muted, #64748b); white-space: nowrap;">
-                                                {{ wf.last_run|default('Jamais') }}
+                                                {{ wf.last_run|default('Never') }}
                                             </td>
                                             <td style="text-align: right; white-space: nowrap;">
-                                                <a href="{{ ROUTER.generate('workflow-admin-edit', {'id': wf.id}) }}" class="button outline" style="padding: 4px 8px; font-size: 0.82rem;" title="Modifier">
+                                                <a href="{{ ROUTER.generate('workflow-admin-edit', {'id': wf.id}) }}" class="button outline" style="padding: 4px 8px; font-size: 0.82rem;" title="Edit">
                                                     <i class="fa-solid fa-pen-to-square"></i>
                                                 </a>
-                                                <form method="post" action="{{ ROUTER.generate('workflow-admin-delete', {'id': wf.id}) }}" style="display: inline-block; margin: 0;" onsubmit="return confirm('Confirmez-vous la suppression définitive de ce workflow ?');">
+                                                <form method="post" action="{{ ROUTER.generate('workflow-admin-delete', {'id': wf.id}) }}" style="display: inline-block; margin: 0;" onsubmit="return confirm('Do you confirm the permanent deletion of this workflow?');">
                                                     {{ SHOW.tokenField }}
-                                                    <button type="submit" class="button outline" style="padding: 4px 8px; font-size: 0.82rem; color: #dc2626; border-color: #dc2626;" title="Supprimer">
+                                                    <button type="submit" class="button outline" style="padding: 4px 8px; font-size: 0.82rem; color: #dc2626; border-color: #dc2626;" title="Submit">
                                                         <i class="fa-solid fa-trash"></i>
                                                     </button>
                                                 </form>
@@ -124,12 +124,12 @@
                     {% else %}
                         <div class="workflow-empty-state">
                             <i class="fa-solid fa-diagram-project" style="font-size: 3rem; color: var(--cb-border, #cbd5e1); margin-bottom: 1rem;"></i>
-                            <h3>Aucun workflow configuré</h3>
+                            <h3>No workflow configured</h3>
                             <p style="color: var(--cb-text-muted, #64748b); max-width: 460px; margin: 0 auto 1.5rem auto;">
-                                Créez votre première règle d'automatisation pour relier un événement (nouvel article, message de contact, inscription) à un webhook ou un e-mail.
+                                Create your first automation rule to link an event (new item, contact message, registration) to a webhook or an email.
                             </p>
                             <a href="{{ createUrl }}" class="button primary">
-                                <i class="fa-solid fa-plus"></i> Créer mon premier Workflow
+                                <i class="fa-solid fa-plus"></i> Create my first workflow
                             </a>
                         </div>
                     {% endif %}
@@ -140,12 +140,12 @@
             <li class="tab">
                 <div class="workflow-section">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                        <h3 style="margin: 0; font-size: 1.15rem;"><i class="fa-solid fa-list-check"></i> Dernières Exécutions</h3>
+                        <h3 style="margin: 0; font-size: 1.15rem;"><i class="fa-solid fa-list-check"></i> Last Executions</h3>
                         {% if history|length > 0 %}
-                            <form method="post" action="{{ clearHistoryUrl }}" style="margin: 0;" onsubmit="return confirm('Vider l\'historique des exécutions ?');">
+                            <form method="post" action="{{ clearHistoryUrl }}" style="margin: 0;" onsubmit="return confirm('Clear execution history?');">
                                 {{ SHOW.tokenField }}
                                 <button type="submit" class="button outline" style="font-size: 0.82rem; color: #dc2626; border-color: #dc2626;">
-                                    <i class="fa-solid fa-trash"></i> Vider l'historique
+                                    <i class="fa-solid fa-trash"></i> Clear history
                                 </button>
                             </form>
                         {% endif %}
@@ -155,13 +155,13 @@
                         <div class="table-responsive">
                             <table class="workflow-table">
                                 <thead>
-                                    <tr>
-                                        <th>Date & Heure</th>
-                                        <th>Workflow</th>
-                                        <th>Événement</th>
-                                        <th style="text-align: center;">Statut</th>
-                                        <th style="text-align: right;">Durée</th>
-                                        <th>Détails des Actions</th>
+                                    <tr> 
+									<th>Date & Time</th>  
+									<th>Workflow</th>    
+									<th>Event</th>       
+									<th style="text-align: center;">Status</th>   
+									<th style="text-align: right;">Duration</th>  
+									<th>Action Details</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -178,9 +178,9 @@
                                             </td>
                                             <td style="text-align: center;">
                                                 {% if log.success %}
-                                                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> Succès</span>
+                                                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> Success</span>
                                                 {% else %}
-                                                    <span class="badge badge-error"><i class="fa-solid fa-triangle-exclamation"></i> Échec</span>
+                                                    <span class="badge badge-error"><i class="fa-solid fa-triangle-exclamation"></i> Failure</span>
                                                 {% endif %}
                                             </td>
                                             <td style="text-align: right; font-size: 0.86rem; font-weight: 600;">
@@ -206,7 +206,7 @@
                         </div>
                     {% else %}
                         <div class="msg info">
-                            <i class="fa-solid fa-circle-info"></i> Aucun historique d'exécution pour le moment.
+                            <i class="fa-solid fa-circle-info"></i> No execution history yet.
                         </div>
                     {% endif %}
                 </div>

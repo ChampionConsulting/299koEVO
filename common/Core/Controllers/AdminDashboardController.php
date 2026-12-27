@@ -18,7 +18,7 @@ class AdminDashboardController extends AdminController
     public function index(): AdminResponse
     {
         $response = new AdminResponse();
-        $response->setTitle('<i class="fa-solid fa-gauge-high"></i> Tableau de bord');
+        $response->setTitle('<i class="fa-solid fa-gauge-high"></i> Dashboard');
 
         $stats = $this->collectCoreStats();
         $pluginCards = $this->collectPluginStats();
@@ -37,18 +37,18 @@ class AdminDashboardController extends AdminController
         $quickLinks = $this->buildQuickLinks();
 
         $hour = (int)date('H');
-        $greeting = ($hour >= 5 && $hour < 18) ? 'Bonjour' : 'Bonsoir';
+        $greeting = ($hour >= 5 && $hour < 18) ? 'Good morning' : 'Good evening';
         $currentUser = \Core\Auth\UsersManager::getCurrentUser();
-        $adminName = $currentUser ? ($currentUser->username ?? $currentUser->name ?? 'Administrateur') : 'Administrateur';
+        $adminName = $currentUser ? ($currentUser->username ?? $currentUser->name ?? 'Administrator') : 'Administrator';
 
-        $monthsFr = [
-            1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril',
-            5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
-            9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre'
+        $monthsFr = [ 
+		1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 
+		5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',         
+		9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
         ];
-        $daysFr = [
-            0 => 'Dimanche', 1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi',
-            4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi'
+        $daysFr = [ 
+		0 => 'Sunday', 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday',  
+		4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday'
         ];
         $dayOfWeek = $daysFr[(int)date('w')];
         $dayOfMonth = date('j');
@@ -189,11 +189,11 @@ class AdminDashboardController extends AdminController
                 $group = $u->getGroup();
                 $groupSlug = $group ? $group->getSlug() : null;
                 $roleLabel = match ($groupSlug) {
-                    'admin' => 'Administrateur',
-                    'editor' => 'Éditeur',
-                    'author' => 'Auteur',
-                    'member' => 'Membre',
-                    default => ($group->name ?? 'Membre'),
+                    'admin' => 'Administrator',
+                    'editor' => 'Editor',
+                    'author' => 'Author',
+                    'member' => 'Member',
+                    default => ($group->name ?? 'Member'),
                 };
 
                 $users[] = [
@@ -223,9 +223,9 @@ class AdminDashboardController extends AdminController
                     while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
                         $messages[] = [
                             'id'      => $row['id'],
-                            'name'    => $row['name'] ?: 'Visiteur',
+                            'name'    => $row['name'] ?: 'Visitor',
                             'email'   => $row['email'],
-                            'subject' => $row['subject'] ?: '(Sans objet)',
+                            'subject' => $row['subject'] ?: '(Not applicable)',
                             'date'    => !empty($row['created_at']) ? date('d/m H:i', strtotime($row['created_at'])) : '',
                         ];
                     }
@@ -344,16 +344,16 @@ class AdminDashboardController extends AdminController
                 $unreadCount = (int)$pdo->query("SELECT COALESCE(SUM(unread_admin), 0) FROM vb_livechat_conversations")->fetchColumn();
 
                 if ($unreadCount > 0) {
-                    $livechatVal = "{$unreadCount} non lu(s)";
-                    $livechatSub = "Message(s) en attente";
+                    $livechatVal = "{$unreadCount} unread";
+                    $livechatSub = "Message(s) pending";
                     $livechatAccent = 'warn';
                 } elseif ($openCount > 0) {
                     $livechatVal = (string)$openCount;
-                    $livechatSub = "{$openCount} conversation(s) active(s)";
+                    $livechatSub = "{$openCount} active conversation(s)";
                     $livechatAccent = 'blue';
                 } else {
                     $livechatVal = "0";
-                    $livechatSub = "Aucune conversation active";
+                    $livechatSub = "No active conversation";
                     $livechatAccent = 'blue';
                 }
 
@@ -373,9 +373,9 @@ class AdminDashboardController extends AdminController
             try {
                 $msgCount = (int)$pdo->query('SELECT COUNT(*) FROM contact_messages')->fetchColumn();
                 $cards[] = [
-                    'title'  => 'Messages Contact',
+                    'title'  => 'Contact Messages',
                     'value'  => (string)$msgCount,
-                    'sub'    => 'Demandes enregistrées',
+                    'sub'    => 'Registered requests',
                     'icon'   => 'fa-solid fa-envelope',
                     'url'    => '/admin/contact',
                     'accent' => 'indigo',
@@ -404,9 +404,9 @@ class AdminDashboardController extends AdminController
                     }
                 }
                 $cards[] = [
-                    'title'  => 'Articles de Blog',
+                    'title'  => 'Blog Articles',
                     'value'  => (string)$postsCount,
-                    'sub'    => 'Publications en ligne',
+                    'sub'    => 'Online publications',
                     'icon'   => 'fa-regular fa-newspaper',
                     'url'    => '/admin/blog',
                     'accent' => 'green',
@@ -420,9 +420,9 @@ class AdminDashboardController extends AdminController
                 $poiCount = (int)$pdo->query('SELECT COUNT(*) FROM poi')->fetchColumn();
                 if ($poiCount > 0) {
                     $cards[] = [
-                        'title'  => 'Annuaire & POIs',
+                        'title'  => 'Directory & POIs',
                         'value'  => number_format($poiCount, 0, ',', ' '),
-                        'sub'    => 'Commerces & Lieux référencés',
+                        'sub'    => 'Listed Businesses and Locations',
                         'icon'   => 'fa-solid fa-map-location-dot',
                         'url'    => '/admin/poimanager',
                         'accent' => 'amber',
@@ -438,7 +438,7 @@ class AdminDashboardController extends AdminController
                 $cards[] = [
                     'title'  => 'Newsletter',
                     'value'  => (string)$subsCount,
-                    'sub'    => 'Abonnés fidèles',
+                    'sub'    => 'Loyal subscribers',
                     'icon'   => 'fa-solid fa-paper-plane',
                     'url'    => '/admin/newsletter',
                     'accent' => 'purple',
@@ -451,9 +451,9 @@ class AdminDashboardController extends AdminController
             try {
                 $ordersCount = (int)$pdo->query('SELECT COUNT(*) FROM ecommerce_orders')->fetchColumn();
                 $cards[] = [
-                    'title'  => 'Commandes Boutique',
+                    'title'  => 'Shop Orders',
                     'value'  => (string)$ordersCount,
-                    'sub'    => 'Ventes enregistrées',
+                    'sub'    => 'Recorded sales',
                     'icon'   => 'fa-solid fa-cart-shopping',
                     'url'    => '/admin/ecommerce',
                     'accent' => 'amber',
@@ -466,9 +466,9 @@ class AdminDashboardController extends AdminController
             try {
                 $eventsCount = (int)$pdo->query('SELECT COUNT(*) FROM agenda_events WHERE start_date >= CURRENT_DATE')->fetchColumn();
                 $cards[] = [
-                    'title'  => 'Agenda Événements',
+                    'title'  => 'Event Calendar',
                     'value'  => (string)$eventsCount,
-                    'sub'    => 'Événements à venir',
+                    'sub'    => 'Upcoming events',
                     'icon'   => 'fa-solid fa-calendar-days',
                     'url'    => '/admin/agenda',
                     'accent' => 'teal',
@@ -483,7 +483,7 @@ class AdminDashboardController extends AdminController
                 $cards[] = [
                     'title'  => 'BugTracker',
                     'value'  => (string)$bugsCount,
-                    'sub'    => 'Tickets ouverts',
+                    'sub'    => 'Open tickets',
                     'icon'   => 'fa-solid fa-bug',
                     'url'    => '/admin/BugTracker',
                     'accent' => 'rose',
@@ -497,17 +497,17 @@ class AdminDashboardController extends AdminController
 
     private function buildQuickLinks(): array
     {
-        $links = [
-            ['label' => '+ Nouvelle page', 'url' => '/admin/page/new', 'icon' => 'fa-solid fa-file-circle-plus'],
-            ['label' => 'Médiathèque', 'url' => '/admin/filemanager', 'icon' => 'fa-solid fa-images'],
-            ['label' => 'Menus & Navigation', 'url' => '/admin/menus', 'icon' => 'fa-solid fa-bars-staggered'],
-            ['label' => 'Paramètres du site', 'url' => '/admin/configmanager', 'icon' => 'fa-solid fa-sliders'],
-            ['label' => 'Utilisateurs', 'url' => '/admin/users', 'icon' => 'fa-solid fa-users'],
-            ['label' => 'Place de marché', 'url' => '/admin/marketplace', 'icon' => 'fa-solid fa-store'],
+        $links = [ 
+		['label' => '+ New page', 'url' => '/admin/page/new', 'icon' => 'fa-solid fa-file-circle-plus'],
+		['label' => 'Media library', 'url' => '/admin/filemanager', 'icon' => 'fa-solid fa-images'],   
+		['label' => 'Menus & Navigation', 'url' => '/admin/menus', 'icon' => 'fa-solid fa-bars-staggered'],
+		['label' => 'Site settings', 'url' => '/admin/configmanager', 'icon' => 'fa-solid fa-sliders'],  
+		['label' => 'Users', 'url' => '/admin/users', 'icon' => 'fa-solid fa-users'],           
+		['label' => 'Marketplace', 'url' => '/admin/marketplace', 'icon' => 'fa-solid fa-store'],
         ];
 
         if (PluginsManager::isActivePlugin('blog')) {
-            $links[] = ['label' => '+ Nouvel article', 'url' => '/admin/blog/new', 'icon' => 'fa-solid fa-pen-nib'];
+            $links[] = ['label' => '+ New article', 'url' => '/admin/blog/new', 'icon' => 'fa-solid fa-pen-nib'];
         }
         if (PluginsManager::isActivePlugin('LiveChat')) {
             $links[] = ['label' => 'LiveChat', 'url' => '/admin/livechat', 'icon' => 'fa-solid fa-comments'];

@@ -72,40 +72,40 @@ class WorkflowManager
     public function getAvailableTriggers(): array
     {
         return [
-            'blog:post_published' => [
-                'label' => 'Blog : Article publié',
-                'description' => 'Déclenché dès qu\'un nouvel article est publié ou programmé.',
-                'sample' => ['id' => 1, 'title' => 'Mon premier article', 'slug' => 'mon-premier-article', 'category' => 'Actualités', 'author' => 'Admin']
+            'blog:post_published' => [ 
+				'label' => 'Blog: Article published',
+				'description' => 'Triggered as soon as a new article is published or scheduled.', 
+				'sample' => ['id' => 1, 'title' => 'My first article', 'slug' => 'my-first-article', 'category' => 'News', 'author' => 'Admin']
             ],
-            'user:registered' => [
-                'label' => 'Membres : Inscription d\'un utilisateur',
-                'description' => 'Déclenché lorsqu\'un nouvel utilisateur crée un compte.',
-                'sample' => ['id' => 2, 'email' => 'visiteur@example.com', 'username' => 'jean_dupont', 'group' => 'Membres']
+            'user:registered' => [  
+				'label' => 'Members: User registration',
+				'description' => 'Triggered when a new user creates an account.',
+				'sample' => ['id' => 2, 'email' => 'visitor@example.com', 'username' => 'jean_dupont', 'group' => 'Members']
             ],
-            'contact:message_sent' => [
-                'label' => 'Contact : Message envoyé',
-                'description' => 'Déclenché lorsqu\'un formulaire de contact est soumis avec succès.',
-                'sample' => ['name' => 'Alice Martin', 'email' => 'alice@example.com', 'subject' => 'Demande d\'information', 'message' => 'Bonjour...']
+            'contact:message_sent' => [ 
+				'label' => 'Contact: Message sent', 
+				'description' => 'Triggered when a contact form is successfully submitted.', 
+				'sample' => ['name' => 'Alice Martin', 'email' => 'alice@example.com', 'subject' => 'Information request', 'message' => 'Hello...']
             ],
-            'ecommerce:order_paid' => [
-                'label' => 'Boutique : Commande payée',
-                'description' => 'Déclenché quand un paiement est confirmé sur la boutique.',
+            'ecommerce:order_paid' => [ 
+				'label' => 'Store: Order paid', 
+				'description' => 'Triggered when a payment is confirmed in the store.',
                 'sample' => ['order_id' => 101, 'amount' => 49.90, 'customer_email' => 'client@example.com', 'items_count' => 2]
             ],
-            'annonces:created' => [
-                'label' => 'Petites Annonces : Nouvelle annonce',
-                'description' => 'Déclenché lors de la création d\'une annonce.',
-                'sample' => ['title' => 'Vélo de course', 'price' => 120, 'category' => 'Sport', 'city' => 'Bourges']
+            'annonces:created' => [  
+				'label' => 'Classified Ads: New ad', 
+				'description' => 'Triggered when an ad is created.',  
+				'sample' => ['title' => 'Racing bike', 'price' => 120, 'category' => 'Sport', 'city' => 'Bourges']
             ],
-            'system:cron_hourly' => [
-                'label' => 'Planificateur : Toutes les heures',
-                'description' => 'Déclenché toutes les heures via le TaskScheduler.',
+            'system:cron_hourly' => [ 
+				'label' => 'Scheduler: Every hour',  
+				'description' => 'Triggered every hour via the TaskScheduler.',
                 'sample' => ['timestamp' => time(), 'hour' => date('H')]
             ],
-            'system:cron_daily' => [
-                'label' => 'Planificateur : Quotidien (matin)',
-                'description' => 'Déclenché une fois par jour à minuit ou au premier hit.',
-                'sample' => ['timestamp' => time(), 'date' => date('Y-m-d')]
+            'system:cron_daily' => [ 
+				'label' => 'Scheduler: Daily (morning)',
+				'description' => 'Triggered once a day at midnight or upon the first hit.',
+				'sample' => ['timestamp' => time(), 'date' => date('Y-m-d')]
             ],
         ];
     }
@@ -288,11 +288,11 @@ class WorkflowManager
         curl_close($ch);
 
         if ($response === false) {
-            throw new \RuntimeException("Échec cURL : " . $curlError);
+            throw new \RuntimeException("cURL failure:" . $curlError);
         }
 
         if ($httpCode >= 400) {
-            throw new \RuntimeException("Réponse HTTP d'erreur {$httpCode} : " . substr((string)$response, 0, 200));
+            throw new \RuntimeException("HTTP error response {$httpCode} : " . substr((string)$response, 0, 200));
         }
 
         return ['http_code' => $httpCode, 'response' => substr((string)$response, 0, 500)];
@@ -309,10 +309,10 @@ class WorkflowManager
         }
 
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
-            throw new \InvalidArgumentException("Adresse e-mail destinataire invalide : '{$to}'");
+            throw new \InvalidArgumentException("Invalid recipient email address:'{$to}'");
         }
 
-        $subject = $this->interpolate($action['subject'] ?? 'Notification 299ko', $payload);
+        $subject = $this->interpolate($action['subject'] ?? 'Notification 299koEVO', $payload);
         $message = $this->interpolate($action['message'] ?? '', $payload);
 
         $siteName = (string)Core::getInstance()->getConfigVal('siteName');
@@ -328,16 +328,16 @@ class WorkflowManager
 
         $htmlMessage = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
         $body = "<div style='font-family: sans-serif; font-size: 15px; color: #333; line-height: 1.6;'>"
-              . "<h2>Notification Automatisée</h2>"
+              . "<h2>Automated Notification</h2>"
               . "<p>{$htmlMessage}</p>"
               . "<hr style='border: 0; border-top: 1px solid #eee; margin: 20px 0;'>"
-              . "<small style='color: #888;'>Envoyé par le Workflow Engine de {$siteName}</small>"
+              . "<small style='color: #888;'>Sent by the Workflow Engine of{$siteName}</small>"
               . "</div>";
 
         $sent = @mail($to, $subject, $body, implode("\r\n", $headers));
         if (!$sent && function_exists('error_get_last')) {
             $err = error_get_last();
-            throw new \RuntimeException("Erreur envoi mail : " . ($err['message'] ?? 'inconnue'));
+            throw new \RuntimeException("Email sending error:" . ($err['message'] ?? 'inconnue'));
         }
 
         return ['to' => $to, 'subject' => $subject, 'sent' => $sent];

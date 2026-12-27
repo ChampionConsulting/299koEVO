@@ -71,7 +71,7 @@ class FileManagerAPIController extends AdminController
         $tpl->set('convertUrl', $this->router->generate('filemanager-convert-webp', ['token' => $this->user->token]));
         $tpl->set('backUrl', $this->router->generate('filemanager-home'));
 
-        $response->setTitle('Médiathèque : Audit & Nettoyage');
+        $response->setTitle('Media Library: Audit & Cleanup');
         $response->addTemplate($tpl);
         return $response;
     }
@@ -90,9 +90,9 @@ class FileManagerAPIController extends AdminController
         $result = $this->media->inspector()->cleanOrphans($targets);
 
         if ($result['deleted_count'] > 0) {
-            \Utils\Show::msg("{$result['deleted_count']} fichier(s) orphelin(s) supprimé(s) ({$result['freed_formatted']} libérés).", 'success');
+            \Utils\Show::msg("{$result['deleted_count']} orphaned file(s) deleted ({$result['freed_formatted']} liberated).", 'success');
         } else {
-            \Utils\Show::msg("Aucun fichier orphelin supprimé.", 'info');
+            \Utils\Show::msg("No orphaned files deleted.", 'info');
         }
 
         $this->core->redirect($this->router->generate('filemanager-inspector'));
@@ -113,9 +113,9 @@ class FileManagerAPIController extends AdminController
         $result = $this->media->inspector()->convertBulkWebP($targets, $deleteOrig);
 
         if ($result['converted_count'] > 0) {
-            \Utils\Show::msg("{$result['converted_count']} image(s) convertie(s) en WebP ({$result['saved_formatted']} d'espace économisé).", 'success');
+            \Utils\Show::msg("{$result['converted_count']} image(s) converted to WebP({$result['saved_formatted']} space saved).", 'success');
         } else {
-            \Utils\Show::msg("Aucune image convertie.", 'info');
+            \Utils\Show::msg("No images converted.", 'info');
         }
 
         $this->core->redirect($this->router->generate('filemanager-inspector'));
@@ -189,7 +189,7 @@ class FileManagerAPIController extends AdminController
         $ctx = new \Core\Navigation\ConditionContext($this->user);
         if (!$evaluator->isAdmin($ctx)) {
             http_response_code(403);
-            echo json_encode(['error' => 'Accès refusé.']);
+            echo json_encode(['error' => 'Access denied.']);
             die();
         }
 
@@ -197,7 +197,7 @@ class FileManagerAPIController extends AdminController
         $key = key($_FILES);
         if (empty($key)) {
             http_response_code(400);
-            echo json_encode(['error' => 'Aucun fichier envoyé.']);
+            echo json_encode(['error' => 'No file sent.']);
             die();
         }
 
@@ -211,7 +211,7 @@ class FileManagerAPIController extends AdminController
         }
 
         http_response_code(400);
-        echo json_encode(['error' => 'Échec de l’envoi : ' . $result['error']]);
+        echo json_encode(['error' => 'Sending failed: ' . $result['error']]);
         die();
     }
 

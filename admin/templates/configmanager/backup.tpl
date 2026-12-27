@@ -5,21 +5,21 @@
             <h2>{{Lang.configmanager-backup-nav-title}}</h2>
         </div>
         <p class="adm-header-desc">
-            Créez des snapshots de sécurité de votre site ou restaurez en un clic une version précédente en cas d'anomalie ou après une mise à jour.
+            Create security snapshots of your site, or restore a previous version with a single click in the event of an issue or following an update.
         </p>
     </header>
 
     <div class="adm-backup-actions-bar">
         <div class="adm-backup-create-group">
-            <span class="adm-action-label"><i class="fa-solid fa-plus"></i> Nouvelle sauvegarde :</span>
-            <a class="button is-primary" href="{ ROUTER.generate('configmanager-create-backup', ['token' => token]) }?scope=all" title="Sauvegarde complète (fichiers + données)">
-                <i class="fa-solid fa-cubes"></i> Sauvegarde Complète
+            <span class="adm-action-label"><i class="fa-solid fa-plus"></i> New save:</span>
+            <a class="button is-primary" href="{ ROUTER.generate('configmanager-create-backup', ['token' => token]) }?scope=all" title="Full backup (files + data)">
+                <i class="fa-solid fa-cubes"></i> Full Backup
             </a>
-            <a class="button" href="{ ROUTER.generate('configmanager-create-backup', ['token' => token]) }?scope=data" title="Sauvegarde uniquement le dossier data/">
-                <i class="fa-solid fa-database"></i> Données (data/)
+            <a class="button" href="{ ROUTER.generate('configmanager-create-backup', ['token' => token]) }?scope=data" title="Backs up only the data folder/">
+                <i class="fa-solid fa-database"></i> Data (data/)
             </a>
-            <a class="button" href="{ ROUTER.generate('configmanager-create-backup', ['token' => token]) }?scope=code" title="Sauvegarde uniquement le code CMS et extensions">
-                <i class="fa-solid fa-code"></i> Code CMS
+            <a class="button" href="{ ROUTER.generate('configmanager-create-backup', ['token' => token]) }?scope=code" title="Back up only the CMS code and extensions">
+                <i class="fa-solid fa-code"></i> CMS Code
             </a>
         </div>
     </div>
@@ -28,9 +28,9 @@
         <thead>
             <tr>
                 <th>{{Lang.configmanager-backup-date}}</th>
-                <th>Type / Portée</th>
+                <th>Type / Scope</th>
                 <th>{{Lang.configmanager-backup-size}}</th>
-                <th>Fichier</th>
+                <th>File</th>
                 <th style="text-align: right;">Actions</th>
             </tr>
         </thead>
@@ -42,20 +42,20 @@
                 </td>
                 <td>
                     {% IF backup.type == 'data' %}
-                        <span class="adm-badge adm-badge-data"><i class="fa-solid fa-database"></i> Données</span>
+                        <span class="adm-badge adm-badge-data"><i class="fa-solid fa-database"></i> Data</span>
                     {% ELSEIF backup.type == 'code' %}
                         <span class="adm-badge adm-badge-code"><i class="fa-solid fa-code"></i> Code</span>
                     {% ELSEIF backup.type == 'pre-update' %}
-                        <span class="adm-badge adm-badge-safety" title="Instantané généré automatiquement avant mise à jour"><i class="fa-solid fa-shield-halved"></i> Safety Rollback</span>
+                        <span class="adm-badge adm-badge-safety" title="Automatically generated snapshot before update"><i class="fa-solid fa-shield-halved"></i> Safety Rollback</span>
                     {% ELSE %}
-                        <span class="adm-badge adm-badge-full"><i class="fa-solid fa-cubes"></i> Complète</span>
+                        <span class="adm-badge adm-badge-full"><i class="fa-solid fa-cubes"></i> Complete</span>
                     {% ENDIF %}
                 </td>
                 <td>{{backup.filesize}}</td>
                 <td><code class="adm-backup-filename">{{backup.basename}}</code></td>
                 <td style="text-align: right;" class="adm-backup-action-btns">
-                    <button type="button" class="button is-restore" onclick="ConfigManagerRestoreBackup('{{backup.basename}}', '{{backup.date}}')" title="Restaurer cette version en 1 clic">
-                        <i class="fa-solid fa-rotate-left"></i> Restaurer
+                    <button type="button" class="button is-restore" onclick="ConfigManagerRestoreBackup('{{backup.basename}}', '{{backup.date}}')" title="Restore this version in 1 click">
+                        <i class="fa-solid fa-rotate-left"></i> Restore
                     </button>
                     <a title="{{Lang.configmanager-backup-download}}" class="button" href="{{backup.url}}">
                         <i class="fa-solid fa-download"></i>
@@ -208,11 +208,11 @@ html[data-theme="dark"] .adm-badge-safety {
 </style>
 
 <script>
-function ConfigManagerRestoreBackup(file, date) {
-    let msg = "⚠️ RESTAURATION DU SITE EN 1 CLIC ⚠️\n\n" +
-              "Vous êtes sur le point de restaurer la sauvegarde du " + date + " (" + file + ").\n\n" +
-              "Cette opération va écraser les fichiers actuels par ceux de la sauvegarde.\n\n" +
-              "Souhaitez-vous continuer ?";
+function ConfigManagerRestoreBackup(file, date) { 
+	let msg = "⚠️ 1-CLICK SITE RESTORATION ⚠️\n\n" +   
+	"You are about to restore the backup from " + date + " (" + file + ").\n\n" + 
+	"This operation will overwrite the current files with those from the backup.\n\n" +  
+	"Do you wish to continue?";
     if (confirm(msg)) {
         document.getElementById('restoreFile').value = file;
         document.getElementById('restoreForm').submit();

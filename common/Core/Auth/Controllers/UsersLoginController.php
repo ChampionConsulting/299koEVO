@@ -37,8 +37,12 @@ class UsersLoginController extends PublicController
             if (!$limiter->check('users_' . $action, $limit, $window)) {
                 http_response_code(429);
                 header('Retry-After: ' . $window);
-                header('Content-Type: text/html; charset=utf-8');
-                echo '<!DOCTYPE html><html><head><title>429 Too Many Requests</title><meta name="robots" content="noindex, nofollow"></head><body style="font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:50px 20px;background:#f8fafc;color:#1e293b;"><div style="max-width:500px;margin:auto;background:#fff;padding:30px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.06);border:1px solid #e2e8f0;"><h1 style="color:#ef4444;font-size:1.5rem;margin-bottom:12px;">429 • Trop de requêtes</h1><p style="font-size:1rem;color:#64748b;line-height:1.6;">Trop de tentatives détectées depuis votre adresse IP. Veuillez patienter une minute avant de réessayer.</p></div></body></html>';
+                header('Content-Type: text/html; charset=utf-8'); 
+				echo '<!DOCTYPE html><html><head><title>429 Too Many Requests</title><meta name="robots" content="noindex, nofollow"></head>
+				<body style="font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:50px 20px;background:#f8fafc;color:#1e293b;">
+				<div style="max-width:500px;margin:auto;background:#fff;padding:30px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.06);border:1px solid #e2e8f0;">
+				<h1 style="color:#ef4444;font-size:1.5rem;margin-bottom:12px;">429 • Too many requests</h1>
+				<p style="font-size:1rem;color:#64748b;line-height:1.6;">Too many attempts detected from your IP address. Please wait a minute before trying again.</p></div></body></html>';
                 exit;
             }
         }
@@ -84,33 +88,33 @@ class UsersLoginController extends PublicController
         
         if ($msgType) {
             $poiLabel = $poiName ? htmlspecialchars(urldecode($poiName)) : 'cet élément';
-            switch ($msgType) {
-                case 'participate':
-                    Show::msg("Pour confirmer votre participation, veuillez vous connecter ou créer un compte.", 'info');
-                    break;
-                case 'interest':
-                    Show::msg("Pour suivre cet événement, connectez-vous ou créez un compte.", 'info');
-                    break;
-                case 'like':
-                case 'react':
-                    Show::msg("Pour réagir à cette publication, veuillez vous connecter ou créer un compte.", 'info');
-                    break;
-                case 'comment':
-                    Show::msg("Pour publier un commentaire, veuillez vous connecter ou créer un compte.", 'info');
-                    break;
-                case 'favorite':
-                case 'subscribe':
-                    Show::msg("Pour vous abonner à <strong>" . $poiLabel . "</strong>, veuillez vous connecter ou créer un compte.", 'info');
-                    break;
-                case 'report':
-                    Show::msg("Pour signaler un problème sur <strong>" . $poiLabel . "</strong>, merci de vous connecter ou de créer un compte.", 'info');
-                    break;
-                case 'claim':
-                    Show::msg("Pour revendiquer <strong>" . $poiLabel . "</strong>, merci de vous connecter ou de créer un compte.", 'info');
-                    break;
-                case 'edit':
-                    Show::msg("Pour proposer une modification sur <strong>" . $poiLabel . "</strong>, merci de vous connecter ou de créer un compte.", 'info');
-                    break;
+            switch ($msgType) {    
+			case 'participate': 
+			Show::msg("To confirm your participation, please log in or create an account.", 'info');  
+			break;                                                                                     
+			case 'interest':                                                                           
+			Show::msg("To follow this event, please log in or create an account.", 'info');     
+			break;                                                                              
+			case 'like':   
+			case 'react':                 
+			Show::msg("To react to this post, please log in or create an account.", 'info');   
+			break;                                                                            
+			case 'comment':                                                                  
+			Show::msg("To post a comment, please log in or create an account.", 'info');     
+			break;                                                                           
+			case 'favorite':                                                                      
+			case 'subscribe':                                                                         
+			Show::msg("To subscribe to <strong>" . $poiLabel . "</strong>, please log in or create an account.", 'info');   
+			break;                                                                                                
+			case 'report':                                                                                             
+			Show::msg("To report an issue with <strong>" . $poiLabel . "</strong>, please log in or create an account.", 'info');
+			break; 
+			case 'claim': 
+			Show::msg("To claim <strong>" . $poiLabel . "</strong>, please log in or create an account.", 'info'); 
+			break;                                                                                           
+			case 'edit':    
+			Show::msg("To suggest an edit for <strong>" . $poiLabel . "</strong>, please log in or create an account.", 'info'); 
+			break;                                                                                                                           
             }
         }
 
@@ -120,6 +124,7 @@ class UsersLoginController extends PublicController
         $tpl = $response->createPluginTemplate('users', 'login');
         $tpl->set('loginLink', $this->router->generate('login-send'));
         $tpl->set('lostLink', $this->router->generate('lost-password'));
+        $tpl->set('registrationEnabled', $this->core->auth()->isRegistrationEnabled());
         $this->attachAntispam($tpl, 'antispamLogin');
         $response->addTemplate($tpl);
         return $response;
@@ -151,7 +156,7 @@ class UsersLoginController extends PublicController
             return $this->register();
         }
         if (!$this->isAntispamValid('antispamRegister')) {
-            Show::msg(Lang::get('antispam.invalid-captcha') ?: 'Antispam invalide, veuillez réessayer.', 'error');
+            Show::msg(Lang::get('antispam.invalid-captcha') ?: 'Invalid antispam; please try again.', 'error');
             $this->core->redirect($this->router->generate('register'));
             return;
         }
@@ -171,7 +176,7 @@ class UsersLoginController extends PublicController
         }
 
         if ($email === '' || $password === '' || mb_strlen($username) < 3 || mb_strlen($username) > 60) {
-            Show::msg('Veuillez renseigner un pseudo (3 à 60 caractères), une adresse email valide et un mot de passe.', 'error');
+            Show::msg('Please provide a username (3 to 60 characters), a valid email address, and a password.', 'error');
             return $this->register();
         }
 
@@ -191,7 +196,7 @@ class UsersLoginController extends PublicController
         }
 
         if ($this->usernameExists($username)) {
-            Show::msg(Lang::get('users.registration-username-exists') ?: 'Ce pseudo est déjà utilisé.', 'error');
+            Show::msg(Lang::get('users.registration-username-exists') ?: 'This username is already in use.', 'error');
             return $this->register();
         }
 
@@ -264,7 +269,7 @@ class UsersLoginController extends PublicController
             $this->core->redirect($this->router->generate('login'));
         }
         if (!$this->isAntispamValid('antispamLogin')) {
-            Show::msg(Lang::get('antispam.invalid-captcha') ?: 'Antispam invalide, veuillez réessayer.', 'error');
+            Show::msg(Lang::get('antispam.invalid-captcha') ?: 'Invalid antispam; please try again.', 'error');
             $this->core->redirect($this->router->generate('login'));
             return;
         }
@@ -273,7 +278,7 @@ class UsersLoginController extends PublicController
 
         if (empty($identifier) || empty($password) || ($_POST['_hp_website'] ?? '') !== '') {
             $this->core->getLogger()->warning("Auth: login-send ignored - empty field or honeypot filled");
-            Show::msg('Veuillez renseigner votre pseudo ou adresse email et votre mot de passe.', 'error');
+            Show::msg('Please enter your username or email address and your password.', 'error');
             return $this->login();
         }
 
@@ -447,7 +452,7 @@ class UsersLoginController extends PublicController
         
         $this->core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "Profile Stats Count: " . (is_array($stats) ? count($stats) : "Not an array"));
 
-        $this->core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "Profile Stats Count: " . (is_array($stats) ? count($stats) : "Not an array"));
+        $this->core->getLogger()->log(\Core\Logger::LEVEL_DEBUG, "Profile Stats Count:" . (is_array($stats) ? count($stats) : "Not an array"));
 
         $response = new PublicResponse();
         $response->setTitle(Lang::get('users-profile-title'));
@@ -543,7 +548,7 @@ class UsersLoginController extends PublicController
     {
         if ($this->user === null) {
             header('Content-Type: application/json');
-            echo json_encode(['status' => 'error', 'message' => 'Non authentifié']);
+            echo json_encode(['status' => 'error', 'message' => 'Not authenticated']);
             die();
         }
 
@@ -552,7 +557,7 @@ class UsersLoginController extends PublicController
 
         if (!$setting) {
             header('Content-Type: application/json');
-            echo json_encode(['status' => 'error', 'message' => 'Paramètre manquant']);
+            echo json_encode(['status' => 'error', 'message' => 'Missing parameter']);
             die();
         }
 
@@ -567,7 +572,7 @@ class UsersLoginController extends PublicController
 
         if (!in_array($setting, $allowedSettings)) {
             header('Content-Type: application/json');
-            echo json_encode(['status' => 'error', 'message' => 'Paramètre non autorisé']);
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized parameter']);
             die();
         }
 
@@ -583,7 +588,7 @@ class UsersLoginController extends PublicController
 
         $this->core->getLogger()->error("Profile Update Setting: $setting failed to save");
         header('Content-Type: application/json');
-        echo json_encode(['status' => 'error', 'message' => 'Erreur lors de la sauvegarde']);
+        echo json_encode(['status' => 'error', 'message' => 'Error while saving']);
         die();
     }
 
@@ -801,7 +806,7 @@ class UsersLoginController extends PublicController
         }
         
         if (!isset($_FILES['profile_photo']) || $_FILES['profile_photo']['error'] !== UPLOAD_ERR_OK) {
-            Show::msg('Erreur lors du téléchargement de la photo.', 'error');
+            Show::msg('Error while downloading the photo.', 'error');
             $this->core->redirect($this->router->generate('profile-edit'));
         }
         
@@ -810,12 +815,12 @@ class UsersLoginController extends PublicController
         $maxSize = 5 * 1024 * 1024; // 5 MB
         
         if (!in_array($file['type'], $allowedTypes)) {
-            Show::msg('Format de fichier non autorisé. Formats acceptés : JPG, PNG, GIF, WebP.', 'error');
+            Show::msg('File format not allowed. Accepted formats: JPG, PNG, GIF, WebP.', 'error');
             $this->core->redirect($this->router->generate('profile-edit'));
         }
         
         if ($file['size'] > $maxSize) {
-            Show::msg('Le fichier est trop volumineux. Taille maximale : 5 MB.', 'error');
+            Show::msg('The file is too large. Maximum size: 5 MB.', 'error');
             $this->core->redirect($this->router->generate('profile-edit'));
         }
         
@@ -841,7 +846,7 @@ class UsersLoginController extends PublicController
         // Redimensionner l'image si nécessaire (max 500x500)
         $imageInfo = getimagesize($file['tmp_name']);
         if ($imageInfo === false) {
-            Show::msg('Le fichier n\'est pas une image valide.', 'error');
+            Show::msg('The file is not a valid image.', 'error');
             $this->core->redirect($this->router->generate('profile'));
         }
         
@@ -863,7 +868,7 @@ class UsersLoginController extends PublicController
         }
         
         if ($sourceImage === null) {
-            Show::msg('Impossible de traiter l\'image.', 'error');
+            Show::msg('Unable to process the image.', 'error');
             $this->core->redirect($this->router->generate('profile'));
         }
         
@@ -913,7 +918,7 @@ class UsersLoginController extends PublicController
         imagedestroy($sourceImage);
         
         if (!$saved) {
-            Show::msg('Erreur lors de la sauvegarde de la photo.', 'error');
+            Show::msg('Error while saving the photo.', 'error');
             $this->core->redirect($this->router->generate('profile'));
         }
         
@@ -922,7 +927,7 @@ class UsersLoginController extends PublicController
         $this->user->save();
         $this->core->auth()->forceLogin($this->user);
         
-        Show::msg('Photo de profil mise à jour avec succès.', 'success');
+        Show::msg('Profile photo updated successfully.', 'success');
         $this->core->redirect($this->router->generate('profile'));
     }
     
@@ -945,7 +950,7 @@ class UsersLoginController extends PublicController
             unset($this->user->attributes['profile_photo']);
             $this->user->save();
             $this->core->auth()->forceLogin($this->user);
-            Show::msg('Photo de profil supprimée avec succès.', 'success');
+            Show::msg('Profile photo successfully deleted.', 'success');
         }
         
         $this->core->redirect($this->router->generate('profile-edit'));
@@ -986,10 +991,10 @@ class UsersLoginController extends PublicController
         $username = $request->attributes['username'] ?? '';
         $msg = Lang::get('users.registration-mail-content', $username, $link);
 
-        // Add explicit token info in case the link is not clickable or broken
-        $msg .= "\n\n" . "Pour confirmer votre inscription, veuillez cliquer sur le lien ci-dessus.";
-        $msg .= "\n\n" . "Si le lien ne fonctionne pas, vous pouvez copier-coller cette adresse dans votre navigateur :\n" . $link;
-        $msg .= "\n\n" . "Code de validation (si demandé) : " . $token;
+        // Add explicit token info in case the link is not clickable or broken 
+		$msg .= "\n\n" . "To confirm your registration, please click the link above.";   
+		$msg .= "\n\n" . "If the link does not work, you can copy and paste this address into your browser:\n" . $link;   
+		$msg .= "\n\n" . "Validation code (if requested): " . $token;
 
         return Util::sendEmail($from, $reply, $to, $subject, $msg);
     }
@@ -1035,22 +1040,22 @@ class UsersLoginController extends PublicController
         if (!empty($siteEmail) && filter_var($siteEmail, FILTER_VALIDATE_EMAIL)) {
             $adminEmails[] = $siteEmail;
         }
-        $adminEmails = array_values(array_unique($adminEmails));
-
-        $subject = "[{$siteName}] Nouvelle inscription en attente de validation ({$username})";
-        $msg = "Bonjour,\n\n"
-             . "Un nouvel utilisateur vient de créer un compte sur {$siteName} et sa demande est en attente de votre approbation :\n\n"
-             . "• Identifiant : {$username}\n"
-             . "• Adresse email : {$email}\n"
-             . "• Nom complet : {$fullName}\n"
-             . "• Date de demande : {$date}\n\n"
-             . "Pour consulter et gérer les inscriptions en attente, rendez-vous dans votre espace d'administration :\n"
-             . "{$adminUrl}\n\n"
-             . "Actions directes :\n"
-             . "• Approuver immédiatement : {$approveUrl}\n"
-             . "• Rejeter : {$rejectUrl}\n\n"
-             . "Cordialement,\n"
-             . "L'équipe {$siteName}";
+        $adminEmails = array_values(array_unique($adminEmails));  
+		
+		$subject = "[{$siteName}] New registration awaiting validation ({$username})"; 
+		$msg = "Hello,\n\n"                                                
+		. "A new user has just created an account on {$siteName}, and their request is awaiting your approval:\n\n" 
+		. "• Username: {$username}\n"  
+		. "• Email address: {$email}\n"    
+		. "• Full name: {$fullName}\n"    
+		. "• Request date: {$date}\n\n"   
+		. "To view and manage pending registrations, please visit your administration area:\n" 
+		. "{$adminUrl}\n\n"     
+		. "Direct actions:\n"             
+		. "• Approve immediately: {$approveUrl}\n"      
+		. "• Reject: {$rejectUrl}\n\n"                 
+		. "Best regards,\n"             
+		. "The {$siteName} team";
 
         foreach ($adminEmails as $to) {
             Util::sendEmail($from, $reply, $to, $subject, $msg);
@@ -1065,8 +1070,8 @@ class UsersLoginController extends PublicController
 
         $this->core->callHook('notifications:send', [
             'type'        => 'registration_pending',
-            'title'       => 'Inscription en attente',
-            'message'     => "L'utilisateur '{$username}' ({$email}) est en attente d'approbation.",
+            'title'       => 'Registration pending',
+            'message'     => "The user '{$username}' ({$email}) is awaiting approval.",
             'url'         => $adminUrl,
             'target_role' => 'admin',
             'icon'        => 'fa-solid fa-user-clock',
@@ -1155,7 +1160,7 @@ class UsersLoginController extends PublicController
 
         $confirmation = trim($_POST['delete_confirmation'] ?? '');
         if (strtolower($confirmation) !== 'supprimer') {
-            Show::msg('Vous devez taper "supprimer" pour confirmer la suppression de votre compte.', 'error');
+            Show::msg('You must type "delete" to confirm the deletion of your account.', 'error');
             $this->core->redirect($this->router->generate('profile-danger'));
             return;
         }
@@ -1182,12 +1187,12 @@ class UsersLoginController extends PublicController
             // Redémarrer la session pour les flash messages
             session_start();
 
-            Show::msg('Votre compte a été supprimé avec succès.', 'success');
+            Show::msg('Your account has been successfully deleted.', 'success');
             $this->core->redirect($this->router->generate('home'));
             return;
         } catch (\Exception $e) {
             error_log('UsersLoginController::deleteAccount - ' . $e->getMessage());
-            Show::msg('Une erreur est survenue lors de la suppression de votre compte.', 'error');
+            Show::msg('An error occurred while deleting your account.', 'error');
             $this->core->redirect($this->router->generate('profile-danger'));
             return;
         }

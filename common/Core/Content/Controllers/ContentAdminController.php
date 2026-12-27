@@ -108,7 +108,7 @@ class ContentAdminController extends AdminController
         $rawId = strtolower(trim((string) ($_POST['type_id'] ?? '')));
         $cleanId = preg_replace('/[^a-z0-9_-]/', '', $rawId);
         if ($cleanId === '') {
-            Show::msg('Identifiant de type de contenu invalide (lettres minuscules, chiffres, _ ou -).', 'error');
+            Show::msg('Invalid content type identifier (lowercase letters, numbers), _ ou -).', 'error');
             $this->core->redirect($this->router->generate('content-admin-type-new'));
             return null;
         }
@@ -213,9 +213,9 @@ class ContentAdminController extends AdminController
         }
         $ctm = ContentTypeManager::getInstance();
         if ($ctm->deleteCustomType($type)) {
-            Show::msg("Type de contenu « {$type} » supprimé.", 'success');
+            Show::msg("Content type « {$type} » supprimé.", 'success');
         } else {
-            Show::msg("Impossible de supprimer le type « {$type} ».", 'error');
+            Show::msg("Unable to delete the type " {$type} ».", 'error');
         }
         $this->core->redirect($this->router->generate('content-admin-index'));
         return null;
@@ -359,7 +359,7 @@ class ContentAdminController extends AdminController
             return null;
         }
 
-        Show::msg('Contenu enregistré avec succès.', 'success');
+        Show::msg('Content saved successfully.', 'success');
         $this->core->redirect($this->router->generate('content-admin-entry-edit', ['type' => $type, 'id' => (string) $res['entry']->getId()]));
         return null;
     }
@@ -373,9 +373,9 @@ class ContentAdminController extends AdminController
         }
 
         if (ContentTypeManager::getInstance()->deleteEntry($type, $id, $this->user)) {
-            Show::msg('Entrée supprimée.', 'success');
+            Show::msg('Entry deleted.', 'success');
         } else {
-            Show::msg('Suppression refusée ou entrée introuvable.', 'error');
+            Show::msg('Deletion refused or entry not found.', 'error');
         }
         $this->core->redirect($this->router->generate('content-admin-entries', ['type' => $type]));
         return null;

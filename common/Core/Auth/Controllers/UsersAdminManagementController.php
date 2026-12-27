@@ -77,7 +77,7 @@ class UsersAdminManagementController extends AdminController {
         $id = (string) $id;
         $user = User::findPK($id);
         if ($user === null) {
-            Show::msg('Utilisateur introuvable.', 'error');
+            Show::msg('User not found.', 'error');
             $this->core->redirect($this->router->generate('users-admin-home'));
             return null;
         }
@@ -179,12 +179,12 @@ class UsersAdminManagementController extends AdminController {
         return null;
     }
 
-    protected function resolveGroupId(?string $slug): int
+    protected function resolveGroupId(?string $slug): int|string
     {
         if ($slug) {
             $group = $this->core->auth()->getGroupBySlug($slug);
             if ($group !== null) {
-                return (int) ($group->attributes['id'] ?? $this->core->auth()->getDefaultGroupId());
+                return $group->attributes['id'] ?? $this->core->auth()->getDefaultGroupId();
             }
         }
         return $this->core->auth()->getDefaultGroupId();

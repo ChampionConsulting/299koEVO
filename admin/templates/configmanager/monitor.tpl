@@ -1,23 +1,23 @@
 <section class="content">
     <div id="content_title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
         <div>
-            <h2><i class="fa-solid fa-chart-line"></i> Monitoring & Télémétrie Souveraine</h2>
+            <h2><i class="fa-solid fa-chart-line"></i> Monitoring & Telemetry</h2>
             <p style="margin: 4px 0 0 0; color: var(--cb-text-muted, #64748b); font-size: 0.95rem;">
-                Tableau de bord technique natif : temps de réponse, mémoire vive PHP, profilage des Hooks et volume d'I/O.
+                Native technical dashboard: response time, PHP RAM usage, hook profiling, and I/O volume.
             </p>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
             <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; cursor: pointer; color: var(--cb-text, #334155); margin: 0;">
                 <input type="checkbox" id="autoRefreshToggle" checked style="cursor: pointer;">
-                <span>Rafraîchissement direct (5s)</span>
+                <span>Direct cooling (5s)</span>
             </label>
             <button type="button" id="btnManualRefresh" class="button secondary" style="display: inline-flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-arrows-rotate"></i> Actualiser
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh
             </button>
-            <form method="post" action="{{ resetUrl }}" style="margin: 0;" onsubmit="return confirm('Confirmez-vous la réinitialisation complète des compteurs et de l\'historique de métriques ?');">
+            <form method="post" action="{{ resetUrl }}" style="margin: 0;" onsubmit="return confirm('Do you confirm the complete reset of the counters and the metrics history?');">
                 {{ SHOW.tokenField }}
                 <button type="submit" class="button outline" style="display: inline-flex; align-items: center; gap: 6px; color: #dc2626; border-color: #dc2626;">
-                    <i class="fa-solid fa-trash-can"></i> Réinitialiser
+                    <i class="fa-solid fa-trash-can"></i> Reset
                 </button>
             </form>
         </div>
@@ -29,7 +29,7 @@
         <div class="monitor-kpi-card">
             <div class="kpi-icon icon-time"><i class="fa-solid fa-stopwatch"></i></div>
             <div class="kpi-content">
-                <span class="kpi-label">Latence Moyenne Core</span>
+                <span class="kpi-label">Average Core Latency </span>
                 <div class="kpi-value" id="kpiAvgDuration">
                     {{ metrics.summary.avg_duration_ms|default(0) }} <small>ms</small>
                 </div>
@@ -43,7 +43,7 @@
         <div class="monitor-kpi-card">
             <div class="kpi-icon icon-ram"><i class="fa-solid fa-memory"></i></div>
             <div class="kpi-content">
-                <span class="kpi-label">Pic Mémoire RAM</span>
+                <span class="kpi-label">RAM Memory Spike</span>
                 <div class="kpi-value" id="kpiPeakMemory">
                     {{ metrics.summary.max_memory_mb|default(0) }} <small>Mo</small>
                 </div>
@@ -57,7 +57,7 @@
         <div class="monitor-kpi-card">
             <div class="kpi-icon icon-io"><i class="fa-solid fa-database"></i></div>
             <div class="kpi-content">
-                <span class="kpi-label">Opérations I/O Totales</span>
+                <span class="kpi-label">Total I/O Operations </span>
                 <div class="kpi-value" id="kpiTotalIo">
                     {{ metrics.summary.total_json_reads + metrics.summary.total_json_writes + metrics.summary.total_sql_queries }}
                 </div>
@@ -71,7 +71,7 @@
         <div class="monitor-kpi-card">
             <div class="kpi-icon icon-server"><i class="fa-solid fa-server"></i></div>
             <div class="kpi-content">
-                <span class="kpi-label">Environnement PHP</span>
+                <span class="kpi-label">PHP Environment </span>
                 <div class="kpi-value" style="font-size: 1.4rem;">
                     PHP {{ metrics.server_live.php_version|slice(0, 6) }}
                 </div>
@@ -86,10 +86,10 @@
     <div class="tabs-container" style="margin-top: 2rem;">
         <ul class="tabs-header">
             <li class="default-tab">
-                <i class="fa-solid fa-stopwatch-20"></i> Profilage des Hooks & Plugins
+                <i class="fa-solid fa-stopwatch-20"></i> Profiling Hooks & Plugins
             </li>
             <li>
-                <i class="fa-solid fa-list-ol"></i> Historique des Requêtes ({{ metrics.requests|length }})
+                <i class="fa-solid fa-list-ol"></i> Request History({{ metrics.requests|length }})
             </li>
         </ul>
 
@@ -98,10 +98,10 @@
             <li class="tab default-tab">
                 <div class="monitor-section">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                        <div>
-                            <h3 style="margin: 0; font-size: 1.15rem;"><i class="fa-solid fa-gauge"></i> Chronométrage unitaire des Hooks</h3>
-                            <p style="margin: 4px 0 0 0; font-size: 0.88rem; color: var(--cb-text-muted, #64748b);">
-                                Détectez instantanément les extensions ou points d'accroche qui ralentissent la génération de vos pages.
+                        <div>  
+						<h3 style="margin: 0; font-size: 1.15rem;"><i class="fa-solid fa-gauge"></i> Individual Hook Timing</h3> 
+						<p style="margin: 4px 0 0 0; font-size: 0.88rem; color: var(--cb-text-muted, #64748b);">  
+						Instantly identify extensions or hooks that are slowing down your page generation.
                             </p>
                         </div>
                     </div>
@@ -110,13 +110,13 @@
                         <div class="table-responsive">
                             <table class="monitor-table" id="hooksTable">
                                 <thead>
-                                    <tr>
-                                        <th>Point d'Accroche (Hook)</th>
-                                        <th style="text-align: center;">Exécutions</th>
-                                        <th style="text-align: right;">Temps Cumulé</th>
-                                        <th style="text-align: right;">Moyenne / Appel</th>
-                                        <th style="text-align: right;">Pic Max</th>
-                                        <th>Gestionnaire le plus lent</th>
+                                    <tr> 
+									<th>Hook Point</th> 
+									<th style="text-align: center;">Executions</th> 
+									<th style="text-align: right;">Cumulative Time</th>  
+									<th style="text-align: right;">Average / Call</th>   
+									<th style="text-align: right;">Peak Max</th>     
+									<th>Slowest Handler</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -128,21 +128,21 @@
                                             <td style="text-align: center;">
                                                 <span class="badge badge-subtle">{{ h.count }}</span>
                                             </td>
-                                            <td style="text-align: right; color: var(--cb-text-muted, #64748b); font-variant-numeric: tabular-nums;">
-                                                {{ h.total_ms }} ms
-                                            </td>
-                                            <td style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;">
-                                                <span class="{% if h.avg_ms > 20 %}text-danger{% elseif h.avg_ms > 5 %}text-warning{% else %}text-success{% endif %}">
-                                                    {{ h.avg_ms }} ms
+                                            <td style="text-align: right; font-weight: 600;">
+                                                <span class="{% if h.total_ms > 100 %}text-danger{% elseif h.total_ms > 30 %}text-warning{% else %}text-success{% endif %}">
+                                                    {{ h.total_ms }} ms
                                                 </span>
                                             </td>
-                                            <td style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;">
-                                                <span class="{% if h.max_ms > 80 %}text-danger{% elseif h.max_ms > 25 %}text-warning{% else %}text-success{% endif %}">
+                                            <td style="text-align: right;">
+                                                {{ h.avg_ms }} ms
+                                            </td>
+                                            <td style="text-align: right; font-weight: 600;">
+                                                <span class="{% if h.max_ms > 50 %}text-danger{% elseif h.max_ms > 15 %}text-warning{% else %}text-success{% endif %}">
                                                     {{ h.max_ms }} ms
                                                 </span>
                                             </td>
                                             <td style="font-size: 0.82rem; color: var(--cb-text-muted, #64748b);">
-                                                <code>{{ h.slowest_handler|default('Fonction interne / Closure') }}</code>
+                                                <code>{{ h.slowest_handler|default('Internal function / Closure') }}</code>
                                             </td>
                                         </tr>
                                     {% endfor %}
@@ -151,7 +151,7 @@
                         </div>
                     {% else %}
                         <div class="msg info">
-                            <i class="fa-solid fa-circle-info"></i> Aucun point d'accroche enregistré pour l'instant. Naviguez sur les pages publiques et administratives pour peupler la télémétrie.
+                            <i class="fa-solid fa-circle-info"></i> No anchor points recorded yet. Browse the public and administrative pages to populate the telemetry.
                         </div>
                     {% endif %}
                 </div>
@@ -161,22 +161,22 @@
             <li class="tab">
                 <div class="monitor-section">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <h3 style="margin: 0; font-size: 1.15rem;"><i class="fa-solid fa-clock-rotate-left"></i> Flux des Dernières Requêtes</h3>
+                        <h3 style="margin: 0; font-size: 1.15rem;"><i class="fa-solid fa-clock-rotate-left"></i> Latest Requests Feed</h3>
                     </div>
 
                     {% if metrics.requests|length > 0 %}
                         <div class="table-responsive">
                             <table class="monitor-table" id="requestsTable">
                                 <thead>
-                                    <tr>
-                                        <th>Horodatage</th>
-                                        <th>Méthode</th>
-                                        <th>URL / Route</th>
-                                        <th style="text-align: center;">Statut</th>
-                                        <th style="text-align: right;">Latence</th>
-                                        <th style="text-align: right;">Pic RAM</th>
-                                        <th style="text-align: center;">Hooks</th>
-                                        <th style="text-align: right;">I/O JSON / SQL</th>
+                                    <tr>  
+									<th>Timestamp</th> 
+									<th>Method</th>  
+									<th>URL / Route</th>  
+									<th style="text-align: center;">Status</th>  
+									<th style="text-align: right;">Latency</th> 
+									<th style="text-align: right;">Pic RAM</th>  
+									<th style="text-align: center;">Hooks</th> 
+									<th style="text-align: right;">I/O JSON / SQL</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -198,8 +198,8 @@
                                                     {{ req.status }}
                                                 </span>
                                             </td>
-                                            <td style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;">
-                                                <span class="{% if req.duration_ms > 300 %}text-danger{% elseif req.duration_ms > 100 %}text-warning{% else %}text-success{% endif %}">
+                                            <td style="text-align: right; font-weight: 600;">
+                                                <span class="{% if req.duration_ms > 150 %}text-danger{% elseif req.duration_ms > 60 %}text-warning{% else %}text-success{% endif %}">
                                                     {{ req.duration_ms }} ms
                                                 </span>
                                             </td>
@@ -219,7 +219,7 @@
                         </div>
                     {% else %}
                         <div class="msg info">
-                            <i class="fa-solid fa-circle-info"></i> Aucune requête enregistrée dans la fenêtre glissante.
+                            <i class="fa-solid fa-circle-info"></i> No requests recorded in the sliding window.
                         </div>
                     {% endif %}
                 </div>
@@ -318,7 +318,7 @@ html[data-theme="dark"] .badge-subtle { background: #334155; color: #cbd5e1; }
             const data = await resp.json();
             updateUI(data);
         } catch (e) {
-            console.warn('[SystemMonitor] Erreur lors de la récupération des métriques', e);
+            console.warn('[SystemMonitor] Error retrieving metrics', e);
         }
     }
 
@@ -347,47 +347,6 @@ html[data-theme="dark"] .badge-subtle { background: #334155; color: #cbd5e1; }
         const ioDet = document.getElementById('kpiIoDetails');
         if (ioDet) {
             ioDet.innerHTML = `JSON : <strong>${data.summary.total_json_reads || 0}</strong> lus / <strong>${data.summary.total_json_writes || 0}</strong> écrits | SQL : <strong>${data.summary.total_sql_queries || 0}</strong> req.`;
-        }
-
-        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-        const hooksTbody = document.querySelector('#hooksTable tbody');
-        if (hooksTbody && data.hooks_profiler) {
-            const entries = Object.entries(data.hooks_profiler);
-            hooksTbody.innerHTML = entries.map(([hookName, h]) => {
-                const avgCls = h.avg_ms > 20 ? 'text-danger' : (h.avg_ms > 5 ? 'text-warning' : 'text-success');
-                const maxCls = h.max_ms > 80 ? 'text-danger' : (h.max_ms > 25 ? 'text-warning' : 'text-success');
-                return `<tr>
-                    <td><code style="font-weight: 600; color: var(--primary-color, #1f62a9);">${esc(hookName)}</code></td>
-                    <td style="text-align: center;"><span class="badge badge-subtle">${Number(h.count || 0)}</span></td>
-                    <td style="text-align: right; color: var(--cb-text-muted, #64748b); font-variant-numeric: tabular-nums;">${Number(h.total_ms || 0)} ms</td>
-                    <td style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;"><span class="${avgCls}">${Number(h.avg_ms || 0)} ms</span></td>
-                    <td style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;"><span class="${maxCls}">${Number(h.max_ms || 0)} ms</span></td>
-                    <td style="font-size: 0.82rem; color: var(--cb-text-muted, #64748b);"><code>${esc(h.slowest_handler || 'Fonction interne / Closure')}</code></td>
-                </tr>`;
-            }).join('');
-        }
-
-        const reqTbody = document.querySelector('#requestsTable tbody');
-        if (reqTbody && Array.isArray(data.requests)) {
-            reqTbody.innerHTML = data.requests.map((req) => {
-                const methodCls = req.method === 'POST' ? 'badge-post' : 'badge-get';
-                const st = Number(req.status || 200);
-                const statusCls = st >= 400 ? 'badge-error' : (st >= 300 ? 'badge-redirect' : 'badge-ok');
-                const dur = Number(req.duration_ms || 0);
-                const durCls = dur > 300 ? 'text-danger' : (dur > 100 ? 'text-warning' : 'text-success');
-                const io = req.io || {};
-                return `<tr>
-                    <td style="font-size: 0.82rem; white-space: nowrap; color: var(--cb-text-muted, #64748b);">${esc(req.timestamp)}</td>
-                    <td><span class="badge ${methodCls}">${esc(req.method)}</span></td>
-                    <td style="font-family: monospace; font-size: 0.86rem; word-break: break-all;">${esc(req.uri)}</td>
-                    <td style="text-align: center;"><span class="badge ${statusCls}">${st}</span></td>
-                    <td style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;"><span class="${durCls}">${dur} ms</span></td>
-                    <td style="text-align: right; font-size: 0.86rem;">${Number(req.peak_memory_mb || 0)} Mo</td>
-                    <td style="text-align: center;"><span class="badge badge-subtle">${Number(req.hooks_count || 0)}</span></td>
-                    <td style="text-align: right; font-size: 0.82rem; color: var(--cb-text-muted, #64748b);">${Number(io.json_read || 0)}R / ${Number(io.json_write || 0)}W | ${Number(io.sql_query || 0)} SQL</td>
-                </tr>`;
-            }).join('');
         }
     }
 

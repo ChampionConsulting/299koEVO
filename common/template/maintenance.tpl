@@ -73,13 +73,8 @@
             {% IF maintenanceMessage %}
                 {{maintenanceMessage}}
             {% ELSE %} 
-<<<<<<< Updated upstream
-			<p>Our site is currently undergoing maintenance to improve your experience.</p>  
-			<p>We will be back very soon.</p>
-=======
 			<p>{{Lang.maintenance.text}}  </p> <br /> 
 			<p> {{Lang.maintenance.text2}}  </p>
->>>>>>> Stashed changes
             {% ENDIF %}
         </div>
         

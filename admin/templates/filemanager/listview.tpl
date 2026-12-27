@@ -40,8 +40,8 @@
         <div class="fm-dropzone-info">
             <div class="fm-dropzone-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
             <div class="fm-dropzone-text">
-                <strong>Déposez vos fichiers ici ou cliquez pour envoyer</strong>
-                <span>Images converties automatiquement en WebP · Max 10 Mo par fichier</span>
+                <strong>Drop your files here or click to upload</strong>
+                <span>Images automatically converted to WebP Max 10 MB per file </span>
             </div>
         </div>
         <div class="fm-dropzone-actions">
@@ -53,7 +53,7 @@
             </button>
             {% if not ajaxView %}
             <a href="{{inspectorUrl}}" class="button secondary small" style="margin-left: auto;">
-                <i class="fa-solid fa-broom-ball"></i> Audit &amp; Nettoyage
+                <i class="fa-solid fa-broom-ball"></i> Audit & Cleanup
             </a>
             {% endif %}
         </div>
@@ -80,7 +80,7 @@
         </div>
         <div class="fm-search-wrap">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="search" class="fm-search-input" placeholder="Filtrer ce dossier...">
+            <input type="search" class="fm-search-input" placeholder="Filter this folder...">
         </div>
     </div>
 
@@ -105,7 +105,7 @@
                     </div>
                     <div class="fm-title-wrap">
                         <p class="fm-title" title="{{item.name}}">{{item.name}}</p>
-                        <div class="fm-meta">Dossier</div>
+                        <div class="fm-meta">Folder</div>
                     </div>
                     <div class="fm-actions">
                         <button type="button" class="fm-link" data-fm-action="open-dir" data-dir="{{item.path}}" title="Ouvrir">
@@ -123,7 +123,7 @@
                     {% if item.isPicture %}
                         <div class="fm-picture">
                             {% if hasEditor %}
-                                <button type="button" class="fm-picture-picker-trigger" data-fm-action="insert" data-rel-url="{{item.relUrl}}" data-url="{{item.url}}" data-is-picture="1" title="Cliquer pour sélectionner">
+                                <button type="button" class="fm-picture-picker-trigger" data-fm-action="insert" data-rel-url="{{item.relUrl}}" data-url="{{item.url}}" data-is-picture="1" title="Click to select">
                                     <img src="{{item.url}}" alt="{{item.name}}" loading="lazy">
                                 </button>
                             {% else %}
@@ -143,8 +143,8 @@
                     </div>
                     <div class="fm-actions">
                         {% if hasEditor %}
-                            <button type="button" class="fm-link fm-insert-btn" data-fm-action="insert" data-rel-url="{{item.relUrl}}" data-url="{{item.url}}" data-is-picture="{{item.isPictureFlag}}" title="Insérer">
-                                <i class="fa-solid fa-plus"></i> Insérer
+                            <button type="button" class="fm-link fm-insert-btn" data-fm-action="insert" data-rel-url="{{item.relUrl}}" data-url="{{item.url}}" data-is-picture="{{item.isPictureFlag}}" title="Insert">
+                                <i class="fa-solid fa-plus"></i> Insert
                             </button>
                         {% endif %}
                         <button type="button" class="fm-link" data-fm-action="copy" data-url="{{item.relUrl}}" title="{{Lang.copy}}">
@@ -160,7 +160,7 @@
             {% if isEmpty %}
                 <div class="fm-empty">
                     <i class="fa-regular fa-folder-open"></i>
-                    Ce dossier est vide. Glissez un fichier ci-dessus pour commencer.
+                    This folder is empty. Drag a file above to get started.
                 </div>
             {% endif %}
         </div>
